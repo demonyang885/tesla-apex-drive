@@ -282,6 +282,15 @@
   .opt-grid.c2 { grid-template-columns: repeat(2, 1fr); }
   .opt-grid.c4 { grid-template-columns: repeat(4, 1fr); }
   .opt-grid.c5 { grid-template-columns: repeat(5, 1fr); }
+  #hkMapWrap {
+    background: #091322; border: 1.5px solid #2c4a73; border-radius: 6px; padding: 4px 6px;
+    margin-bottom: 5px; position: relative;
+  }
+  #hkRouteSvg { width: 100%; height: 84px; display: block; }
+  .hk-pin { cursor: pointer; }
+  .hk-pin circle { transition: r 0.12s; }
+  .hk-pin.sel circle.core { fill: #2cff88; stroke: #ffffff; stroke-width: 2; }
+  .hk-pin.sel text { fill: #fff6b0; font-weight: 900; }
   #badgeDrawer {
     display: none; flex-direction: column; gap: 5px;
     background: #101729; border: 1.5px solid #3cf2ff; border-radius: 6px; padding: 7px 8px;
@@ -364,6 +373,7 @@
       <div id="fpsTag" class="fps-tag">60 FPS</div>
       <button id="btnKids" class="px-btn" title="一键开关小朋友模式">🧸 小朋友</button>
       <button id="btnCar" class="px-btn" title="V键切换车型">🚘 Model 3</button>
+      <button id="btnRoute" class="px-btn" title="一键切换香港主要干线地标">🗺️ 中环IFC</button>
       <button id="btnCam" class="px-btn" title="C键切换车内/车外视角">🎥 追尾</button>
       <button id="btnParkLot" class="px-btn" title="快速导航前往右侧特斯拉停车场与 VVA 专用车位">🅿️ 停车场</button>
       <button id="btnWeather" class="px-btn" title="T键切换天气">🌅 落日</button>
@@ -518,7 +528,7 @@
         <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
         <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
       </div>
-      <div class="badge-8bit">HK · v1.5</div>
+      <div class="badge-8bit">HK · v1.6</div>
     </div>
     <div class="best-strip">
       <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
@@ -552,6 +562,37 @@
         <button id="btnDemoBrk" class="demo-btn">🛑 刹车灯</button>
         <button id="btnDemoRev" class="demo-btn">⚪ 倒车灯</button>
         <button id="btnDemoBeam" class="demo-btn">💡 远光灯</button>
+      </div>
+    </div>
+    <div>
+      <div class="sec-lbl">🗺️ 香港干线地图 · 点击地标实时切换实景与起点</div>
+      <div id="hkMapWrap">
+        <svg id="hkRouteSvg" viewBox="0 0 360 92" xmlns="http://www.w3.org/2000/svg">
+          <rect x="0" y="0" width="360" height="92" rx="4" fill="#081629"/>
+          <!-- Victoria Harbour & Lantau / Kowloon / HK Island stylized coastline -->
+          <path d="M0,0 L360,0 L360,40 Q290,46 235,38 Q185,48 130,36 Q75,42 0,32 Z" fill="#132640"/>
+          <path d="M125,62 Q185,54 250,60 Q310,56 360,68 L360,92 L115,92 Z" fill="#152b47"/>
+          <path d="M0,56 Q48,50 86,62 L74,92 L0,92 Z" fill="#132842"/>
+          <text x="195" y="53" fill="#2c608f" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="2">VICTORIA HARBOUR 维多利亚港</text>
+          <!-- Trunk Route Loop Path -->
+          <path d="M52,60 C72,42 108,34 134,36 C168,38 190,66 220,66 C258,66 296,68 318,62 C310,40 288,20 264,18 C215,15 162,22 134,36 C100,40 72,50 52,60" fill="none" stroke="#1f5a8a" stroke-width="3.2" stroke-dasharray="5 3"/>
+          <path id="hkActivePath" d="M204,66 L266,66" fill="none" stroke="#3cf2ff" stroke-width="3.5" stroke-linecap="round"/>
+          <!-- 6 Clickable Hong Kong Trunk Route Nodes -->
+          <g class="hk-pin sel" data-r="0"><circle cx="212" cy="66" r="8" fill="rgba(60,242,255,0.22)"/><circle class="core" cx="212" cy="66" r="4.5" fill="#3cf2ff"/><text x="212" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 中环IFC</text></g>
+          <g class="hk-pin" data-r="1"><circle cx="308" cy="66" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="308" cy="66" r="4.5" fill="#3cf2ff"/><text x="308" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 东区走廊</text></g>
+          <g class="hk-pin" data-r="2"><circle cx="176" cy="48" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="176" cy="48" r="4.5" fill="#ffbe1a"/><text x="176" y="38" fill="#ffe6a0" font-size="8" font-weight="700" text-anchor="middle">3 西区海隧</text></g>
+          <g class="hk-pin" data-r="3"><circle cx="272" cy="18" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="272" cy="18" r="4.5" fill="#3cf2ff"/><text x="272" y="10" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">9 吐露港</text></g>
+          <g class="hk-pin" data-r="4"><circle cx="122" cy="30" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="122" cy="30" r="4.5" fill="#3cf2ff"/><text x="122" y="18" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">8 昂船洲</text></g>
+          <g class="hk-pin" data-r="5"><circle cx="52" cy="60" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="52" cy="60" r="4.5" fill="#ff5c6c"/><text x="52" y="77" fill="#ffd2d8" font-size="8" font-weight="700" text-anchor="middle">8 青马大桥</text></g>
+        </svg>
+      </div>
+      <div class="opt-grid" id="selRoute">
+        <button class="opt-btn sel" data-v="0">4号·中环IFC<small>维港绕道</small></button>
+        <button class="opt-btn" data-v="1">4号·东区走廊<small>海滨大右弯</small></button>
+        <button class="opt-btn" data-v="2">3号·西区海隧<small>3D海底隧道</small></button>
+        <button class="opt-btn" data-v="3">9号·吐露港<small>大埔盘山弯</small></button>
+        <button class="opt-btn" data-v="4">8号·昂船洲<small>高架双弯心</small></button>
+        <button class="opt-btn" data-v="5">8号·青马大桥<small>跨海吊桥</small></button>
       </div>
     </div>
     <div>
@@ -727,12 +768,12 @@
 
   // Authentic Hong Kong Major Trunk Routes & Iconic Landmarks (香港主要干线与维港地标环线)
   const ROAD_SEGMENTS = [
-    { start: 0,    end: 750,  name: '4号干线 · 中环湾仔绕道',   theme: 'city',   overpass: 560,  sign: '4号干线 · 中环 / IFC ▲' },
-    { start: 750,  end: 1700, name: '4号干线 · 东区走廊海滨',   theme: 'coast',  overpass: 1480, sign: '东区走廊 · 维港 / 太古 ▲' },
-    { start: 1700, end: 2850, name: '3号干线 · 西区海底隧道',   theme: 'canyon', overpass: 2560, sign: '3号干线 · 西隧 / 西九龙 ▲' },
-    { start: 2850, end: 3850, name: '9号干线 · 吐露港大埔山弯', theme: 'canyon', overpass: 3620, sign: '9号干线 · 沙田 / 吐露港 ▲' },
-    { start: 3850, end: 4950, name: '8号干线 · 昂船洲高架双弯', theme: 'hills',  overpass: 4680, sign: '8号干线 · 昂船洲大桥 ▲' },
-    { start: 4950, end: 6200, name: '8号干线 · 青马大桥跨海段', theme: 'bridge', overpass: 5900, sign: '8号干线 · 青马大桥 / 机场 ✈' }
+    { start: 0,    end: 750,  short: '中环IFC',  rt: 'RT 4', name: '4号干线 · 中环湾仔绕道',   theme: 'city',   overpass: 560,  sign: '4号干线 · 中环 / IFC ▲',     spawnS: 0    },
+    { start: 750,  end: 1700, short: '东区走廊', rt: 'RT 4', name: '4号干线 · 东区走廊海滨',   theme: 'coast',  overpass: 1480, sign: '东区走廊 · 维港 / 太古 ▲',   spawnS: 820  },
+    { start: 1700, end: 2850, short: '西区海隧', rt: 'RT 3', name: '3号干线 · 西区海底隧道',   theme: 'canyon', overpass: 2560, sign: '3号干线 · 西隧 / 西九龙 ▲',  spawnS: 2050 },
+    { start: 2850, end: 3850, short: '吐露港',   rt: 'RT 9', name: '9号干线 · 吐露港大埔山弯', theme: 'canyon', overpass: 3620, sign: '9号干线 · 沙田 / 吐露港 ▲',  spawnS: 2920 },
+    { start: 3850, end: 4950, short: '昂船洲',   rt: 'RT 8', name: '8号干线 · 昂船洲高架双弯', theme: 'hills',  overpass: 4680, sign: '8号干线 · 昂船洲大桥 ▲',     spawnS: 3920 },
+    { start: 4950, end: 6200, short: '青马大桥', rt: 'RT 8', name: '8号干线 · 青马大桥跨海段', theme: 'bridge', overpass: 5900, sign: '8号干线 · 青马大桥 / 机场 ✈', spawnS: 5020 }
   ];
   const TUNNELS = [
     { start: 2120, end: 2360, name: '🌊 3号干线 · 西区海底隧道' },
@@ -1074,7 +1115,7 @@
   const LANE_SPEEDS = [34, 29.5, 25, 20.5];
   const _occ = [false, false, false, false], _free = [0, 0, 0, 0];
   const State = {
-    started: false, paused: false, gameOver: false, carId: 0, paintId: 0, mode: 'time', throttleMode: 'auto', steerId: 0, weatherId: 0, camMode: 0, padsVisible: true, hdMode: true, crtOn: false, radarOn: true,
+    started: false, paused: false, gameOver: false, carId: 0, paintId: 0, routeId: 0, mode: 'time', throttleMode: 'auto', steerId: 0, weatherId: 0, camMode: 0, padsVisible: true, hdMode: true, crtOn: false, radarOn: true,
     autoWeather: false, voiceOn: false, lightShow: false, lightShowStep: 0, lightShowAcc: 0, inTunnel: false,
     s: 0, dist: 0, speed: 34, lat: 1.875, deltaPsi: 0, yawRate: 0, steer: 0, roll: 0, pitch: 0, latG: 0, tireSlip: 0, esc: false, abs: false,
     underOverpass: false, scraping: 0, shake: 0, camLookAhead: 0, cpFlash: 0, jointBump: 0, lastJointVis: -1,
@@ -1100,7 +1141,7 @@
   function savePrefs() {
     try {
       localStorage.setItem('tesla8_prefs_v1', JSON.stringify({
-        carId: State.carId, paintId: State.paintId, throttleMode: State.throttleMode, mode: State.mode,
+        carId: State.carId, paintId: State.paintId, routeId: State.routeId, throttleMode: State.throttleMode, mode: State.mode,
         steerId: State.steerId, weatherId: State.weatherId, soundMode: Audio8.mode, bgmOn: Audio8.bgmOn,
         hdMode: State.hdMode, crtOn: State.crtOn, radarOn: State.radarOn,
         autoWeather: State.autoWeather, voiceOn: State.voiceOn
@@ -1114,6 +1155,7 @@
       const p = JSON.parse(raw);
       if (Number.isInteger(p.carId) && p.carId >= 0 && p.carId < CARS.length) State.carId = p.carId;
       if (Number.isInteger(p.paintId) && p.paintId >= 0 && p.paintId < PAINTS.length) State.paintId = p.paintId;
+      if (Number.isInteger(p.routeId) && p.routeId >= 0 && p.routeId < ROAD_SEGMENTS.length) State.routeId = p.routeId;
       if (p.throttleMode === 'auto' || p.throttleMode === 'manual') State.throttleMode = p.throttleMode;
       if (p.mode === 'time' || p.mode === 'cruise' || p.mode === 'kids') State.mode = p.mode;
       if (Number.isInteger(p.steerId) && p.steerId >= 0 && p.steerId < STEER_MODES.length) State.steerId = p.steerId;
@@ -3068,6 +3110,12 @@
     const plx = Math.max(rx + 5, Math.min(rx + rw - 5, cx + (State.lat / ROAD_HALF_W) * 9.0));
     g.fillStyle = '#2cff88';
     g.beginPath(); g.moveTo(plx, ry + rh - 17); g.lineTo(plx - 4.5, ry + rh - 9); g.lineTo(plx + 4.5, ry + rh - 9); g.closePath(); g.fill();
+    // Authentic Hong Kong Trunk Route Shield badge at top of Mini-Radar
+    const segR = Road.getSegment(State.s);
+    g.fillStyle = 'rgba(11, 107, 66, 0.90)'; g.fillRect(rx + 2, ry + 2, rw - 4, 11);
+    g.fillStyle = '#ffffff'; g.font = '900 7.5px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(`HK ${segR.rt || 'RT 4'}`, cx, ry + 7.5);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
   }
 
   // Tesla Vision 360° Park Assist & Dynamic Reverse Steering Trajectory HUD (top-right radar slot, zero car occlusion!)
@@ -4610,6 +4658,43 @@
     if (r) r.className = 'demo-btn' + (State.demoRev ? ' on' : '');
     if (bm) bm.className = 'demo-btn' + (State.demoBeam ? ' on' : '');
   }
+  const HK_MAP_PATHS = [
+    'M176,48 Q195,64 212,66 Q245,66 266,66',
+    'M212,66 Q260,68 308,66',
+    'M134,36 Q155,42 176,48 Q194,58 212,66',
+    'M308,66 Q304,36 272,18 Q230,15 190,22',
+    'M190,22 Q155,24 122,30 Q90,38 72,48',
+    'M122,30 Q84,42 52,60'
+  ];
+  function syncHKMapUI() {
+    const rid = State.routeId;
+    const svg = $('hkRouteSvg');
+    if (svg) {
+      svg.querySelectorAll('.hk-pin').forEach(p => p.classList.toggle('sel', Number(p.getAttribute('data-r')) === rid));
+      const ap = $('hkActivePath');
+      if (ap) ap.setAttribute('d', HK_MAP_PATHS[rid] || HK_MAP_PATHS[0]);
+    }
+    const sr = $('selRoute');
+    if (sr) sr.querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('sel', Number(b.getAttribute('data-v')) === rid));
+    const br = $('btnRoute');
+    if (br) br.textContent = `🗺️ ${ROAD_SEGMENTS[rid].short}`;
+  }
+  function selectHKRoute(idx, announce) {
+    const rid = ((idx % ROAD_SEGMENTS.length) + ROAD_SEGMENTS.length) % ROAD_SEGMENTS.length;
+    State.routeId = rid;
+    const seg = ROAD_SEGMENTS[rid];
+    State.s = seg.spawnS;
+    State.lat = 1.875; State.deltaPsi = 0; State.yawRate = 0; State.steer = 0;
+    State.inPlaza = false; State.parkedInVva = false;
+    State.inTunnel = Road.isInTunnel(State.s);
+    resetTraffic();
+    syncHKMapUI(); syncBtns(); savePrefs();
+    if (announce) {
+      Audio8.beep([523, 659, 880], 0.045, 'triangle', 0.085);
+      addPopup(`🇭🇰 已切换至：${seg.name}`, '#3cf2ff', 60);
+      Voice8.speak(`已切换至香港，${seg.name.replace(/[^\u4e00-\u9fa50-9]/g, '')}`);
+    }
+  }
   function syncGarageSelectors() {
     const syncG = (id, val) => $(id).querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('sel', b.getAttribute('data-v') === String(val)));
     syncG('selCar', State.carId);
@@ -4619,6 +4704,7 @@
     syncG('selWeather', State.weatherId);
     syncPaintUI();
     syncShowroomBtns();
+    syncHKMapUI();
   }
   PAINTS.forEach((p, idx) => {
     const b = document.createElement('button'); b.className = 'sw' + (idx === State.paintId ? ' sel' : ''); b.style.background = `radial-gradient(circle at 32% 30%, ${p.hi}, ${p.rear} 65%, ${p.dark})`; b.title = p.name;
@@ -4627,6 +4713,12 @@
   });
   function bindSel(id, cb) { const el = $(id); el.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cb(b.getAttribute('data-v')); savePrefs(); })); }
   bindSel('selCar', v => { Audio8.unlock(); State.carId = Number(v); State.showroomBounce = 0.052; Audio8.beep([520, 680], 0.045, 'triangle', 0.075); syncBtns(); });
+  bindSel('selRoute', v => { Audio8.unlock(); selectHKRoute(Number(v), true); });
+  if ($('hkRouteSvg')) {
+    $('hkRouteSvg').querySelectorAll('.hk-pin').forEach(pin => {
+      pin.addEventListener('click', () => { Audio8.unlock(); selectHKRoute(Number(pin.getAttribute('data-r')), true); });
+    });
+  }
   bindSel('selThrottle', v => { State.throttleMode = v; syncBtns(); });
   bindSel('selMode', v => { State.mode = v; updateModeVis(); syncBtns(); });
   bindSel('selSteer', v => { State.steerId = Number(v); syncBtns(); });
@@ -4889,6 +4981,7 @@
   $('btnSteer').addEventListener('click', () => { State.steerId = (State.steerId + 1) % STEER_MODES.length; syncBtns(); savePrefs(); addPopup(STEER_MODES[State.steerId].name, '#3cf2ff', 66); });
   $('btnCam').addEventListener('click', () => { State.camMode = (State.camMode + 1) % 3; syncBtns(); });
   $('btnCar').addEventListener('click', () => { State.carId = (State.carId + 1) % CARS.length; if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true); syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(CARS[State.carId].name, '#ffbe1a', 66); });
+  $('btnRoute').addEventListener('click', () => { Audio8.unlock(); selectHKRoute(State.routeId + 1, true); });
   $('btnWeather').addEventListener('click', () => { State.weatherId = (State.weatherId + 1) % WEATHERS.length; syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(WEATHERS[State.weatherId].name, '#3cf2ff', 66); });
   $('btnSound').addEventListener('click', () => { Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); savePrefs(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); });
   $('btnBgm').addEventListener('click', () => { Audio8.unlock(); Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); savePrefs(); });
@@ -4924,7 +5017,7 @@
     $('startOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
     Audio8.unlock();
     clearSwipe();
-    State.started = true; State.paused = false; State.gameOver = false; State.s = 0; State.dist = 0; State.speed = State.mode === 'kids' ? 18 : 25; State.lat = 1.875;
+    State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 18 : 25; State.lat = 1.875;
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
@@ -5198,6 +5291,7 @@
 
   $('bestScoreLbl').textContent = State.bestScore.toLocaleString();
   $('bestDistLbl').textContent = `${(State.bestDist / 1000).toFixed(2)}km`;
+  State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0;
   applyResMode(); syncGarageSelectors(); renderBadgeWall(); resetTraffic(); updateModeVis(); syncBtns(); render3D8Bit();
 
   const kidsWheelSvg = $('kidsWheelSvg');
