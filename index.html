@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TESLA APEX DRIVE · 红绿灯、P·R·N·D 挂挡与 VVA 专用停车场</title>
+<title>TESLA APEX DRIVE · 香港干线 · 红绿灯、P·R·N·D 与 VVA 专用停车场</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0d18'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23ff2a3c'/%3E%3Crect x='7' y='5' width='2' height='8' fill='%23ff2a3c'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -87,6 +87,9 @@
   #parkBanner { display: none; background: rgba(8, 30, 48, 0.90); border: 1.5px solid #3cf2ff; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #b5f8ff; align-items: center; gap: 6px; }
   #parkBanner.parked { border-color: #2cff88; background: rgba(8, 48, 28, 0.92); color: #c4ffe0; }
   #parkBanner.aligned { border-color: #ffd84d; background: rgba(52, 38, 6, 0.92); color: #fff0a8; }
+  #eventBanner { display: none; background: rgba(46, 20, 8, 0.92); border: 1.5px solid #ff9922; border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #ffe4a8; align-items: center; gap: 6px; }
+  #eventBanner.emerg { background: rgba(48, 10, 26, 0.92); border-color: #ff3b6b; color: #ffd4e2; }
+  #eventBanner.tunnel { background: rgba(10, 24, 48, 0.90); border-color: #3cf2ff; color: #bdf6ff; }
   #vvaServiceBar {
     display: none; pointer-events: auto; align-items: center; gap: 5px;
     background: rgba(8, 34, 28, 0.92); border: 1.5px solid #2cff88; border-radius: 8px; padding: 3px 7px;
@@ -278,6 +281,26 @@
   .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .opt-grid.c2 { grid-template-columns: repeat(2, 1fr); }
   .opt-grid.c4 { grid-template-columns: repeat(4, 1fr); }
+  .opt-grid.c5 { grid-template-columns: repeat(5, 1fr); }
+  #badgeDrawer {
+    display: none; flex-direction: column; gap: 5px;
+    background: #101729; border: 1.5px solid #3cf2ff; border-radius: 6px; padding: 7px 8px;
+  }
+  #badgeDrawer.open { display: flex; }
+  .career-line { display: flex; justify-content: space-between; font-size: 10px; color: #a7c0e3; border-bottom: 1px solid #24324d; padding-bottom: 4px; }
+  .career-line b { color: #3cf2ff; }
+  .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .bdg-item {
+    background: #141c2f; border: 1px solid #2f3e5e; border-radius: 5px; padding: 4px 3px; text-align: center;
+    font-size: 9px; font-weight: 800; color: #677a9e;
+  }
+  .bdg-item.unlocked { background: #0f3640; border-color: #2cff88; color: #e2fff0; }
+  .bdg-item span { display: block; font-size: 13px; margin-bottom: 1px; }
+  .mini-pill-btn {
+    cursor: pointer; background: #14223b; border: 1px solid #496696; color: #cde8ff;
+    font-family: inherit; font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 4px;
+  }
+  .mini-pill-btn:hover, .mini-pill-btn.on { border-color: var(--px-cyan); background: #123c5c; color: #fff; }
   .opt-btn { cursor: pointer; background: #161d30; border: 2px solid #3b4b6b; color: #d6e2f5; font-family: inherit; font-size: 11px; font-weight: 800; padding: 5px 4px; text-align: center; }
   .opt-btn small { display: block; font-size: 9px; color: var(--px-dim); margin-top: 2px; font-weight: 400; }
   .opt-btn.sel { background: #143c5c; border-color: var(--px-cyan); color: #fff; box-shadow: inset 0 0 0 1px var(--px-cyan); }
@@ -362,6 +385,9 @@
     <button id="btnSound" class="px-btn" title="B键切换声浪">⚡ 纯电</button>
     <button id="btnBgm" class="px-btn" title="M键开关配乐">🎵 BGM</button>
     <button id="btnMute" class="px-btn" title="静音">🔊</button>
+    <button id="btnVoice" class="px-btn" title="离线中文语音播报">🗣️ 语音:关</button>
+    <button id="btnAutoWeather" class="px-btn" title="每1.5km自动日夜天气循环">🔄 自动天气</button>
+    <button id="btnLightShow" class="px-btn" title="P档开启特斯拉灯光秀">🎇 灯光秀</button>
     <button id="btnCruise" class="px-btn" title="R键纯定速巡航">⏱ 巡航</button>
     <button id="btnRadar" class="px-btn on" title="弯道雷达小地图">🗺 雷达</button>
     <button id="btnRes" class="px-btn on" title="切换高清拟真与复古像素">✨ 拟真</button>
@@ -392,10 +418,12 @@
       <span id="kidsSpeedReadout">85 km/h</span>
     </div>
     <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
-    <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · VVA 专用停车场 ↗</span></div>
+    <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · 西九龙 VVA 超充站 ↗</span></div>
+    <div id="eventBanner"><span id="eventText">🚧 前方施工路段 · 请提前变道绕行</span></div>
     <div id="vvaServiceBar">
       <button id="btnBayPaint" class="vva-svc-btn">🎨 现场换漆</button>
       <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
+      <button id="btnBayShow" class="vva-svc-btn">🎇 灯光秀</button>
       <button id="btnBayLaunch" class="vva-svc-btn go">🟢 挂 D 出发</button>
     </div>
     <div id="curveBanner">
@@ -487,22 +515,33 @@
   <div class="arcade-card">
     <div class="title-bar">
       <div>
-        <div class="t-main"><b>TESLA</b> APEX 3D DRIVE</div>
-        <div class="t-sub">拟真金属烤漆 3D · 自动油门 + 小朋友模式 · 60FPS</div>
+        <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
+        <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
       </div>
-      <div class="badge-8bit">REAL 3D · 60FPS</div>
+      <div class="badge-8bit">HK · v1.5</div>
     </div>
     <div class="best-strip">
-      <span>🏆 最高得分: <b id="bestScoreLbl">0</b></span>
-      <span>🛣️ 最远里程: <b id="bestDistLbl">0.00km</b></span>
+      <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
+      <span>🛣️ 最远: <b id="bestDistLbl">0.00km</b></span>
+      <button id="btnToggleBadges" class="mini-pill-btn">🏅 成就墙 <b id="badgeCntLbl">0/8</b></button>
+    </div>
+    <div id="badgeDrawer">
+      <div class="career-line">
+        <span>累计 <b id="crDist">0km</b></span>
+        <span>入库 <b id="crPark">0次</b></span>
+        <span>礼让 <b id="crRed">0次</b></span>
+        <span>任务 <b id="crMis">0项</b></span>
+      </div>
+      <div class="badge-grid" id="badgeGrid"></div>
     </div>
     <div>
-      <div class="sec-lbl">选择 2026 焕新款特斯拉 S·3·X·Y 座驾 (V键切换)</div>
-      <div class="opt-grid c4" id="selCar">
-        <button class="opt-btn sel" data-v="0">Model 3<small>焕新版·C尾灯</small></button>
-        <button class="opt-btn" data-v="1">Model S<small>Plaid·电动尾翼</small></button>
-        <button class="opt-btn" data-v="2">Model Y<small>Juniper·贯穿灯</small></button>
-        <button class="opt-btn" data-v="3">Model X<small>Plaid·鹰翼SUV</small></button>
+      <div class="sec-lbl">选择特斯拉 S·3·X·Y + Cybertruck 全系座驾 (V键切换)</div>
+      <div class="opt-grid c5" id="selCar">
+        <button class="opt-btn sel" data-v="0">Model 3<small>焕新版</small></button>
+        <button class="opt-btn" data-v="1">Model S<small>Plaid</small></button>
+        <button class="opt-btn" data-v="2">Model Y<small>Juniper</small></button>
+        <button class="opt-btn" data-v="3">Model X<small>鹰翼SUV</small></button>
+        <button class="opt-btn" data-v="4">Cybertruck<small>赛博装甲</small></button>
       </div>
     </div>
     <div>
@@ -642,11 +681,26 @@
   const STAR_STEP = 135.0, STAR_OFF = 95.0;
   function kidStarLane(slot) { return (slot * 5 + 2) & 3; }
 
+  // Construction Work Zones (高速施工锥筒改道, auto-skips parking plazas & traffic lights)
+  const WORK_STEP = 1450.0, WORK_OFF = 640.0, WORK_LEN = 46.0;
+  const _wzOut = { slot: -1, lane: 0, s0: 0, s1: 0 };
+  function workZoneAt(s) {
+    if (s < WORK_OFF - 180) return null;
+    const slot = Math.max(0, Math.floor((s - WORK_OFF + 180) / WORK_STEP));
+    const s0 = WORK_OFF + slot * WORK_STEP, s1 = s0 + WORK_LEN;
+    if (plazaExtraRight(s0) > 0 || plazaExtraRight(s1) > 0) return null;
+    const tlNear = Math.abs(((s0 - TL_OFF) % TL_STEP + TL_STEP) % TL_STEP);
+    if (tlNear < 48 || tlNear > TL_STEP - 48) return null;
+    _wzOut.slot = slot; _wzOut.lane = (slot * 3) & 3; _wzOut.s0 = s0; _wzOut.s1 = s1;
+    return _wzOut;
+  }
+
   const CARS = [
-    { id: 0, name: 'Model 3', topSpeed: 274/3.6, accel: 12.4, brake: 26.5, grip: 1.26, dmgMult: 1.0,  L: 4.72, W: 1.94, H: 1.38, roofH: 0.47, domeArc: 0.16, yoke: false, style: 0 },
-    { id: 1, name: 'Model S', topSpeed: 328/3.6, accel: 15.2, brake: 27.8, grip: 1.30, dmgMult: 1.05, L: 5.04, W: 2.04, H: 1.34, roofH: 0.44, domeArc: 0.14, yoke: true,  style: 1 },
-    { id: 2, name: 'Model Y', topSpeed: 262/3.6, accel: 11.6, brake: 25.0, grip: 1.32, dmgMult: 0.70, L: 4.78, W: 1.98, H: 1.58, roofH: 0.58, domeArc: 0.22, yoke: false, style: 2 },
-    { id: 3, name: 'Model X', topSpeed: 292/3.6, accel: 14.0, brake: 26.2, grip: 1.30, dmgMult: 0.65, L: 5.06, W: 2.08, H: 1.66, roofH: 0.60, domeArc: 0.22, yoke: true,  style: 3 }
+    { id: 0, name: 'Model 3',    topSpeed: 274/3.6, accel: 12.4, brake: 26.5, grip: 1.26, dmgMult: 1.0,  L: 4.72, W: 1.94, H: 1.38, roofH: 0.47, domeArc: 0.16, yoke: false, style: 0 },
+    { id: 1, name: 'Model S',    topSpeed: 328/3.6, accel: 15.2, brake: 27.8, grip: 1.30, dmgMult: 1.05, L: 5.04, W: 2.04, H: 1.34, roofH: 0.44, domeArc: 0.14, yoke: true,  style: 1 },
+    { id: 2, name: 'Model Y',    topSpeed: 262/3.6, accel: 11.6, brake: 25.0, grip: 1.32, dmgMult: 0.70, L: 4.78, W: 1.98, H: 1.58, roofH: 0.58, domeArc: 0.22, yoke: false, style: 2 },
+    { id: 3, name: 'Model X',    topSpeed: 292/3.6, accel: 14.0, brake: 26.2, grip: 1.30, dmgMult: 0.65, L: 5.06, W: 2.08, H: 1.66, roofH: 0.60, domeArc: 0.22, yoke: true,  style: 3 },
+    { id: 4, name: 'Cybertruck', topSpeed: 268/3.6, accel: 14.8, brake: 26.8, grip: 1.32, dmgMult: 0.45, L: 5.68, W: 2.20, H: 1.79, roofH: 0.56, domeArc: 0.02, yoke: true,  style: 4 }
   ];
 
   // 4-tone glossy automotive shading for curvy rounded 3D surfaces
@@ -671,13 +725,18 @@
     { name: '🌧️ 暴雨', mu: 0.92, rain: 1, glow: 2, sky: ['#111821', '#1d2836', '#2a3847', '#394959', '#4d6070'], sun: null, mtn1: '#1d2730', mtn2: '#131b24', groundA: '#172029', groundB: '#141c24', waterA: '#172838', waterB: '#142331', roadA: '#1e2733', roadB: '#1b232e', shA: '#2a3542', shB: '#252f3b', curbA: '#f2a218', curbB: '#a4b6c9', propTop: '#3c4c5e', propFront: '#25313d', propSide: '#18212b', winCol: '#ffe294' }
   ];
 
+  // Authentic Hong Kong Major Trunk Routes & Iconic Landmarks (香港主要干线与维港地标环线)
   const ROAD_SEGMENTS = [
-    { start: 0,    end: 750,  name: 'STAGE 1 · 起步直道',       theme: 'city',   overpass: 560 },
-    { start: 750,  end: 1700, name: 'STAGE 2 · 海滨大右弯',     theme: 'coast',  overpass: 1480 },
-    { start: 1700, end: 2850, name: 'STAGE 3 · 连续 S 弯峡谷',  theme: 'canyon', overpass: 2560 },
-    { start: 2850, end: 3850, name: 'STAGE 4 · 盘山左急弯',     theme: 'canyon', overpass: 3620 },
-    { start: 3850, end: 4950, name: 'STAGE 5 · 起伏双弯心右弯', theme: 'hills',  overpass: 4680 },
-    { start: 4950, end: 6200, name: 'STAGE 6 · 跨海发卡 S 弯',  theme: 'bridge', overpass: 5900 }
+    { start: 0,    end: 750,  name: '4号干线 · 中环湾仔绕道',   theme: 'city',   overpass: 560,  sign: '4号干线 · 中环 / IFC ▲' },
+    { start: 750,  end: 1700, name: '4号干线 · 东区走廊海滨',   theme: 'coast',  overpass: 1480, sign: '东区走廊 · 维港 / 太古 ▲' },
+    { start: 1700, end: 2850, name: '3号干线 · 西区海底隧道',   theme: 'canyon', overpass: 2560, sign: '3号干线 · 西隧 / 西九龙 ▲' },
+    { start: 2850, end: 3850, name: '9号干线 · 吐露港大埔山弯', theme: 'canyon', overpass: 3620, sign: '9号干线 · 沙田 / 吐露港 ▲' },
+    { start: 3850, end: 4950, name: '8号干线 · 昂船洲高架双弯', theme: 'hills',  overpass: 4680, sign: '8号干线 · 昂船洲大桥 ▲' },
+    { start: 4950, end: 6200, name: '8号干线 · 青马大桥跨海段', theme: 'bridge', overpass: 5900, sign: '8号干线 · 青马大桥 / 机场 ✈' }
+  ];
+  const TUNNELS = [
+    { start: 2120, end: 2360, name: '🌊 3号干线 · 西区海底隧道' },
+    { start: 5260, end: 5500, name: '⛰️ 8号干线 · 长青跨海隧道' }
   ];
 
   const AI_PALETTES = [
@@ -728,6 +787,12 @@
       for (let i = 0; i < ROAD_SEGMENTS.length; i++) if (Math.abs(u - ROAD_SEGMENTS[i].overpass) < 14) return true;
       return false;
     },
+    getTunnel(s) {
+      const u = this.wrap(s);
+      for (let i = 0; i < TUNNELS.length; i++) if (u >= TUNNELS[i].start && u <= TUNNELS[i].end) return TUNNELS[i];
+      return null;
+    },
+    isInTunnel(s) { return !!this.getTunnel(s); },
     scanWarning(s) {
       let maxAbs = 0, peakK = 0, peakD = 0, changes = 0, prevS = 0;
       for (let d = 30; d <= 170; d += 15) {
@@ -845,7 +910,24 @@
   // =========================================================================
   const BGM_BASS = [110,110,220,110,110,110,196,164.8,130.8,130.8,261.6,130.8,146.8,146.8,220,196];
   const BGM_LEAD = [440,0,523.2,0,659.2,587.3,523.2,0,523.2,0,659.2,0,784,659.2,587.3,523.2];
+  const SHOW_MEL = [523.2,659.2,784,1046.5,784,659.2,587.3,880,698.5,1046.5,784,987.8,1046.5,0,784,1318.5];
   const GEAR_SPD = [0, 52, 96, 145, 198, 255, 340];
+  // Zero-dependency offline Chinese voice narrator via Web Speech API
+  const Voice8 = {
+    lastAt: 0,
+    speak(text, force) {
+      if (!State.voiceOn || Audio8.muted || typeof speechSynthesis === 'undefined') return;
+      const now = performance.now();
+      if (!force && now - this.lastAt < 2800) return;
+      this.lastAt = now;
+      try {
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = 'zh-CN'; u.rate = 1.12; u.pitch = State.mode === 'kids' ? 1.15 : 1.0; u.volume = 0.85;
+        speechSynthesis.speak(u);
+      } catch (_) {}
+    }
+  };
   const Audio8 = {
     ctx: null, ready: false, muted: false, mode: 'ev', bgmOn: false, master: null, reverbWet: null, n: {},
     lastJoint: -1, lastRelay: false, lastGear: 1, lastThr: 0, crackleT: 0, bgmStep: 0, bgmAccum: 0,
@@ -925,8 +1007,19 @@
       if (!this.ready || !this.ctx) return;
       const t = this.ctx.currentTime, n = this.n, v = Math.abs(st.speed), kmh = v * 3.6;
       if (!st.started || st.paused) { n.evG.gain.setTargetAtTime(0,t,0.05); n.sicG.gain.setTargetAtTime(0,t,0.05); n.v8G.gain.setTargetAtTime(0,t,0.05); n.roadG.gain.setTargetAtTime(0,t,0.05); n.scrG.gain.setTargetAtTime(0,t,0.04); n.rumbG.gain.setTargetAtTime(0,t,0.04); return; }
-      this.reverbWet.gain.setTargetAtTime(st.underOverpass ? 0.52 : 0.03, t, 0.05);
-      if (this.bgmOn && !st.gameOver && !this.muted) {
+      this.reverbWet.gain.setTargetAtTime(st.inTunnel ? 0.64 : (st.underOverpass ? 0.52 : 0.03), t, 0.05);
+      // Tesla Light Show synced synth track while parked in P gear!
+      if (st.lightShow && !st.gameOver && !this.muted) {
+        st.lightShowAcc += dt;
+        if (st.lightShowAcc >= 0.165) {
+          st.lightShowAcc -= 0.165;
+          const step = st.lightShowStep++ & 15;
+          const note = SHOW_MEL[step];
+          if (note) this.beep([note], 0.12, 'triangle', 0.075);
+          this.beep([BGM_BASS[step]], 0.13, 'square', 0.04);
+          if ((step & 1) === 0) this.playHiHat();
+        }
+      } else if (this.bgmOn && !st.gameOver && !this.muted) {
         this.bgmAccum += dt;
         const stepDur = (st.combo >= 4 || kmh > 220) ? 0.122 : 0.135;
         if (this.bgmAccum >= stepDur) {
@@ -982,12 +1075,14 @@
   const _occ = [false, false, false, false], _free = [0, 0, 0, 0];
   const State = {
     started: false, paused: false, gameOver: false, carId: 0, paintId: 0, mode: 'time', throttleMode: 'auto', steerId: 0, weatherId: 0, camMode: 0, padsVisible: true, hdMode: true, crtOn: false, radarOn: true,
+    autoWeather: false, voiceOn: false, lightShow: false, lightShowStep: 0, lightShowAcc: 0, inTunnel: false,
     s: 0, dist: 0, speed: 34, lat: 1.875, deltaPsi: 0, yawRate: 0, steer: 0, roll: 0, pitch: 0, latG: 0, tireSlip: 0, esc: false, abs: false,
     underOverpass: false, scraping: 0, shake: 0, camLookAhead: 0, cpFlash: 0, jointBump: 0, lastJointVis: -1,
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
     gear: 'D', inPlaza: false, parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
     waitingTlSlot: -1, launchReadyT: 0, launchBoostT: 0, redCourtesyCnt: 0, redViolationCnt: 0,
+    lastWeatherStep: 0, lastWzPassSlot: -1, lastWzHitSlot: -1, sirenCd: 0, nearEmergDist: 999,
     demoBrk: false, demoRev: false, demoBeam: false, showroomBounce: 0,
     missionIdx: 0, missionProg: 0, missionDoneCnt: 0, missionFlashT: 0, honkYieldCd: 0,
     stars: 0, lastStarSlot: -1, wheelActive: false, wheelPtrId: null, wheelSteer: 0,
@@ -1007,7 +1102,8 @@
       localStorage.setItem('tesla8_prefs_v1', JSON.stringify({
         carId: State.carId, paintId: State.paintId, throttleMode: State.throttleMode, mode: State.mode,
         steerId: State.steerId, weatherId: State.weatherId, soundMode: Audio8.mode, bgmOn: Audio8.bgmOn,
-        hdMode: State.hdMode, crtOn: State.crtOn, radarOn: State.radarOn
+        hdMode: State.hdMode, crtOn: State.crtOn, radarOn: State.radarOn,
+        autoWeather: State.autoWeather, voiceOn: State.voiceOn
       }));
     } catch (_) {}
   }
@@ -1027,9 +1123,44 @@
       if (typeof p.hdMode === 'boolean') State.hdMode = p.hdMode;
       if (typeof p.crtOn === 'boolean') State.crtOn = p.crtOn;
       if (typeof p.radarOn === 'boolean') State.radarOn = p.radarOn;
+      if (typeof p.autoWeather === 'boolean') State.autoWeather = p.autoWeather;
+      if (typeof p.voiceOn === 'boolean') State.voiceOn = p.voiceOn;
     } catch (_) {}
   }
   loadPrefs();
+
+  // Persistent Career Stats & 8 Unlockable Tesla Achievements (v1.5)
+  const BADGES = [
+    { id: 'boost',   ico: '⚡', name: '满能车手' },
+    { id: 'parkvva', ico: '🅿️', name: 'VVA大师' },
+    { id: 'redstop', ico: '🚦', name: '文明模范' },
+    { id: 'emerg',   ico: '🚑', name: '应急先锋' },
+    { id: 'work',    ico: '🚧', name: '走线达人' },
+    { id: 'show',    ico: '🎇', name: '灯光秀王' },
+    { id: 'cyber',   ico: '📐', name: '赛博皮卡' },
+    { id: 'mission', ico: '🎯', name: '任务全能' }
+  ];
+  const Career = { distM: 0, parks: 0, redStops: 0, missions: 0, emergYields: 0, workPass: 0, lightShows: 0, badges: {} };
+  try {
+    const rawC = localStorage.getItem('tesla8_career_v1');
+    if (rawC) Object.assign(Career, JSON.parse(rawC));
+    if (!Career.badges || typeof Career.badges !== 'object') Career.badges = {};
+  } catch (_) {}
+  function saveCareer() {
+    try { localStorage.setItem('tesla8_career_v1', JSON.stringify(Career)); } catch (_) {}
+    if (typeof renderBadgeWall === 'function') renderBadgeWall();
+  }
+  function unlockBadge(id) {
+    if (Career.badges[id]) return;
+    Career.badges[id] = true;
+    saveCareer();
+    const b = BADGES.find(x => x.id === id);
+    if (b) {
+      Audio8.beep([784, 1046, 1319, 1568], 0.055, 'triangle', 0.10);
+      addPopup(`🏅 解锁成就「${b.ico} ${b.name}」！`, '#ffd84d', 48);
+      Voice8.speak(`解锁成就，${b.name}`);
+    }
+  }
 
   // Dynamic Tesla Driving Missions (Standard & Kids Mode)
   const MISSIONS_STD = [
@@ -1059,11 +1190,14 @@
     State.missionProg = Math.min(m.target, State.missionProg + amt);
     if (State.missionProg >= m.target) {
       State.missionDoneCnt++;
+      Career.missions++; saveCareer();
+      if (Career.missions >= 3) unlockBadge('mission');
       State.score += m.pts;
       if (m.nitro > 0 && !State.superBurst) State.nitro = Math.min(100, State.nitro + m.nitro);
       State.missionFlashT = 1.6;
       Audio8.beep([659, 880, 1046, 1319], 0.052, 'triangle', 0.10);
       addPopup(`🎯 任务完成「${m.title}」！+${m.pts}分`, '#2cff88', 54);
+      Voice8.speak(`太棒了，任务完成，${m.title.replace(/[^\u4e00-\u9fa5A-Za-z0-9]/g, '')}`);
       State.missionIdx++;
       State.missionProg = 0;
     }
@@ -1077,6 +1211,7 @@
       State.speed = Math.sign(State.speed) * Math.min(Math.abs(State.speed), 2.5);
     }
     State.gear = g;
+    if (g !== 'P' && State.lightShow) { State.lightShow = false; if (typeof syncBtns === 'function') syncBtns(); }
     if (g !== 'D') { State.superBurst = false; State.cruiseOn = false; State.autoNitroT = 0; }
     if (g === 'P') {
       State.speed = 0; State.thr = 0; State.brk = 0.45;
@@ -1114,7 +1249,24 @@
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
     if (typeof syncGearShifterUI === 'function') syncGearShifterUI();
     Audio8.beep([523, 659, 784], 0.055, 'triangle', 0.09);
-    addPopup('🅿️ 已到达特斯拉停车场入口！向右打方向驶入「VVA 专用车位」', '#3cf2ff', 60);
+    addPopup('🅿️ 已到达香港西九龙超充停车场！向右驶入「VVA 专用车位」', '#3cf2ff', 60);
+    Voice8.speak('已到达西九龙特斯拉超充站，请向右驶入VVA专用车位');
+  }
+
+  function toggleLightShow() {
+    Audio8.unlock();
+    if (!State.started) startGame();
+    if (State.lightShow) {
+      State.lightShow = false;
+      addPopup('🎇 特斯拉灯光秀已关闭', '#3cf2ff', 64);
+    } else {
+      if (State.gear !== 'P') setGearPRND('P', true);
+      State.lightShow = true; State.lightShowStep = 0; State.lightShowAcc = 0;
+      Career.lightShows++; saveCareer(); unlockBadge('show');
+      addPopup('🎇 特斯拉灯光秀启动！车灯与氛围灯随节拍舞动！', '#ff6bd3', 58);
+      Voice8.speak('特斯拉灯光秀已开启，享受音乐和灯光吧', true);
+    }
+    if (typeof syncBtns === 'function') syncBtns();
   }
 
   function tryIgniteSuperBoost(fromAutoGas) {
@@ -1135,6 +1287,8 @@
       Audio8.beep([659, 880, 1319], 0.058, 'square', 0.095);
       addPopup(isK ? '🚀 满能超级冲刺！！' : `⚡ 满能超级加速爆发！${mx} KM/H!`, '#ff5cc8', 62);
       progressMission('boost', 1);
+      unlockBadge('boost');
+      Voice8.speak('满能超级冲刺开启');
       if (typeof syncAutoGasBtns === 'function') syncAutoGasBtns();
       return true;
     }
@@ -1194,7 +1348,7 @@
   };
 
   const TRAFFIC_N = 20;
-  for (let i = 0; i < TRAFFIC_N; i++) State.traffic.push({ active: false, s: 0, lat: 0, lane: 0, tgtLane: 0, lcP: 1, lcA: 0, lcB: 0, v: 24, desV: 24, brk: false, sigDir: 0, sigDelay: 0, typeId: i % AI_TYPES.length, palId: i % AI_PALETTES.length, passed: false, psi: 0 });
+  for (let i = 0; i < TRAFFIC_N; i++) State.traffic.push({ active: false, s: 0, lat: 0, lane: 0, tgtLane: 0, lcP: 1, lcA: 0, lcB: 0, v: 24, desV: 24, brk: false, sigDir: 0, sigDelay: 0, typeId: i % AI_TYPES.length, palId: i % AI_PALETTES.length, passed: false, psi: 0, isEmergency: false, yielded: false });
   for (let i = 0; i < 36; i++) State.sparks.push({ active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, kind: 0 });
   for (let i = 0; i < 28; i++) State.smoke.push({ active: false, x: 0, y: 0, z: 0, vx: 0, vy: 0, vz: 0, life: 0, maxLife: 0.4, kind: 0 });
   for (let i = 0; i < 6; i++) State.popups.push({ active: false, text: '', col: '#3cf2ff', x: PW >> 1, y: 155, life: 0 });
@@ -1248,7 +1402,12 @@
     const lane = _free[Math.floor(Math.random() * fc)];
     car.active = true; car.s = sPos; car.lane = lane; car.tgtLane = lane; car.lat = laneX(lane); car.lcA = car.lat; car.lcB = car.lat; car.lcP = 1;
     car.desV = LANE_SPEEDS[lane] + (Math.random() - 0.5) * 3; car.v = car.desV; car.brk = false; car.sigDir = 0; car.sigDelay = 0; car.passed = sPos < State.s; car.psi = 0;
-    car.typeId = Math.floor(Math.random() * AI_TYPES.length); car.palId = Math.floor(Math.random() * AI_PALETTES.length);
+    let hasEmerg = false;
+    for (let i = 0; i < TRAFFIC_N; i++) if (State.traffic[i].active && State.traffic[i] !== car && State.traffic[i].isEmergency) { hasEmerg = true; break; }
+    car.isEmergency = !hasEmerg && sPos > 180 && Math.random() < 0.12;
+    car.yielded = false;
+    if (car.isEmergency) { car.typeId = 2; car.palId = 0; car.desV = Math.max(car.desV, 33); car.v = car.desV; }
+    else { car.typeId = Math.floor(Math.random() * AI_TYPES.length); car.palId = Math.floor(Math.random() * AI_PALETTES.length); }
   }
   function resetTraffic() {
     for (let i = 0; i < TRAFFIC_N; i++) State.traffic[i].active = false;
@@ -1367,6 +1526,7 @@
     if (State.honkYieldCd > 0) State.honkYieldCd = Math.max(0, State.honkYieldCd - dt);
     if (State.launchReadyT > 0) State.launchReadyT = Math.max(0, State.launchReadyT - dt);
     if (State.launchBoostT > 0) State.launchBoostT = Math.max(0, State.launchBoostT - dt);
+    if (State.sirenCd > 0) State.sirenCd = Math.max(0, State.sirenCd - dt);
     State.showroomBounce *= Math.exp(-9 * dt);
     State.shake = Math.max(0, State.shake - dt * 14);
     State.jointBump *= Math.exp(-16 * dt);
@@ -1600,7 +1760,22 @@
     const prevS = State.s;
     const ds = State.speed * Math.cos(State.deltaPsi) * dt;
     State.s = Math.max(0, State.s + ds);
-    if (ds > 0) State.dist += ds;
+    if (ds > 0) {
+      State.dist += ds;
+      Career.distM += ds;
+      if (State.carId === 4 && State.dist > 150) unlockBadge('cyber');
+      // Dynamic Auto-Weather / Day-Night Cycle every 1.5km when enabled
+      if (State.autoWeather) {
+        const wStep = Math.floor(State.dist / 1500);
+        if (wStep > State.lastWeatherStep) {
+          State.lastWeatherStep = wStep;
+          const seq = [1, 0, 2, 3]; // Coast Day -> Sunset -> Night -> Rain
+          State.weatherId = seq[(seq.indexOf(State.weatherId) + 1) % seq.length];
+          if (typeof syncBtns === 'function') syncBtns();
+          addPopup(`🌤️ 动态天色切换：${WEATHERS[State.weatherId].name}`, '#3cf2ff', 56);
+        }
+      }
+    }
     State.lat += State.speed * Math.sin(State.deltaPsi) * dt;
     const jVis = Math.floor(State.s / JOINT_STEP);
     if (jVis !== State.lastJointVis) {
@@ -1618,9 +1793,11 @@
         if (State.lastTlRewardSlot !== tlSlot) {
           State.lastTlRewardSlot = tlSlot;
           State.redCourtesyCnt++;
+          Career.redStops++; saveCareer(); unlockBadge('redstop');
           State.score += 300;
           Audio8.beep([587, 880, 1175], 0.05, 'triangle', 0.09);
           addPopup('🚦 文明礼让红灯稳停！+300分 · 变绿起步享弹射！', '#2cff88', 60);
+          Voice8.speak('红灯稳停礼让，真棒');
           progressMission('redstop', 1);
         }
       }
@@ -1630,6 +1807,7 @@
         State.launchReadyT = 2.8;
         Audio8.beep([784, 1046], 0.05, 'triangle', 0.09);
         addPopup('🟢 绿灯亮起！挂 D 给油触发弹射起步！', '#2cff88', 60);
+        Voice8.speak('绿灯亮了，出发吧');
       }
       if (State.launchReadyT > 0 && State.gear === 'D' && (State.thr > 0.14 || State.speed > 4.5)) {
         State.launchReadyT = 0;
@@ -1666,6 +1844,7 @@
         if (Math.random() < dt * 16) emitSparks(0, 1, 1);
         if (State.lastParkedSlot !== pSlot) {
           State.lastParkedSlot = pSlot;
+          Career.parks++; saveCareer(); unlockBadge('parkvva');
           State.score += 800;
           State.nitro = 100;
           State.hp = 100;
@@ -1675,6 +1854,7 @@
           autoHazard(2.4, false);
           Audio8.beep([523, 659, 784, 1046], 0.06, 'triangle', 0.10);
           addPopup('🅿️ 停入「VVA 专用车位」！超充100% + 车身满血修复 +800分！', '#2cff88', 58);
+          Voice8.speak('完美停入VVA专用车位，超级充电已满，还可以开启灯光秀');
           progressMission('parkvva', 1);
         }
       } else if (!inVvaBay) {
@@ -1697,6 +1877,7 @@
           emitSparks(0, 5);
           Audio8.beep([659, 988, 1319], 0.05, 'triangle', 0.09);
           addPopup(`⭐ 吃到星星 x${State.stars}! +100`, '#ffe866', 62);
+          if (State.stars % 3 === 0) Voice8.speak(`太厉害了，已经收集${State.stars}颗星星啦`);
           progressMission('star', 1);
         }
       }
@@ -1752,13 +1933,55 @@
     else if (State.sigR && cl > State.sigLane && State.sigCancel < 0) State.sigCancel = 1.5;
     if (State.sigCancel >= 0) { State.sigCancel -= dt; if (State.sigCancel <= 0) { State.sigL = false; State.sigR = false; State.sigCancel = -1; } }
 
+    // Construction Work Zone Detour Detection (🚧 施工锥筒绕行奖励 / 撞锥筒提醒)
+    const wz = workZoneAt(State.s);
+    if (wz && !State.inPlaza) {
+      if (State.s >= wz.s0 && State.s <= wz.s1 && Math.abs(State.lat - laneX(wz.lane)) < 1.55 && State.lastWzHitSlot !== wz.slot) {
+        State.lastWzHitSlot = wz.slot;
+        emitSparks(0, 6, 0);
+        State.shake = Math.max(State.shake, 0.9);
+        Audio8.beep([280, 180], 0.055, 'sawtooth', 0.085);
+        if (State.mode === 'kids') {
+          addPopup('🚧 碰到施工雪糕筒啦，下次记得提前绕开哦！', '#ffe866', 64);
+        } else {
+          State.speed = Math.max(8, State.speed * 0.86);
+          if (State.mode === 'time') State.hp = Math.max(0, State.hp - 5 * car.dmgMult);
+          addPopup('🚧 撞到施工雪糕筒！请提前变道绕行', '#ff9922', 64);
+        }
+      } else if (prevS <= wz.s1 && State.s > wz.s1 && State.lastWzPassSlot !== wz.slot && State.lastWzHitSlot !== wz.slot) {
+        State.lastWzPassSlot = wz.slot;
+        Career.workPass++; saveCareer(); unlockBadge('work');
+        State.score += 250;
+        Audio8.beep([587, 880], 0.045, 'triangle', 0.08);
+        addPopup('🚧 施工路段安全绕行！+250分', '#2cff88', 62);
+      }
+    }
+
     State.underOverpass = Road.isUnderOverpass(State.s);
+    State.inTunnel = Road.isInTunnel(State.s);
     updateTraffic(dt);
 
-    let slip = 0, slipCar = null;
+    let slip = 0, slipCar = null, nearEmerg = 999;
     for (let i = 0; i < TRAFFIC_N; i++) {
       const c = State.traffic[i]; if (!c.active) continue;
       const dz = c.s - State.s, dx = c.lat - State.lat, adx = Math.abs(dx);
+      // Emergency Vehicle (Ambulance/Police) Siren & Courteous Lane Yield Bonus!
+      if (c.isEmergency) {
+        if (Math.abs(dz) < nearEmerg) nearEmerg = Math.abs(dz);
+        if (Math.abs(dz) < 75 && State.sirenCd <= 0 && !Audio8.muted && !State.lightShow) {
+          State.sirenCd = 0.85;
+          Audio8.beep([780, 620], 0.16, 'triangle', 0.045);
+        }
+        if (!c.yielded && dz > -16 && dz < 42 && adx > 2.6 && State.speed > 6) {
+          c.yielded = true;
+          Career.emergYields++; saveCareer(); unlockBadge('emerg');
+          State.score += 500;
+          if (!State.superBurst) State.nitro = Math.min(100, State.nitro + 25);
+          Audio8.beep([659, 880, 1175], 0.05, 'triangle', 0.09);
+          addPopup('🚑 主动礼让紧急救援车辆！+500分 +25%能量', '#2cff88', 58);
+          Voice8.speak('礼让紧急车辆，加五百分');
+        }
+      }
       if (dz > 5 && dz < 38 && adx < 1.4 && State.speed > 26) {
         const sv = 1 - (dz - 5) / 33;
         if (sv > slip) { slip = sv; slipCar = c; }
@@ -1800,6 +2023,7 @@
     }
     State.slip += (slip - State.slip) * Math.min(1, dt * 5);
     State.slipTarget = slipCar;
+    State.nearEmergDist = nearEmerg;
 
     const flowMult = 1 + State.combo * 0.15;
     if (State.mode === 'time') {
@@ -1830,6 +2054,7 @@
     if (State.score > State.bestScore) State.bestScore = State.score;
     if (State.dist > State.bestDist) State.bestDist = State.dist;
     try { localStorage.setItem('tesla8_bestScore', String(State.bestScore)); localStorage.setItem('tesla8_bestDist', String(Math.round(State.bestDist))); } catch (_) {}
+    saveCareer();
     $('bestScoreLbl').textContent = State.bestScore.toLocaleString();
     $('bestDistLbl').textContent = `${(State.bestDist / 1000).toFixed(2)}km`;
   }
@@ -2014,585 +2239,147 @@
     g.restore();
   }
 
-  // ===== AUTHENTIC PHOTOREALISTIC 3D SCULPTED TESLA / AI CAR RENDERER (HD + 3-TIER LOD!) =====
-  function drawRounded3DCar(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts) {
-    const hw = spec.W * 0.5, hl = spec.L * 0.5, lod = opts.lod || 0;
+  // ===== LEAN FRAME-1 FALLBACK + HIGH-CRAFT 3D ORIGAMI CYBERTRUCK RENDERER (ZERO SHADOWBLUR, 60 FPS!) =====
+  function drawTeslaFallback3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts) {
+    const hw = spec.W * 0.5, hl = spec.L * 0.5;
     setCarTransform(ox, oy, oz, yaw, roll, pitch);
+    draw3DPrism(g, ox, oy, oz, yaw, hw, hl, hw * 0.94, hl * 0.95, 0.24, spec.H * 0.62, pal.top, pal.rear, pal.side);
+    draw3DPrism(g, ox, oy, oz, yaw, hw * 0.80, hl * 0.56, hw * 0.68, hl * 0.42, spec.H * 0.62, spec.H, "#1b2434", "#151d2b", "#101622");
+    if (xformLocal(-hw * 0.82, spec.H * 0.52, -hl - 0.02, t0) && xformLocal(hw * 0.82, spec.H * 0.52, -hl - 0.02, t1)) {
+      g.strokeStyle = opts.brk ? "#ff263d" : "#b81424"; g.lineWidth = 4; g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
+    }
+  }
 
-    if (lod === 2) {
-      if (!xformLocal(0, spec.H * 0.45, -hl * 0.5, t0)) return;
-      const sc = Cam.fov / t0[2], rw = Math.max(3, hw * sc * 1.05), rh = Math.max(2.5, spec.H * sc * 0.46);
-      g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(t0[0] - rw, t0[1] + rh * 0.4, rw * 2, 3);
-      g.fillStyle = pal.rear; g.beginPath(); g.ellipse(t0[0], t0[1], rw, rh, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = '#122138'; g.beginPath(); g.ellipse(t0[0], t0[1] - rh * 0.45, rw * 0.72, rh * 0.55, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = opts.brk ? '#ff293e' : '#cc1424';
-      g.fillRect(t0[0] - rw * 0.8, t0[1] - 1.5, Math.max(2, rw * 0.45), 3);
-      g.fillRect(t0[0] + rw * 0.35, t0[1] - 1.5, Math.max(2, rw * 0.45), 3);
-      return;
+  function drawCybertruck3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts) {
+    const hw = spec.W * 0.5, hl = spec.L * 0.5, rz = -hl * 1.01;
+    setCarTransform(ox, oy, oz, yaw, roll, pitch);
+    // Stainless steel origami palette blended subtly with chosen factory wrap tint (zero red bleed on non-red wraps!)
+    const isRed = State.paintId === 0;
+    const steelHi   = isRed ? pal.hi   : (State.paintId === 1 ? "#f2f6fc" : (State.paintId === 2 ? "#7aa6e8" : (State.paintId === 3 ? "#8b98ab" : "#e8effa")));
+    const steelTop  = isRed ? pal.top  : (State.paintId === 1 ? "#dde5f0" : (State.paintId === 2 ? "#3b6fc2" : (State.paintId === 3 ? "#626e82" : "#cbd6e6")));
+    const steelRear = isRed ? pal.rear : (State.paintId === 1 ? "#bcc7d6" : (State.paintId === 2 ? "#254d8f" : (State.paintId === 3 ? "#495366" : "#a3b1c4")));
+    const steelSide = isRed ? pal.side : (State.paintId === 1 ? "#919fb3" : (State.paintId === 2 ? "#193566" : (State.paintId === 3 ? "#323b4a" : "#778599")));
+    const sigG = opts.sigGlow != null ? opts.sigGlow : ((opts.sigL || opts.sigR) ? 1 : 0);
+    const actL = opts.sigL && sigG > 0.015, actR = opts.sigR && sigG > 0.015;
+
+    // 1. Contact shadow + brake asphalt glow
+    if (xformLocal(0, 0.02, 0, t0) && xformLocal(hw * 1.24, 0.02, 0, t1) && xformLocal(0, 0.02, -hl * 1.05, t2)) {
+      const rx = Math.max(24, Math.abs(t1[0] - t0[0])), ry = Math.max(8, Math.abs(t2[1] - t0[1]) * 0.92);
+      g.fillStyle = "rgba(0,0,0,0.62)"; g.beginPath(); g.ellipse(t0[0], t0[1] + 2, rx, ry, 0, 0, Math.PI * 2); g.fill();
+    }
+    if ((opts.brk || opts.rain || opts.night) && xformLocal(0, 0.04, -hl - 0.6, t0) && xformLocal(hw * 1.35, 0.04, -hl - 0.6, t1)) {
+      const rx = Math.max(28, Math.abs(t1[0] - t0[0])), ry = Math.max(10, rx * 0.34);
+      g.globalAlpha = opts.brk ? 0.65 : 0.25; g.drawImage(GlowCache.red, t0[0] - rx, t0[1] - ry * 0.4, rx * 2, ry * 2); g.globalAlpha = 1;
     }
 
-    const relCamX = (Cam.x - ox) * XF.cy - (Cam.z - oz) * XF.sy;
-    const beltY = spec.H - spec.roofH;
-    const domeY = spec.H + spec.domeArc * 0.26;
-
-    // 1. Soft Layered Oval Contact + Ambient 3D Ground Shadow
-    if (xformLocal(0, 0.02, 0, t0) && xformLocal(hw * 1.24, 0.02, 0, t1) && xformLocal(0, 0.02, -hl * 1.08, t2)) {
-      const rx = Math.max(4, Math.abs(t1[0] - t0[0])), ry = Math.max(3, Math.abs(t2[1] - t0[1]) * 0.94);
-      g.fillStyle = 'rgba(0,0,0,0.26)';
-      g.beginPath(); g.ellipse(t0[0], t0[1] + 2.5, rx * 1.15, ry * 1.18, 0, 0, Math.PI * 2); g.fill();
-      g.fillStyle = 'rgba(0,0,0,0.56)';
-      g.beginPath(); g.ellipse(t0[0], t0[1] + 2, rx * 0.94, ry * 0.88, 0, 0, Math.PI * 2); g.fill();
-    }
-
-    // Photorealistic Pre-Baked Radial Ground Light Bounce + Wet/Night Road Reflections (ZERO shadowBlur!)
-    if ((opts.brk || opts.rain || opts.night) && xformLocal(0, 0.03, -hl - 0.9, t0) && xformLocal(hw * 1.35, 0.03, -hl - 0.9, t1)) {
-      const rx = Math.max(10, Math.abs(t1[0] - t0[0]) * 1.35);
-      const ry = Math.max(6, rx * (opts.rain ? 0.56 : 0.36));
-      g.globalAlpha = opts.brk ? (opts.rain ? 0.78 : 0.54) : (opts.rain ? 0.42 : 0.24);
-      g.drawImage(GlowCache.red, t0[0] - rx, t0[1] - ry * 0.42, rx * 2, ry * 2);
-      if (lod === 0 && (opts.rain || opts.night)) {
-        const reflH = rx * (opts.rain ? 0.92 : 0.48);
-        g.globalAlpha = opts.brk ? 0.56 : 0.30;
-        g.drawImage(GlowCache.red, t0[0] - rx * 0.72, t0[1] - 2, rx * 0.55, reflH);
-        g.drawImage(GlowCache.red, t0[0] + rx * 0.17, t0[1] - 2, rx * 0.55, reflH);
-      }
-      g.globalAlpha = 1;
-    }
-    if (opts.sigL && xformLocal(-hw * 1.28, 0.04, -hl * 0.45, t0) && xformLocal(-hw * 0.50, 0.04, -hl * 0.45, t1)) {
-      const r = Math.max(8, Math.abs(t1[0] - t0[0]) * 1.45);
-      g.globalAlpha = 0.62; g.drawImage(GlowCache.amber, t0[0] - r, t0[1] - r * 0.5, r * 2, r); g.globalAlpha = 1;
-    }
-    if (opts.sigR && xformLocal(hw * 1.28, 0.04, -hl * 0.45, t0) && xformLocal(hw * 0.50, 0.04, -hl * 0.45, t1)) {
-      const r = Math.max(8, Math.abs(t1[0] - t0[0]) * 1.45);
-      g.globalAlpha = 0.62; g.drawImage(GlowCache.amber, t0[0] - r, t0[1] - r * 0.5, r * 2, r); g.globalAlpha = 1;
-    }
-
-    // 2. Sculpted Automotive Side Flank (Flush Rocker Sill + Dark Lower Skirt + B-Pillar Side Glass!)
-    const showL = relCamX < -0.14, showR = relCamX > 0.14;
-    if (showL || showR) {
-      const s = showL ? -1 : 1;
-      if (xformLocal(s * hw * 0.88, 0.28, hl * 0.88, t0) &&
-          xformLocal(s * hw * 0.92, 0.27, hl * 0.20, t1) &&
-          xformLocal(s * hw * 0.92, 0.27, -hl * 0.50, t2) &&
-          xformLocal(s * hw * 0.86, 0.28, -hl * 0.94, t3) &&
-          xformLocal(s * hw * 0.88, beltY * 0.96, -hl * 0.92, t4) &&
-          xformLocal(s * hw * 0.94, beltY * 1.00, -hl * 0.12, t5) &&
-          xformLocal(s * hw * 0.90, beltY * 0.86, hl * 0.58, t6) &&
-          xformLocal(s * hw * 0.82, 0.54, hl * 0.94, t7)) {
-        if (lod === 0 && Math.abs(t2[1] - t5[1]) > 2) {
-          const fg = g.createLinearGradient(0, t5[1], 0, t2[1]);
-          fg.addColorStop(0.00, pal.hi);
-          fg.addColorStop(0.22, pal.top);
-          fg.addColorStop(0.52, pal.side);
-          fg.addColorStop(0.76, pal.rear);
-          fg.addColorStop(1.00, pal.dark);
-          g.fillStyle = fg;
-        } else g.fillStyle = pal.side;
-        g.beginPath();
-        g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.lineTo(t3[0], t3[1]);
-        g.lineTo(t4[0], t4[1]); g.quadraticCurveTo(t5[0], t5[1], t6[0], t6[1]); g.quadraticCurveTo(t7[0], t7[1], t0[0], t0[1]);
-        g.closePath(); g.fill();
-        if (lod === 0) {
-          // Satin-black lower side-skirt rocker trim
-          g.strokeStyle = '#121620'; g.lineWidth = 2.6; g.lineCap = 'round';
-          g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t3[0], t3[1]); g.stroke();
-          // Upper shoulder specular character line
-          g.strokeStyle = 'rgba(255,255,255,0.44)'; g.lineWidth = 1.3;
-          g.beginPath(); g.moveTo(t4[0], t4[1]); g.quadraticCurveTo(t5[0], t5[1], t6[0], t6[1]); g.stroke();
-          // Flush matte-black Tesla aero door handles
-          if (opts.isPlayer && Math.abs(relCamX) > 0.35) {
-            for (let dh = 0; dh < 2; dh++) {
-              const hz = dh === 0 ? -hl * 0.06 : -hl * 0.42;
-              if (xformLocal(s * hw * 0.94, beltY * 0.82, hz, P[0]) && xformLocal(s * hw * 0.94, beltY * 0.82, hz - 0.16, P[1])) {
-                g.strokeStyle = '#111622'; g.lineWidth = 2.0; g.lineCap = 'round';
-                g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); g.stroke();
-              }
-            }
-          }
-        }
-      }
-      const cabF = hl * (spec.style === 3 ? 0.60 : 0.40), cabR = -hl * (spec.style === 3 ? 0.74 : 0.66);
-      if (xformLocal(s * hw * 0.84, beltY * 0.96, cabR, t0) &&
-          xformLocal(s * hw * 0.84, beltY * 0.90, cabF, t1) &&
-          xformLocal(s * hw * 0.58, domeY, cabF * 0.15, t2) &&
-          xformLocal(s * hw * 0.58, domeY, cabR * 0.45, t3)) {
-        g.fillStyle = '#101d32';
-        g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]);
-        g.quadraticCurveTo(t2[0], t2[1], t3[0], t3[1]); g.quadraticCurveTo(t0[0], t3[1] + 2, t0[0], t0[1]); g.closePath(); g.fill();
-        if (lod === 0) {
-          g.strokeStyle = '#0c1018'; g.lineWidth = 1.4; g.stroke();
-          // Gloss-black B-pillar dividing front & rear side windows
-          if (xformLocal(s * hw * 0.84, beltY * 0.94, -hl * 0.08, P[0]) && xformLocal(s * hw * 0.58, domeY - 0.02, -hl * 0.06, P[1])) {
-            g.strokeStyle = '#0b0f18'; g.lineWidth = 2.0;
-            g.beginPath(); g.moveTo(P[0][0], P[0][1]); g.lineTo(P[1][0], P[1][1]); g.stroke();
-          }
-        }
-      }
-    }
-
-    // 3. Rounded 3D Michelin Pilot Tires + Wheel-Well Arches + Überturbine Multi-Spoke Wheels + Brake Disc
-    const wZ = [hl * 0.56, -hl * 0.60];
-    const spinAng = State.s * 2.4;
-    const spinTick = ((State.s * 2.8) | 0) & 3;
-    for (let wi = 0; wi < 2; wi++) {
-      const zp = wZ[wi], steerOff = (wi === 0 && opts.steer) ? opts.steer * 0.08 : 0;
-      for (let side = -1; side <= 1; side += 2) {
-        if (!xformLocal(side * hw * 0.91 + steerOff, 0.34, zp, t0)) continue;
-        const sc = Cam.fov / t0[2];
-        const rY = Math.max(3, 0.35 * sc);
-        const sideView = Math.min(1, Math.abs(relCamX) / 3.8);
-        const rX = Math.max(3, (0.19 + sideView * 0.16) * sc);
-        const nearSide = (side < 0 && relCamX < -0.18) || (side > 0 && relCamX > 0.18);
-        // Dark sculpted fender wheel-well arch cutout on visible side
-        if (lod === 0 && (nearSide || (spec.style === 2 && wi === 1))) {
-          g.fillStyle = '#0a0d14';
-          g.beginPath(); g.ellipse(t0[0], t0[1] - 1.5, rX + 3.0, rY + 2.8, 0, Math.PI, Math.PI * 2); g.fill();
-        }
-        // Deep rubber sidewall + tire shoulder
-        g.fillStyle = '#0e121a';
-        g.beginPath(); g.ellipse(t0[0], t0[1], rX + 1.2, rY, 0, 0, Math.PI * 2); g.fill();
-        if (lod === 0 && wi === 1 && rY > 6) {
-          g.fillStyle = '#202735';
-          const ty = t0[1] - rY * 0.52 + (spinTick * rY * 0.32);
-          g.fillRect(t0[0] - rX * 0.65, ty, Math.max(4, rX * 1.3), 2);
-        }
-        if (lod === 0 && rY > 6.0 && nearSide) {
-          const wx = t0[0] + side * 1, wy = t0[1];
-          // Outer dark gunmetal Überturbine rim ring
-          g.fillStyle = '#2f3747';
-          g.beginPath(); g.ellipse(wx, wy, rX * 0.72, rY * 0.72, 0, 0, Math.PI * 2); g.fill();
-          // Metallic brake rotor disc behind spokes (glows red-hot under heavy high-speed braking!)
-          g.fillStyle = (opts.isPlayer && State.brakeHeat > 0.08) ? `rgb(${108 + (State.brakeHeat * 147) | 0}, ${119 - (State.brakeHeat * 36) | 0}, ${138 - (State.brakeHeat * 112) | 0})` : '#6c778a';
-          g.beginPath(); g.ellipse(wx, wy, rX * 0.52, rY * 0.52, 0, 0, Math.PI * 2); g.fill();
-          if (opts.isPlayer && State.brakeHeat > 0.14) {
-            const br = Math.max(6, rY * 1.15);
-            g.globalAlpha = State.brakeHeat * 0.65;
-            g.drawImage(GlowCache.amber, wx - br, wy - br, br * 2, br * 2);
-            g.globalAlpha = 1;
-          }
-          // Red Tesla Performance brake caliper
-          if (opts.isPlayer) {
-            g.fillStyle = '#e81e32';
-            g.fillRect(wx - side * rX * 0.15, wy - rY * 0.36, Math.max(2.5, rX * 0.34), Math.max(4, rY * 0.56));
-          }
-          // 5 rotating gunmetal turbine spokes
-          g.strokeStyle = '#9aa8bd'; g.lineWidth = Math.max(1.2, rY * 0.10);
-          for (let sp = 0; sp < 5; sp++) {
-            const a = spinAng + sp * 1.2566;
-            g.beginPath(); g.moveTo(wx, wy); g.lineTo(wx + Math.cos(a) * rX * 0.68, wy + Math.sin(a) * rY * 0.68); g.stroke();
-          }
-          // Center cap
-          g.fillStyle = '#1b212e';
-          g.beginPath(); g.ellipse(wx, wy, rX * 0.20, rY * 0.20, 0, 0, Math.PI * 2); g.fill();
-        }
-      }
-    }
-
-    // 4. Rounded Sculpted Hood & Top Trunk Deck (Metallic Clearcoat Gradient on LOD-0)
-    if (xformLocal(-hw * 0.78, 0.56, hl * 0.94, t0) && xformLocal(hw * 0.78, 0.56, hl * 0.94, t1) &&
-        xformLocal(hw * 0.96, beltY, 0, t2) && xformLocal(hw * 0.88, beltY * 0.96, -hl * 0.94, t3) &&
-        xformLocal(0, beltY * 1.03, -hl * 0.98, t4) && xformLocal(-hw * 0.88, beltY * 0.96, -hl * 0.94, t5) &&
-        xformLocal(-hw * 0.96, beltY, 0, t6)) {
-      if (lod === 0 && Math.abs(t4[1] - t0[1]) > 2) {
-        const tg = g.createLinearGradient(0, t0[1], 0, t4[1]);
-        tg.addColorStop(0, pal.hi); tg.addColorStop(0.50, pal.top); tg.addColorStop(1, pal.rear);
-        g.fillStyle = tg;
-      } else g.fillStyle = pal.top;
-      g.beginPath(); g.moveTo(t0[0], t0[1]);
-      g.quadraticCurveTo((t0[0] + t1[0]) * 0.5, (t0[1] + t1[1]) * 0.5 - 3, t1[0], t1[1]);
-      g.quadraticCurveTo(t2[0], t2[1], t3[0], t3[1]);
-      g.quadraticCurveTo(t4[0], t4[1], t5[0], t5[1]);
-      g.quadraticCurveTo(t6[0], t6[1], t0[0], t0[1]);
-      g.closePath(); g.fill();
-    }
-
-    // 5. Muscular Wide-Hipped Tesla Rear Fascia & Bulging Fender Haunches (5-Stop Metallic Clearcoat!)
-    if (xformLocal(-hw * 0.84, 0.27, -hl * 0.96, t0) && xformLocal(hw * 0.84, 0.27, -hl * 0.96, t1) &&
-        xformLocal(hw * 1.06, beltY * 0.62, -hl * 0.92, t2) && xformLocal(hw * 0.88, beltY * 0.97, -hl * 0.94, t3) &&
-        xformLocal(0, beltY * 1.04, -hl * 0.96, t4) && xformLocal(-hw * 0.88, beltY * 0.97, -hl * 0.94, t5) &&
-        xformLocal(-hw * 1.06, beltY * 0.62, -hl * 0.92, t6)) {
-      let rearFill = pal.rear;
-      if (lod === 0 && Math.abs(t0[1] - t4[1]) > 4) {
-        // Real showroom clearcoat optics: sky highlight -> paint -> horizon dark reflection band -> lower bounce -> dark under-curl
-        const rg = g.createLinearGradient(0, t4[1], 0, t0[1]);
-        rg.addColorStop(0.00, pal.hi);
-        rg.addColorStop(0.16, pal.top);
-        rg.addColorStop(0.42, pal.rear);
-        rg.addColorStop(0.60, pal.side);
-        rg.addColorStop(0.76, pal.rear);
-        rg.addColorStop(1.00, pal.dark);
-        rearFill = rg;
-      }
-      drawCurvedRearFace(g, t0, t1, t2, t3, t4, t5, t6, rearFill, opts.isPlayer ? 'rgba(0,0,0,0.34)' : null);
-      if (lod === 0) {
-        const shX = Math.max(-8, Math.min(8, -yaw * 20));
-        // Sculpted ducktail trunk lip specular catch-light
-        g.strokeStyle = 'rgba(255,255,255,0.52)'; g.lineWidth = 1.7; g.lineCap = 'round';
-        g.beginPath(); g.moveTo(t5[0] + 6, t5[1] + 1); g.quadraticCurveTo(t4[0] + shX, t4[1] - 1, t3[0] - 6, t3[1] + 1); g.stroke();
-        // Sleek Matte Carbon-Fiber Performance Lip Spoiler (Model 3 Performance lip / Model S Plaid Active Aero Wing!)
-        if (opts.isPlayer && (spec.style === 0 || spec.style === 1)) {
-          const isPlaidLift = spec.style === 1 && State.spoilerLift > 0.04;
-          const liftPx = isPlaidLift ? (State.spoilerLift * (opts.brk ? 8.5 : 5.4)) : 0;
-          if (isPlaidLift && liftPx > 1.2) {
-            // Dual brushed-aluminum hydraulic aero actuator struts
-            g.strokeStyle = '#9aa8bd'; g.lineWidth = 2.0;
-            const sLx = t5[0] * 0.68 + t4[0] * 0.32, sLy = t5[1] * 0.68 + t4[1] * 0.32;
-            const sRx = t3[0] * 0.68 + t4[0] * 0.32, sRy = t3[1] * 0.68 + t4[1] * 0.32;
-            g.beginPath();
-            g.moveTo(sLx, sLy - 0.5); g.lineTo(sLx, sLy - liftPx - 1.5);
-            g.moveTo(sRx, sRy - 0.5); g.lineTo(sRx, sRy - liftPx - 1.5);
-            g.stroke();
-          }
-          g.strokeStyle = '#131822'; g.lineWidth = spec.style === 1 ? (opts.brk && isPlaidLift ? 5.6 : 4.4) : 3.2; g.lineCap = 'round';
-          g.beginPath(); g.moveTo(t5[0] + 8, t5[1] - 1.0 - liftPx); g.quadraticCurveTo(t4[0], t4[1] - 2.4 - liftPx * 1.08, t3[0] - 8, t3[1] - 1.0 - liftPx); g.stroke();
-          g.strokeStyle = opts.brk && isPlaidLift ? 'rgba(255,90,105,0.48)' : 'rgba(180,205,235,0.34)'; g.lineWidth = 1.0;
-          g.beginPath(); g.moveTo(t5[0] + 10, t5[1] - 1.8 - liftPx); g.quadraticCurveTo(t4[0], t4[1] - 3.2 - liftPx * 1.08, t3[0] - 10, t3[1] - 1.8 - liftPx); g.stroke();
-        }
-        // Subtle dynamic overhead shadow when blasting underneath a highway overpass
-        if (opts.isPlayer && State.underOverpass) {
-          drawCurvedRearFace(g, t0, t1, t2, t3, t4, t5, t6, 'rgba(6, 12, 24, 0.28)', null);
-        }
-        // Subtle vertical trunk lid shut-lines & sculpted lower bumper crease
-        g.strokeStyle = 'rgba(0,0,0,0.26)'; g.lineWidth = 1.0;
-        const bSeamY = t6[1] + (t0[1] - t6[1]) * 0.44;
-        g.beginPath();
-        g.moveTo(t6[0] * 0.86 + t0[0] * 0.14, bSeamY);
-        g.quadraticCurveTo(t4[0], bSeamY + 3.0, t2[0] * 0.86 + t1[0] * 0.14, t2[1] + (t1[1] - t2[1]) * 0.44);
-        g.stroke();
-        if (opts.isPlayer) {
-          g.strokeStyle = 'rgba(0,0,0,0.20)'; g.lineWidth = 0.9;
-          g.beginPath();
-          g.moveTo(t5[0] * 0.72 + t4[0] * 0.28, t5[1] + 2); g.lineTo(t0[0] * 0.65 + t4[0] * 0.35, bSeamY - 1);
-          g.moveTo(t3[0] * 0.72 + t4[0] * 0.28, t3[1] + 2); g.lineTo(t1[0] * 0.65 + t4[0] * 0.35, bSeamY - 1);
-          g.stroke();
-        }
-      }
-    }
-
-    // Authentic Recessed Trapezoidal Tesla License-Plate Cove (Model Y Juniper sits lower in bumper!)
-    const plateBaseY = (opts.isPlayer && spec.style === 2) ? 0.34 : 0.42;
-    const plateTopY = plateBaseY + 0.19;
-    if (lod === 0 && xformLocal(-0.34, plateBaseY, -hl * 0.966, t0) && xformLocal(0.34, plateBaseY, -hl * 0.966, t1) &&
-        xformLocal(0.41, plateTopY, -hl * 0.966, t2) && xformLocal(-0.41, plateTopY, -hl * 0.966, t3)) {
-      g.fillStyle = 'rgba(0, 0, 0, 0.24)';
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.lineTo(t3[0], t3[1]); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(0, 0, 0, 0.44)'; g.lineWidth = 1.2;
-      g.beginPath(); g.moveTo(t3[0], t3[1]); g.lineTo(t2[0], t2[1]); g.stroke();
-    }
-
-    // Sculpted Lower Satin-Black Aero Diffuser + Vertical Aero Strakes + Twin Low-Corner Red Reflectors
-    const diffTop = (opts.isPlayer && spec.style === 2) ? 0.36 : 0.39;
-    if (xformLocal(-hw * 0.76, 0.22, -hl * 0.97, t0) && xformLocal(hw * 0.76, 0.22, -hl * 0.97, t1) &&
-        xformLocal(hw * 0.72, diffTop, -hl * 0.97, t2) && xformLocal(-hw * 0.72, diffTop, -hl * 0.97, t3)) {
-      g.fillStyle = '#11151f';
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo((t0[0]+t1[0])*0.5, (t0[1]+t1[1])*0.5 + 2.2, t1[0], t1[1]);
-      g.lineTo(t2[0], t2[1]); g.quadraticCurveTo((t2[0]+t3[0])*0.5, (t2[1]+t3[1])*0.5 - 1.5, t3[0], t3[1]); g.closePath(); g.fill();
-      if (lod === 0) {
-        const dw = t1[0] - t0[0];
-        if (dw > 24) {
-          g.strokeStyle = '#2a3548'; g.lineWidth = 1.4;
-          for (let f = 1; f <= 4; f++) {
-            const frac = 0.20 + (f - 1) * 0.20;
-            const fx = t0[0] + dw * frac;
-            g.beginPath(); g.moveTo(fx, t3[1] + 1); g.lineTo(fx, t0[1] + 0.5); g.stroke();
-          }
-        }
-        // Authentic Model 3/S/Y outer-corner low horizontal red bumper reflectors
-        const refW = Math.max(6, (t2[0] - t3[0]) * 0.15);
-        g.fillStyle = '#d91b2c';
-        g.fillRect(t3[0] - 1, t3[1] - 3.0, refW, 2.3);
-        g.fillRect(t2[0] - refW + 1, t2[1] - 3.0, refW, 2.3);
-      }
-    }
-
-    // 6. Sleek Tapered Tesla Panoramic Glass Canopy & Low Arched Fastback Roof (Wide Hips -> Narrower Greenhouse!)
-    const cabF = hl * (spec.style === 3 ? 0.56 : 0.36);
-    const cabR = -hl * (spec.style === 3 ? 0.78 : 0.70);
-    const roofW = (opts.isPlayer || spec.style <= 1) ? 0.56 : 0.62;
-    if (xformLocal(-hw * roofW, spec.H * 0.96, cabF * 0.4, t0) && xformLocal(hw * roofW, spec.H * 0.96, cabF * 0.4, t1) &&
-        xformLocal(hw * (roofW + 0.03), spec.H * 0.97, cabR * 0.42, t2) && xformLocal(0, domeY + 0.05, cabR * 0.25, t3) &&
-        xformLocal(-hw * (roofW + 0.03), spec.H * 0.97, cabR * 0.42, t4) && xformLocal(0, domeY + 0.03, cabF * 0.5, t5)) {
-      g.fillStyle = pal.top;
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(t5[0], t5[1], t1[0], t1[1]);
-      g.quadraticCurveTo((t1[0]+t2[0])*0.5 + (relCamX > 0 ? 2 : 0), (t1[1]+t2[1])*0.5 - 1.5, t2[0], t2[1]);
-      g.quadraticCurveTo(t3[0], t3[1], t4[0], t4[1]);
-      g.quadraticCurveTo((t4[0]+t0[0])*0.5 - (relCamX < 0 ? 2 : 0), (t4[1]+t0[1])*0.5 - 1.5, t0[0], t0[1]);
-      g.closePath(); g.fill();
-      // Full-bleed dark tinted panoramic Tesla glass roof panel
-      g.fillStyle = '#0a1426';
-      g.beginPath();
-      g.moveTo(t0[0]*0.86 + t1[0]*0.14, t0[1]); g.quadraticCurveTo(t5[0], t5[1]+0.8, t1[0]*0.86 + t0[0]*0.14, t1[1]);
-      g.lineTo(t2[0]*0.88 + t4[0]*0.12, t2[1]); g.quadraticCurveTo(t3[0], t3[1]+0.8, t4[0]*0.88 + t2[0]*0.12, t4[1]);
-      g.closePath(); g.fill();
-    }
-
-    // Authentic Fastback Panoramic Rear Windshield (Tapered C-Pillars + Sky Reflection + Subtle Defroster Lines)
-    if (xformLocal(-hw * 0.74, beltY * 0.98, cabR * 1.05, t0) && xformLocal(hw * 0.74, beltY * 0.98, cabR * 1.05, t1) &&
-        xformLocal(hw * (roofW + 0.02), spec.H * 0.95, cabR * 0.42, t2) && xformLocal(0, domeY + 0.03, cabR * 0.34, t3) &&
-        xformLocal(-hw * (roofW + 0.02), spec.H * 0.95, cabR * 0.42, t4) && xformLocal(0, beltY * 1.02, cabR * 1.07, t5)) {
-      if (lod === 0 && Math.abs(t5[1] - t3[1]) > 4) {
-        const gg = g.createLinearGradient(0, t3[1], 0, t5[1]);
-        gg.addColorStop(0.00, '#365882');
-        gg.addColorStop(0.28, '#172a45');
-        gg.addColorStop(0.62, '#0b1626');
-        gg.addColorStop(1.00, '#060a12');
-        g.fillStyle = gg;
-      } else g.fillStyle = '#101d33';
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(t5[0], t5[1], t1[0], t1[1]);
-      g.quadraticCurveTo((t1[0]+t2[0])*0.5 + 2.0, (t1[1]+t2[1])*0.5, t2[0], t2[1]);
-      g.quadraticCurveTo(t3[0], t3[1], t4[0], t4[1]);
-      g.quadraticCurveTo((t4[0]+t0[0])*0.5 - 2.0, (t4[1]+t0[1])*0.5, t0[0], t0[1]);
-      g.closePath(); g.fill();
-      if (lod === 0) {
-        g.strokeStyle = 'rgba(8, 12, 20, 0.80)'; g.lineWidth = 1.5; g.stroke();
-        const gw = Math.abs(t1[0] - t0[0]), gh = Math.abs(t5[1] - t3[1]);
-        if (gw > 36 && gh > 12) {
-          const midX = (t0[0] + t1[0]) * 0.5;
-          g.fillStyle = 'rgba(18, 26, 38, 0.42)';
-          g.fillRect(midX - gw * 0.34, t5[1] - gh * 0.22, gw * 0.68, gh * 0.16);
-          g.fillStyle = 'rgba(8, 12, 20, 0.40)';
-          for (let sd = -1; sd <= 1; sd += 2) {
-            const sx = midX + sd * gw * 0.20, sy = t5[1] - gh * 0.28;
-            g.beginPath();
-            g.moveTo(sx - gw * 0.08, sy + gh * 0.12);
-            g.lineTo(sx - gw * 0.055, sy - gh * 0.10);
-            g.quadraticCurveTo(sx, sy - gh * 0.14, sx + gw * 0.055, sy - gh * 0.10);
-            g.lineTo(sx + gw * 0.08, sy + gh * 0.12);
-            g.closePath(); g.fill();
-          }
-          if (opts.isPlayer) {
-            g.strokeStyle = 'rgba(215, 165, 115, 0.16)'; g.lineWidth = 0.7;
-            for (let dl = 1; dl <= 5; dl++) {
-              const fy = t3[1] + gh * (0.28 + dl * 0.12);
-              const fw = gw * (0.62 + dl * 0.036);
-              g.beginPath(); g.moveTo(midX - fw * 0.5, fy); g.lineTo(midX + fw * 0.5, fy); g.stroke();
-            }
-          }
-        }
-        const glShift = Math.max(-7, Math.min(7, -yaw * 18));
-        g.strokeStyle = 'rgba(195, 232, 255, 0.30)'; g.lineWidth = 2.8; g.lineCap = 'round';
-        g.beginPath();
-        g.moveTo(t4[0] * 0.76 + t2[0] * 0.24 + glShift, t4[1] + 2);
-        g.quadraticCurveTo(t3[0] - 5 + glShift, (t3[1] + t5[1]) * 0.46, t0[0] * 0.58 + t1[0] * 0.42 + glShift, t0[1] - 3);
-        g.stroke();
-        g.strokeStyle = 'rgba(255, 255, 255, 0.18)'; g.lineWidth = 1.2;
-        g.beginPath();
-        g.moveTo(t4[0] * 0.42 + t2[0] * 0.58 + glShift, t3[1] + 3);
-        g.quadraticCurveTo(t2[0] - 6 + glShift, (t2[1] + t1[1]) * 0.48, t1[0] * 0.82 + t0[0] * 0.18 + glShift, t1[1] - 4);
-        g.stroke();
-      }
-    }
-
-    // 7. Rounded Aerodynamic Teardrop Side Mirrors + Amber Repeaters (LOD 0 only)
-    if (lod === 0) {
-      const mZ = hl * 0.16, mY = beltY + 0.03;
-      for (let side = -1; side <= 1; side += 2) {
-        if (xformLocal(side * hw * 1.10, mY, mZ, t0)) {
-          const sc = Cam.fov / t0[2];
-          const mrX = Math.max(2.4, 0.14 * sc), mrY = Math.max(1.8, 0.075 * sc);
-          g.fillStyle = '#121620';
-          g.beginPath(); g.ellipse(t0[0], t0[1] + 1.1, mrX * 0.92, mrY * 0.8, side * -0.15, 0, Math.PI * 2); g.fill();
-          g.fillStyle = pal.top;
-          g.beginPath(); g.ellipse(t0[0], t0[1], mrX, mrY, side * -0.15, 0, Math.PI * 2); g.fill();
-          if ((side < 0 && opts.sigL) || (side > 0 && opts.sigR)) {
-            g.fillStyle = '#ffbe1a';
-            g.beginPath(); g.ellipse(t0[0] + side * mrX * 0.38, t0[1], Math.max(1.8, mrX * 0.35), Math.max(1.2, mrY * 0.42), 0, 0, Math.PI * 2); g.fill();
-            const br = Math.max(8, mrX * 2.1);
-            g.globalAlpha = 0.65; g.drawImage(GlowCache.amber, t0[0] - br, t0[1] - br, br * 2, br * 2); g.globalAlpha = 1;
-          }
-        }
-      }
-    }
-
-    // 8. Authentic Real-World Tesla Rear Lighting Architecture (Model 3 Highland / Model S Plaid / Model Y Juniper!)
-    const rz = -hl * 0.968, ty0 = beltY - 0.22, ty1 = beltY - 0.075;
-    const tailCol = opts.brk ? '#ff4254' : '#ff192c';
-
-    // Model S Plaid (style 1): Gloss-black horizontal trunk trim blade stopping cleanly at inner taillight edges
-    if (spec.style === 1 && xformLocal(-hw * 0.56, ty0 + 0.075, rz, t0) && xformLocal(0, ty0 + 0.095, rz - 0.015, t1) && xformLocal(hw * 0.56, ty0 + 0.075, rz, t2)) {
-      const lw = Math.max(2.6, (Cam.fov / t1[2]) * 0.056);
-      g.strokeStyle = '#0e131d'; g.lineWidth = lw + 2.4; g.lineCap = 'butt';
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(t1[0], t1[1], t2[0], t2[1]); g.stroke();
-      g.strokeStyle = 'rgba(210, 225, 245, 0.28)'; g.lineWidth = 0.9;
-      g.beginPath(); g.moveTo(t0[0] + 3, t0[1] - lw * 0.4); g.quadraticCurveTo(t1[0], t1[1] - lw * 0.4, t2[0] - 3, t2[1] - lw * 0.4); g.stroke();
-    }
-
-    // Model Y Juniper (style 2): Iconic 2025-2026 Full-Width Indirect-Glow Rear LED Light Bar!
-    if (opts.isPlayer && spec.style === 2 &&
-        xformLocal(-hw * 0.88, ty0 + 0.01, rz + 0.02, t0) && xformLocal(hw * 0.88, ty0 + 0.01, rz + 0.02, t1) &&
-        xformLocal(hw * 0.88, ty1 + 0.02, rz + 0.02, t2) && xformLocal(-hw * 0.88, ty1 + 0.02, rz + 0.02, t3)) {
-      // Dark textured indirect-reflection light-bar housing across entire tailgate
-      drawQuad(g, t0, t1, t2, t3, '#22060c');
-      // Soft crimson indirect downward wash across the lightbar cove
-      const midX = (t0[0] + t1[0]) * 0.5, midY = (t0[1] + t3[1]) * 0.5, barW = Math.abs(t1[0] - t0[0]);
-      if (lod === 0) {
-        g.globalAlpha = opts.brk ? 0.84 : 0.48;
-        g.drawImage(GlowCache.red, midX - barW * 0.62, midY - 12, barW * 1.24, 24);
-        g.globalAlpha = 1;
-      }
-      // Razor-sharp glowing full-width upper LED blade + lower crimson edge bounce
-      g.strokeStyle = opts.brk ? '#ff596a' : '#ff1d30'; g.lineWidth = Math.max(2.6, (Cam.fov / t0[2]) * 0.048); g.lineCap = 'round';
-      g.beginPath(); g.moveTo(t3[0] + 2, t3[1] + 1.5); g.lineTo(t2[0] - 2, t2[1] + 1.5); g.stroke();
-      g.strokeStyle = opts.brk ? '#ffd0d6' : '#ff7b88'; g.lineWidth = opts.brk ? 1.4 : 0.9;
-      g.beginPath(); g.moveTo(t3[0] + 6, t3[1] + 1.5); g.lineTo(t2[0] - 6, t2[1] + 1.5); g.stroke();
-      g.strokeStyle = 'rgba(255, 40, 62, 0.52)'; g.lineWidth = 1.6;
-      g.beginPath(); g.moveTo(t0[0] + 4, t0[1] - 1.2); g.lineTo(t1[0] - 4, t1[1] - 1.2); g.stroke();
-    }
-
+    // 2. Chunky squared Cybertruck 35-inch all-terrain tires
     for (let side = -1; side <= 1; side += 2) {
-      const ix = side * hw * (spec.style === 0 ? 0.50 : 0.52), oxL = side * hw * 0.92;
-      if (spec.style === 0) {
-        // Model 3 Highland: Razor-sharp inward-opening C-clamp LED taillights (']' left, '[' right) tucked into wide outer shoulders!
-        if (xformLocal(ix, ty1, rz, t0) && xformLocal(oxL, ty1 + 0.015, rz + 0.035, t1) && xformLocal(oxL, ty0 - 0.01, rz + 0.035, t2) && xformLocal(ix + side * 0.08, ty0, rz, t3)) {
-          if (lod === 0) {
-            drawQuad(g, t0, t1, t2, t3, '#190409');
-            // Subtle inner dark smoked amber/reverse bar nestled inside the C-clamp
-            g.fillStyle = 'rgba(220, 236, 255, 0.45)';
-            g.fillRect((t0[0] + t1[0]) * 0.5 - 3, (t0[1] + t2[1]) * 0.5 - 0.7, 6, 1.4);
-          }
-          // Continuous outer-wrapping C-clamp red LED tube
-          g.strokeStyle = tailCol; g.lineWidth = Math.max(2.6, (Cam.fov / t0[2]) * 0.056); g.lineCap = 'round'; g.lineJoin = 'round';
-          g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.lineTo(t3[0], t3[1]); g.stroke();
-          if (lod === 0) {
-            const bl = Math.max(13, Math.abs(t1[0] - t0[0]) * (opts.brk ? 2.1 : 1.35));
-            g.globalAlpha = opts.brk ? 0.80 : 0.36;
-            g.drawImage(GlowCache.red, (t0[0] + t1[0]) * 0.5 - bl, (t0[1] + t2[1]) * 0.5 - bl * 0.75, bl * 2, bl * 1.5);
-            g.globalAlpha = 1;
-            g.strokeStyle = opts.brk ? '#ffc8ce' : '#ff707d'; g.lineWidth = opts.brk ? 1.5 : 0.95;
-            g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.lineTo(t3[0], t3[1]); g.stroke();
-          }
-        }
-      } else if (spec.style === 1) {
-        // Model S Plaid: Sculpted wraparound smoked horizontal LED blades flanking the black trunk trim bar
-        if (xformLocal(ix, ty0, rz, t0) && xformLocal(oxL, ty0 - 0.01, rz + 0.035, t1) && xformLocal(oxL, ty1 + 0.01, rz + 0.035, t2) && xformLocal(ix, ty1, rz, t3)) {
-          if (lod === 0) drawQuad(g, t0, t1, t2, t3, '#1e050a');
-          g.strokeStyle = tailCol; g.lineWidth = Math.max(2.6, (Cam.fov / t0[2]) * 0.058); g.lineCap = 'round';
-          g.beginPath();
-          g.moveTo(t3[0], t3[1] + 1); g.lineTo(t2[0], t2[1] + 1); g.lineTo(t1[0], t1[1] - 1); g.lineTo(t0[0], t0[1] - 1);
-          g.stroke();
-          if (lod === 0) {
-            const bl = Math.max(12, Math.abs(t1[0] - t0[0]) * (opts.brk ? 2.0 : 1.3));
-            g.globalAlpha = opts.brk ? 0.76 : 0.34;
-            g.drawImage(GlowCache.red, (t0[0] + t1[0]) * 0.5 - bl, (t0[1] + t2[1]) * 0.5 - bl * 0.75, bl * 2, bl * 1.5);
-            g.globalAlpha = 1;
-          }
-        }
-      } else {
-        // Model Y Juniper outer vertical C-brackets (and AI SUV/van taillights)
-        if (xformLocal(ix, ty0, rz, t0) && xformLocal(oxL, ty0, rz + 0.03, t1) && xformLocal(oxL, ty1, rz + 0.03, t2) && xformLocal(ix, ty1, rz, t3)) {
-          if (lod === 0 && !opts.isPlayer) drawQuad(g, t0, t1, t2, t3, '#22060c');
-          g.strokeStyle = tailCol; g.lineWidth = Math.max(2.6, (Cam.fov / t0[2]) * 0.060); g.lineCap = 'round';
-          if (opts.isPlayer) {
-            // Juniper crisp vertical outer hooks capping the full-width lightbar
-            g.beginPath(); g.moveTo(t2[0], t2[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t0[0] + side * 4, t0[1]); g.stroke();
-          } else {
-            g.beginPath(); g.moveTo(t0[0], (t0[1] + t3[1]) * 0.5); g.lineTo(t1[0], (t1[1] + t2[1]) * 0.5); g.stroke();
-          }
-          if (lod === 0) {
-            const bl = Math.max(11, Math.abs(t1[0] - t0[0]) * (opts.brk ? 1.9 : 1.2));
-            g.globalAlpha = opts.brk ? 0.72 : 0.32;
-            g.drawImage(GlowCache.red, (t0[0] + t1[0]) * 0.5 - bl, (t0[1] + t2[1]) * 0.5 - bl * 0.75, bl * 2, bl * 1.5);
-            g.globalAlpha = 1;
-          }
-        }
-      }
-      if ((side < 0 && opts.sigL) || (side > 0 && opts.sigR)) {
-        for (let seg = 0; seg < 3; seg++) {
-          const sx0 = side * (hw * 0.48 + seg * hw * 0.135), sx1 = side * (hw * 0.60 + seg * hw * 0.135);
-          if (xformLocal(sx0, ty0 - 0.09, rz, t0) && xformLocal(sx1, ty0 - 0.09, rz, t1) && xformLocal(sx1, ty0 - 0.02, rz, t2) && xformLocal(sx0, ty0 - 0.02, rz, t3)) {
-            drawQuad(g, t0, t1, t2, t3, seg <= opts.seq ? '#ffbe1a' : '#5e3b00');
-            if (lod === 0 && seg === opts.seq) {
-              const ab = Math.max(9, Math.abs(t1[0] - t0[0]) * 2.4);
-              g.globalAlpha = 0.65; g.drawImage(GlowCache.amber, (t0[0] + t1[0]) * 0.5 - ab, t0[1] - ab, ab * 2, ab * 2); g.globalAlpha = 1;
-            }
-          }
-        }
+      if (xformLocal(side * hw * 0.88, 0.44, -hl * 0.66, t0)) {
+        const sc = Cam.fov / t0[2], rY = Math.max(7, 0.44 * sc), rX = Math.max(6, rY * 0.78);
+        g.fillStyle = "#0b0e14"; g.beginPath(); g.ellipse(t0[0], t0[1], rX, rY, 0, 0, Math.PI * 2); g.fill();
+        g.strokeStyle = "#2b3547"; g.lineWidth = 1.6; g.stroke();
       }
     }
 
-    // Center High-Mounted Stop Lamp (CHMSL) + Brake Bloom
-    if (xformLocal(-hw * 0.26, spec.H - 0.06, cabR * 0.52, t0) && xformLocal(0, domeY - 0.02, cabR * 0.48, t1) && xformLocal(hw * 0.26, spec.H - 0.06, cabR * 0.52, t2)) {
-      g.strokeStyle = opts.brk ? '#ff475a' : '#570a12'; g.lineWidth = Math.max(2.2, (Cam.fov / t1[2]) * 0.044); g.lineCap = 'round';
-      g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(t1[0], t1[1], t2[0], t2[1]); g.stroke();
-      if (opts.brk && lod === 0) {
-        const cr = Math.max(12, Math.abs(t2[0] - t0[0]) * 0.8);
-        g.globalAlpha = 0.58; g.drawImage(GlowCache.red, t1[0] - cr, t1[1] - cr * 0.5, cr * 2, cr); g.globalAlpha = 1;
+    // 3. Lower matte-black armored skid bumper + hexagonal wheel arches
+    draw3DPrism(g, ox, oy, oz, yaw, hw * 1.02, hl, hw * 1.00, hl, 0.30, 0.56, "#181e29", "#131822", "#0b0f17");
+    // 4. Flat brushed-stainless origami lower body & vertical angular tailgate
+    draw3DPrism(g, ox, oy, oz, yaw, hw * 1.00, hl, hw * 0.94, hl * 0.98, 0.56, 1.24, steelTop, steelRear, steelSide);
+    // 5. Iconic triangular Cybertruck roof apex & sloped ribbed dark tonneau vault cover
+    draw3DPrism(g, ox, oy, oz, yaw, hw * 0.93, hl * 0.96, hw * 0.72, hl * 0.14, 1.24, spec.H, steelHi, "#18202c", steelSide);
+
+    // Metallic brushed specular diagonal crease across tailgate + dark ribbed vault slats
+    if (xformLocal(-hw * 0.92, 0.58, rz, t0) && xformLocal(hw * 0.92, 0.58, rz, t1) && xformLocal(hw * 0.90, 1.23, rz, t2) && xformLocal(-hw * 0.90, 1.23, rz, t3)) {
+      const tg = g.createLinearGradient(t3[0], t3[1], t1[0], t1[1]);
+      tg.addColorStop(0, steelHi); tg.addColorStop(0.45, steelRear); tg.addColorStop(1, steelSide);
+      drawQuad(g, t0, t1, t2, t3, tg);
+      g.strokeStyle = "rgba(255,255,255,0.28)"; g.lineWidth = 1.2;
+      g.beginPath(); g.moveTo(t3[0], t3[1]); g.lineTo(t2[0], t2[1]); g.stroke();
+      // Subtle cyber geometric crease lines
+      g.strokeStyle = "rgba(10,14,22,0.45)"; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.lineTo(t3[0], t3[1]); g.closePath(); g.stroke();
+    }
+    // Ribbed dark vault tonneau slats sloping up from tailgate to roof peak
+    for (let r = 1; r <= 4; r++) {
+      const frac = r / 5;
+      const sy = 1.26 + frac * (spec.H - 1.28), sz = -hl * (0.94 - frac * 0.76), sw = hw * (0.88 - frac * 0.16);
+      if (xformLocal(-sw, sy, sz, t0) && xformLocal(sw, sy, sz, t1)) {
+        g.strokeStyle = "rgba(180,200,228,0.24)"; g.lineWidth = 1.2;
+        g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
       }
     }
 
-    // Player Authentic EV License Plate + Model-Accurate Tesla Badging + Nitro
-    if (opts.isPlayer) {
-      // Realistic EV green-gradient license plate inside recessed cove + subtle white LED plate lights
-      const plY0 = plateBaseY + 0.025, plY1 = plateBaseY + 0.145;
-      if (xformLocal(-0.24, plY0, rz - 0.01, t0) && xformLocal(0.24, plY0, rz - 0.01, t1) && xformLocal(0.24, plY1, rz - 0.01, t2) && xformLocal(-0.24, plY1, rz - 0.01, t3)) {
-        g.globalAlpha = 0.26; g.drawImage(GlowCache.white, (t0[0] + t1[0]) * 0.5 - 16, t3[1] - 5, 32, 14); g.globalAlpha = 1;
-        drawQuad(g, t0, t1, t2, t3, '#eef6f2');
-        g.strokeStyle = '#1b2638'; g.lineWidth = 1.0; g.stroke();
-        const pw = t1[0] - t0[0], ph = t0[1] - t3[1];
-        g.fillStyle = '#22c55e'; g.fillRect(t3[0] + 1, t3[1] + 1, Math.max(2, pw * 0.20), Math.max(2, ph - 2));
-        if (pw > 22) {
-          g.fillStyle = '#0f172a'; g.font = `bold ${Math.max(6, Math.min(9, (ph * 0.72) | 0))}px "Courier New", monospace`;
-          g.textAlign = 'center'; g.fillText('EV·888', (t3[0] + t2[0]) * 0.5 + pw * 0.08, t0[1] - ph * 0.22); g.textAlign = 'left';
+    // 6. Signature razor-sharp full-width Cybertruck RED LED tail lightbar (glows blazing red on brake!)
+    if (xformLocal(-hw * 0.91, 1.18, rz - 0.02, t0) && xformLocal(hw * 0.91, 1.18, rz - 0.02, t1)) {
+      const barW = Math.abs(t1[0] - t0[0]);
+      g.save();
+      g.globalCompositeOperation = "lighter";
+      g.strokeStyle = opts.brk ? "#ff1f38" : "#c91426"; g.lineWidth = opts.brk ? 6.5 : 3.8; g.lineCap = "round";
+      g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
+      g.strokeStyle = opts.brk ? "#ffc9d0" : "#ff6b78"; g.lineWidth = opts.brk ? 2.4 : 1.4;
+      g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
+      if (opts.brk) {
+        g.globalAlpha = 0.78;
+        g.drawImage(GlowCache.red, t0[0] - 18, t0[1] - 18, barW + 36, 36);
+      }
+      g.restore();
+    }
+
+    // 7. Authentic VVA Green EV License Plate centered on Cybertruck lower bumper cove
+    if (xformLocal(-0.30, 0.46, rz - 0.03, t0) && xformLocal(0.30, 0.46, rz - 0.03, t1) && xformLocal(0.30, 0.64, rz - 0.03, t2) && xformLocal(-0.30, 0.64, rz - 0.03, t3)) {
+      const pw = Math.abs(t1[0] - t0[0]), ph = Math.abs(t0[1] - t3[1]);
+      const pg = g.createLinearGradient(t3[0], t3[1], t0[0], t0[1]);
+      pg.addColorStop(0, "#f2fff6"); pg.addColorStop(0.55, "#b7f7c9"); pg.addColorStop(1, "#39d96f");
+      drawQuad(g, t0, t1, t2, t3, pg);
+      g.strokeStyle = "#0e2b18"; g.lineWidth = 1.2; g.stroke();
+      if (pw > 18) {
+        g.fillStyle = "#081c11"; g.font = `900 ${Math.max(8, Math.min(13, (ph * 0.78) | 0))}px "Segoe UI", Arial, sans-serif`;
+        g.textAlign = "center"; g.textBaseline = "middle";
+        g.fillText("VVA", (t0[0] + t1[0]) * 0.5, (t0[1] + t3[1]) * 0.5 + 0.5);
+        g.textAlign = "left"; g.textBaseline = "alphabetic";
+      }
+    }
+
+    // 8. OEM Amber Turn Signals / Hazard + Front Fender Side Repeaters
+    if (actL || actR) {
+      g.save(); g.globalCompositeOperation = "lighter";
+      for (let side = -1; side <= 1; side += 2) {
+        if ((side < 0 && !actL) || (side > 0 && !actR)) continue;
+        if (xformLocal(side * hw * 0.62, 1.12, rz - 0.03, t0) && xformLocal(side * hw * 0.90, 1.12, rz - 0.03, t1)) {
+          g.globalAlpha = Math.min(1, sigG * 0.95);
+          g.strokeStyle = "#ffbe14"; g.lineWidth = 4.2; g.lineCap = "round";
+          g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.stroke();
+          g.drawImage(GlowCache.amber, (t0[0] + t1[0]) * 0.5 - 22, t0[1] - 18, 44, 36);
+        }
+        if (xformLocal(side * hw * 1.03, 1.05, hl * 0.20, t2)) {
+          g.globalAlpha = Math.min(0.92, sigG * 0.85);
+          g.drawImage(GlowCache.amber, t2[0] - 14, t2[1] - 14, 28, 28);
+          g.fillStyle = "#fff4c2"; g.beginPath(); g.arc(t2[0], t2[1], 2.5, 0, Math.PI * 2); g.fill();
         }
       }
-      // Authentic 2024-2026 Refresh Per-Model Badging (All 3 models use modern T E S L A wordmark!):
-      // - Model 3 Highland (style 0): Clean wide-spaced chrome 'T   E   S   L   A' lettering
-      // - Model S Plaid 2024+ (style 1): Sleek satin-silver 'T  E  S  L  A' centered cleanly on the gloss-black trunk trim bar
-      // - Model Y Juniper 2025+ (style 2): Sleek satin-silver 'T  E  S  L  A' inside the full-width indirect LED lightbar!
-      if (spec.style === 0 && xformLocal(0, ty0 + 0.075, rz - 0.02, t0)) {
-        const sc = Cam.fov / t0[2];
-        if (sc > 42) {
-          const fs = Math.max(6.5, Math.min(9.5, sc * 0.082));
-          g.font = `700 ${fs.toFixed(1)}px Arial, Helvetica, sans-serif`;
-          g.textAlign = 'center';
-          g.fillStyle = 'rgba(0, 0, 0, 0.45)'; g.fillText('T   E   S   L   A', t0[0], t0[1] + 3.2);
-          g.fillStyle = 'rgba(244, 249, 255, 0.96)'; g.fillText('T   E   S   L   A', t0[0], t0[1] + 2.2);
-          g.textAlign = 'left';
-        }
-      } else if (spec.style === 1 && xformLocal(0, ty0 + 0.088, rz - 0.02, t0)) {
-        const sc = Cam.fov / t0[2];
-        if (sc > 42) {
-          const fs = Math.max(6.0, Math.min(8.8, sc * 0.076));
-          g.font = `700 ${fs.toFixed(1)}px Arial, Helvetica, sans-serif`;
-          g.textAlign = 'center';
-          g.fillStyle = 'rgba(236, 244, 255, 0.96)'; g.fillText('T  E  S  L  A', t0[0], t0[1] + 2.5);
-          g.textAlign = 'left';
-        }
-      } else if (spec.style === 2 && xformLocal(0, ty0 + 0.068, rz - 0.02, t0)) {
-        const sc = Cam.fov / t0[2];
-        if (sc > 42) {
-          const fs = Math.max(6.0, Math.min(9.0, sc * 0.078));
-          g.font = `700 ${fs.toFixed(1)}px Arial, Helvetica, sans-serif`;
-          g.textAlign = 'center';
-          g.fillStyle = 'rgba(255, 232, 238, 0.94)'; g.fillText('T  E  S  L  A', t0[0], t0[1] + 2.8);
-          g.textAlign = 'left';
+      g.restore();
+    }
+
+    // 9. Bright Pure White Reverse Lights (R Gear!)
+    if (opts.rev) {
+      g.save(); g.globalCompositeOperation = "lighter";
+      for (let side = -1; side <= 1; side += 2) {
+        if (xformLocal(side * hw * 0.52, 0.52, rz - 0.03, t0)) {
+          g.globalAlpha = 0.85; g.drawImage(GlowCache.white, t0[0] - 20, t0[1] - 14, 40, 28);
+          g.fillStyle = "#ffffff"; g.fillRect(t0[0] - 7, t0[1] - 2, 14, 4);
         }
       }
-      // Performance Dual-Motor / Plaid lower-right badge
-      if (xformLocal(hw * 0.60, beltY - 0.27, rz - 0.02, t0)) {
-        const sc = Cam.fov / t0[2];
-        if (sc > 45) {
-          if (spec.style === 1) {
-            // Iconic Plaid checkered carbon-and-red square micro-badge
-            g.fillStyle = '#111622'; g.fillRect(t0[0] - 6, t0[1] - 3.5, 13, 6.5);
-            g.fillStyle = '#ff2a3c'; g.fillRect(t0[0] - 4, t0[1] - 2, 9, 1.4); g.fillRect(t0[0] - 2, t0[1] + 0.5, 5, 1.4);
-            g.fillStyle = '#e6eef8'; g.fillRect(t0[0] - 5, t0[1] - 0.5, 11, 0.9);
-          } else {
-            g.fillStyle = '#e6eef8'; g.fillRect(t0[0] - 7, t0[1] - 2, 14, 1.4);
-            g.fillStyle = '#ff2a3c'; g.fillRect(t0[0] - 7, t0[1] + 0.4, 14, 1.4);
-          }
-        }
-      }
-      if (opts.nitro) {
-        const flLen = 1.2 + ((State.time * 28) & 3) * 0.30;
-        for (let s = -1; s <= 1; s += 2) {
-          if (xformLocal(s * 0.46 - 0.16, 0.30, rz, t0) && xformLocal(s * 0.46 + 0.16, 0.30, rz, t1) && xformLocal(s * 0.46, 0.28, rz - flLen, t2)) {
-            g.globalAlpha = 0.78;
-            g.drawImage(GlowCache.cyan, (t0[0] + t1[0]) * 0.5 - 24, t0[1] - 20, 48, 40);
-            g.globalAlpha = 1;
-            g.fillStyle = '#3cf2ff'; g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.closePath(); g.fill();
-            g.fillStyle = '#ffffff'; g.beginPath(); g.arc((t0[0] + t1[0]) * 0.5, t0[1], 3.2, 0, Math.PI * 2); g.fill();
-          }
+      g.restore();
+    }
+
+    // 10. Twin Cyan Cyberbeast Nitro Plasma Plumes
+    if (opts.nitro) {
+      const flLen = 1.25 + ((State.time * 28) & 3) * 0.30;
+      for (let s = -1; s <= 1; s += 2) {
+        if (xformLocal(s * 0.52 - 0.16, 0.34, rz, t0) && xformLocal(s * 0.52 + 0.16, 0.34, rz, t1) && xformLocal(s * 0.52, 0.32, rz - flLen, t2)) {
+          g.globalAlpha = 0.82; g.drawImage(GlowCache.cyan, (t0[0] + t1[0]) * 0.5 - 24, t0[1] - 20, 48, 40); g.globalAlpha = 1;
+          g.fillStyle = "#3cf2ff"; g.beginPath(); g.moveTo(t0[0], t0[1]); g.lineTo(t1[0], t1[1]); g.lineTo(t2[0], t2[1]); g.closePath(); g.fill();
+          g.fillStyle = "#ffffff"; g.beginPath(); g.arc((t0[0] + t1[0]) * 0.5, t0[1], 3.2, 0, Math.PI * 2); g.fill();
         }
       }
     }
@@ -2756,8 +2543,9 @@
   ];
 
   function drawPhotoTesla(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts) {
+    if (spec.id === 4) { drawCybertruck3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
     const sprite = TeslaPaintCache[spec.id][State.paintId] || TeslaPaintCache[spec.id][0];
-    if (!sprite) { drawRounded3DCar(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
+    if (!sprite) { drawTeslaFallback3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
     const lSpec = TESLA_LIGHT_SPEC[spec.id] || TESLA_LIGHT_SPEC[0];
     const hw = spec.W * 0.5, hl = spec.L * 0.5;
     // Project 3D ground contact center & rear bumper width so scale locks 100% to 3D world!
@@ -2986,9 +2774,11 @@
       return;
     }
 
-    const usePal = kind === 'taxi'
-      ? { hi: '#fff08a', top: '#facc15', rear: '#eab308', side: '#ca8a04', dark: '#854d0e' }
-      : (kind === 'truck' ? { hi: '#ffffff', top: '#f1f5f9', rear: '#e2e8f0', side: '#cbd5e1', dark: '#94a3b8' } : pal);
+    const usePal = opts.emerg
+      ? { hi: '#ffffff', top: '#f8fafc', rear: '#e2e8f0', side: '#cbd5e1', dark: '#64748b' }
+      : (kind === 'taxi'
+        ? { hi: '#ff707c', top: '#e2e8f0', rear: '#cc1629', side: '#990e1d', dark: '#630812' } // 🚕 Iconic Hong Kong Red Urban Taxi + Silver Roof!
+        : (kind === 'truck' ? { hi: '#ffffff', top: '#f1f5f9', rear: '#e2e8f0', side: '#cbd5e1', dark: '#94a3b8' } : pal));
 
     // 1. Ground contact shadow + wet/brake reflection
     if (xformLocal(0, 0.02, 0, t0) && xformLocal(hw * 1.18, 0.02, 0, t1) && xformLocal(0, 0.02, -hl * 1.06, t2)) {
@@ -3152,6 +2942,20 @@
           g.fillStyle = '#ffbe1a'; g.beginPath(); g.arc(t0[0], t0[1], ar, 0, Math.PI * 2); g.fill();
           if (lod === 0) { g.globalAlpha = 0.72; g.drawImage(GlowCache.amber, t0[0] - ar * 3, t0[1] - ar * 3, ar * 6, ar * 6); g.globalAlpha = 1; }
         }
+      }
+    }
+    // 🚑 Flashing Red/Blue Emergency Roof Lightbar on Hong Kong Ambulance / Traffic Police SUV!
+    if (opts.emerg && xformLocal(0, spec.H + 0.14, 0, t0)) {
+      const sc = Cam.fov / t0[2], bw = Math.max(8, sc * 0.85), bh = Math.max(3, sc * 0.16);
+      const flashA = ((State.time * 12) | 0) & 1;
+      g.fillStyle = '#111827'; g.fillRect(t0[0] - bw * 0.5, t0[1] - bh * 0.5, bw, bh);
+      g.fillStyle = flashA ? '#ff243c' : '#4a121a'; g.fillRect(t0[0] - bw * 0.48, t0[1] - bh * 0.45, bw * 0.44, bh * 0.9);
+      g.fillStyle = !flashA ? '#24c8ff' : '#102a45'; g.fillRect(t0[0] + bw * 0.04, t0[1] - bh * 0.45, bw * 0.44, bh * 0.9);
+      if (lod <= 1) {
+        const gr = Math.max(12, bw * 1.4);
+        g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85;
+        g.drawImage(flashA ? GlowCache.red : GlowCache.cyan, t0[0] + (flashA ? -bw * 0.25 : bw * 0.25) - gr, t0[1] - gr * 0.7, gr * 2, gr * 1.4);
+        g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
     }
   }
@@ -3466,10 +3270,11 @@
     }
     g.lineTo(PW, horY + 2); g.closePath(); g.fill();
 
-    // Distant coastal metro skyline towers along horizon (sunset / night / coast)
+    // Distant Hong Kong Victoria Harbour Skyline Landmarks (IFC Two, Bank of China Tower, ICC!)
     if (seg.theme !== 'canyon' && seg.theme !== 'hills') {
       const skOff = ((mScroll * 0.72) % 360 + 360) % 360;
-      g.fillStyle = State.weatherId === 2 ? 'rgba(14, 24, 52, 0.85)' : (State.weatherId === 0 ? 'rgba(34, 20, 48, 0.72)' : 'rgba(32, 66, 86, 0.42)');
+      const baseCol = State.weatherId === 2 ? 'rgba(14, 24, 52, 0.88)' : (State.weatherId === 0 ? 'rgba(34, 20, 48, 0.76)' : 'rgba(32, 66, 86, 0.46)');
+      g.fillStyle = baseCol;
       for (let bx = -skOff; bx < PW + 40; bx += 22) {
         const idx = ((bx + skOff) / 22) | 0;
         const th = 10 + ((idx * 17) % 24);
@@ -3479,8 +3284,36 @@
           g.fillStyle = (idx & 2) ? 'rgba(60, 242, 255, 0.42)' : 'rgba(255, 198, 92, 0.40)';
           g.fillRect(bx + 2, horY - th + 4, tw - 4, 2);
           g.fillRect(bx + 2, horY - th + 10, tw - 4, 2);
-          g.fillStyle = 'rgba(14, 24, 52, 0.85)';
+          g.fillStyle = baseCol;
         }
+      }
+      // Iconic Hong Kong Landmarks anchored along the horizon: IFC Two, Bank of China Tower (geometric X-facets), ICC
+      const lmBase = ((PW * 0.55 - mScroll * 0.55) % (PW + 240) + (PW + 240)) % (PW + 240) - 120;
+      // 1. IFC Two (Tall stepped spire)
+      g.fillStyle = baseCol;
+      g.fillRect(lmBase - 84, horY - 58, 18, 60);
+      g.fillRect(lmBase - 80, horY - 66, 10, 8);
+      g.fillRect(lmBase - 76, horY - 72, 2, 6);
+      // 2. Bank of China Tower (Sharp angled triangular prism + twin radio spires + signature glowing X-bracing!)
+      g.beginPath();
+      g.moveTo(lmBase, horY + 2); g.lineTo(lmBase, horY - 64); g.lineTo(lmBase + 16, horY - 50); g.lineTo(lmBase + 16, horY + 2); g.closePath(); g.fill();
+      g.fillRect(lmBase + 3, horY - 76, 1.5, 14); g.fillRect(lmBase + 11, horY - 73, 1.5, 18);
+      if (State.weatherId === 2 || State.weatherId === 0) {
+        g.strokeStyle = State.weatherId === 2 ? 'rgba(130, 232, 255, 0.65)' : 'rgba(255, 214, 150, 0.45)'; g.lineWidth = 1.0;
+        g.beginPath();
+        g.moveTo(lmBase + 1, horY - 52); g.lineTo(lmBase + 15, horY - 36);
+        g.moveTo(lmBase + 15, horY - 50); g.lineTo(lmBase + 1, horY - 36);
+        g.moveTo(lmBase + 1, horY - 36); g.lineTo(lmBase + 15, horY - 18);
+        g.moveTo(lmBase + 15, horY - 36); g.lineTo(lmBase + 1, horY - 18);
+        g.stroke();
+      }
+      // 3. ICC (West Kowloon stepped megatall)
+      g.fillStyle = baseCol;
+      g.fillRect(lmBase + 96, horY - 68, 22, 70);
+      if (State.weatherId === 2) {
+        g.fillStyle = 'rgba(60, 242, 255, 0.55)';
+        g.fillRect(lmBase + 98, horY - 64, 18, 2.5);
+        g.fillRect(lmBase + 98, horY - 46, 18, 2);
       }
     }
 
@@ -3756,6 +3589,66 @@
         if (band && i < 32 && wCfg.glow > 0 && !(side > 0 && exRF > 0.5)) { g.fillStyle = side < 0 ? '#ffbe1a' : '#3cf2ff'; g.fillRect(f.sx + side * (f.hw + f.sc * 0.22) - 2, fy - 1.5, 4, 2); }
       }
 
+      // 🚧 3D Construction Work Zone Orange Reflective Cones + Flashing Amber Detour Sign!
+      const wzRoad = workZoneAt(f.s);
+      if (wzRoad && f.s >= wzRoad.s0 - 4 && f.s <= wzRoad.s1 + 2 && i > 1) {
+        const wLat = laneX(wzRoad.lane);
+        if (Math.floor(f.s / 7) !== Math.floor(n.s / 7)) {
+          if (proj3D(f.wx + f.ct * wLat, f.wy, f.dz - f.st * wLat, t0)) {
+            const cw = Math.max(4, f.sc * 0.58), ch = Math.max(6, f.sc * 0.92);
+            g.fillStyle = '#ff6a00';
+            g.beginPath(); g.moveTo(t0[0] - cw * 0.5, t0[1]); g.lineTo(t0[0] + cw * 0.5, t0[1]); g.lineTo(t0[0], t0[1] - ch); g.closePath(); g.fill();
+            g.fillStyle = '#ffffff';
+            g.fillRect(t0[0] - cw * 0.24, t0[1] - ch * 0.58, cw * 0.48, Math.max(1.5, ch * 0.20));
+          }
+        }
+        // Flashing Amber Detour Board at work zone entrance
+        if (n.s <= wzRoad.s0 && f.s > wzRoad.s0 && f.dz < 165 && proj3D(f.wx + f.ct * wLat, f.wy + 1.65, f.dz - f.st * wLat, t0)) {
+          const bw = Math.max(16, f.sc * 2.5), bh = Math.max(9, f.sc * 1.25);
+          g.fillStyle = '#181c26'; g.fillRect(t0[0] - bw * 0.5, t0[1] - bh * 0.5, bw, bh);
+          g.strokeStyle = '#ff9922'; g.lineWidth = 1.6; g.strokeRect(t0[0] - bw * 0.5, t0[1] - bh * 0.5, bw, bh);
+          if ((((State.time * 5) | 0) & 1) === 0 && bw > 22) {
+            g.fillStyle = '#ffbe1a'; g.font = `900 ${Math.min(12, Math.max(7, (bh * 0.6) | 0))}px sans-serif`;
+            g.textAlign = 'center'; g.fillText(wzRoad.lane < 2 ? '施工 ▶▶' : '◀◀ 施工', t0[0], t0[1] + bh * 0.22); g.textAlign = 'left';
+          }
+        }
+      }
+
+      // 🚇 3D Hong Kong Cross-Harbour / Subsea Tunnel Vault Walls, Ceiling LED Strips & Portal Arch!
+      const tunF = Road.getTunnel(f.s);
+      if (tunF && i > 1) {
+        const thF = Math.max(6, f.sc * 7.2), thN = Math.max(6, n.sc * 7.2);
+        const wallCol = band ? '#1d2433' : '#171d29';
+        const ceilCol = band ? '#101520' : '#0c1019';
+        // Left & right tunnel concrete side walls
+        g.fillStyle = wallCol;
+        g.beginPath(); g.moveTo(f.sx - fBarL, fy); g.lineTo(f.sx - fBarL, fy - thF); g.lineTo(n.sx - nBarL, ny - thN); g.lineTo(n.sx - nBarL, ny + 1); g.closePath(); g.fill();
+        g.beginPath(); g.moveTo(f.sx + fBarR, fy); g.lineTo(f.sx + fBarR, fy - thF); g.lineTo(n.sx + nBarR, ny - thN); g.lineTo(n.sx + nBarR, ny + 1); g.closePath(); g.fill();
+        // Tunnel dark concrete ceiling slab
+        g.fillStyle = ceilCol;
+        g.beginPath(); g.moveTo(f.sx - fBarL, fy - thF); g.lineTo(f.sx + fBarR, fy - thF); g.lineTo(n.sx + nBarR, ny - thN); g.lineTo(n.sx - nBarL, ny - thN); g.closePath(); g.fill();
+        // Luminous orange-white tunnel ceiling LED light strips every 22m
+        if (Math.floor(f.s / 22) !== Math.floor(n.s / 22)) {
+          g.fillStyle = '#ffdf9e';
+          g.fillRect(f.sx - f.hw * 0.52, fy - thF * 0.94, f.hw * 1.04, Math.max(2, f.sc * 0.22));
+          if (i < 34) {
+            const gr = Math.max(14, f.hw * 0.55);
+            g.globalAlpha = 0.28; g.drawImage(GlowCache.warm, f.sx - gr, fy - thF * 0.94 - gr * 0.35, gr * 2, gr * 0.7); g.globalAlpha = 1;
+          }
+        }
+        // Tunnel entrance portal banner sign right at tunF.start
+        const wfT = Road.wrap(f.s), wnT = Road.wrap(n.s);
+        if (wnT <= tunF.start + 4 && wfT > tunF.start + 4 && f.dz < 170 && proj3D(f.wx, f.wy + 6.9, f.dz, t0)) {
+          const sw = Math.max(28, f.sc * 8.2), sh = Math.max(10, f.sc * 1.6);
+          g.fillStyle = '#0e4a7a'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+          g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+          if (sw > 52) {
+            g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.52) | 0))}px "PingFang SC", sans-serif`;
+            g.textAlign = 'center'; g.fillText(tunF.name, t0[0], t0[1] + sh * 0.18); g.textAlign = 'left';
+          }
+        }
+      }
+
       // 🅿️ 3D Tesla Parking Plaza Landmarks: Entrance Arch Sign, Tesla V4 Supercharger Posts, Parked Neighbor Cars & "VVA 专用车位" VIP Sign!
       const pSlotObj = plazaSlotAt(f.s);
       if (pSlotObj >= 0 && i > 1) {
@@ -3771,7 +3664,7 @@
             g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 44) {
               g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.45) | 0))}px "PingFang SC", sans-serif`;
-              g.textAlign = 'center'; g.fillText('🅿️ 停车场 · VVA 车位 ↗', t0[0], t0[1] + sh * 0.16); g.textAlign = 'left';
+              g.textAlign = 'center'; g.fillText('🅿️ 西九龙超充 · VVA 车位 ↗', t0[0], t0[1] + sh * 0.16); g.textAlign = 'left';
             }
           }
         }
@@ -3969,8 +3862,8 @@
             g.fillStyle = '#0c633f'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             g.strokeStyle = '#e8f5ff'; g.lineWidth = 1.4; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 58) {
-              g.fillStyle = '#f2f9ff'; g.font = `bold ${Math.min(13, Math.max(7, (sh * 0.52) | 0))}px "Courier New", monospace`;
-              g.textAlign = 'center'; g.fillText('APEX HWY 101 ▲', t0[0], t0[1] + sh * 0.18); g.textAlign = 'left';
+              g.fillStyle = '#f2f9ff'; g.font = `bold ${Math.min(12, Math.max(7, (sh * 0.48) | 0))}px "PingFang SC", "Microsoft YaHei", sans-serif`;
+              g.textAlign = 'center'; g.fillText(ROAD_SEGMENTS[k].sign || 'HONG KONG RT 4 ▲', t0[0], t0[1] + sh * 0.18); g.textAlign = 'left';
             } else if (sw > 38) {
               g.fillStyle = '#e8f5ff'; g.fillRect(t0[0] - sw * 0.34, t0[1] - 1.2, sw * 0.68, 2.4);
             }
@@ -3985,10 +3878,12 @@
         draw3DPrism(g, f.wx + f.ct * 10.4, f.wy, f.dz - f.st * 10.4, f.theta, 0.36, 0.36, 0.36, 0.36, 0, 7.6, '#b8c7dc', '#7d8fa8', '#4c5a6e');
         draw3DPrism(g, f.wx, f.wy, f.dz, f.theta, 10.8, 0.32, 10.8, 0.32, 6.7, 7.35, '#cfdcf0', '#8fa2bd', '#57667d');
         if (f.dz < 170) {
-          const signs = [
-            { off: -3.8, txt: (gIdx & 1) ? '滨海高速 APEX ▲' : '超充车道 ⚡100%' },
-            { off:  3.8, txt: (gIdx & 1) ? '跨海大桥 2km ↗' : 'TESLA 灵动赛道 ▲' }
+          const hkGantries = [
+            [{ off: -3.8, txt: '4号干线 · 中环 / IFC ▲' }, { off: 3.8, txt: '东区走廊 / 铜锣湾 ↗' }],
+            [{ off: -3.8, txt: '3号干线 · 西区海底隧道 ▲' }, { off: 3.8, txt: '西九龙 VVA 超充 ⚡' }],
+            [{ off: -3.8, txt: '8号干线 · 青马大桥 / 机场 ✈' }, { off: 3.8, txt: '9号干线 · 吐露港 / 沙田 ▲' }]
           ];
+          const signs = hkGantries[gIdx % hkGantries.length];
           for (let si = 0; si < 2; si++) {
             const sg = signs[si];
             if (proj3D(f.wx + f.ct * sg.off, f.wy + 7.25, f.dz - f.st * sg.off - 0.35, t0)) {
@@ -4040,7 +3935,7 @@
         if (!sampleSpineInto(dz, sampleOut)) continue;
         const lod = dz > 130 ? 2 : (dz > 58 ? 1 : 0);
         drawNonTeslaAICar(g, sampleOut.wx + sampleOut.ct * c.lat, sampleOut.wy, dz - sampleOut.st * c.lat, sampleOut.theta + c.psi, c.psi * 0.25, 0, AI_TYPES[c.typeId], AI_PALETTES[c.palId], {
-          isPlayer: false, lod, brk: c.brk, sigL: c.sigDir < 0 && State.sigBlinkOn, sigR: c.sigDir > 0 && State.sigBlinkOn, seq: State.sigStep, rain: wCfg.rain, night: wCfg.glow === 2
+          isPlayer: false, lod, brk: c.brk, emerg: c.isEmergency, sigL: c.sigDir < 0 && State.sigBlinkOn, sigR: c.sigDir > 0 && State.sigBlinkOn, seq: State.sigStep, rain: wCfg.rain, night: wCfg.glow === 2
         });
       }
     }
@@ -4067,8 +3962,10 @@
       g.beginPath(); g.arc(t0[0], t0[1], r, 0, Math.PI * 2); g.fill();
     }
 
-    // Player Real Studio-Photo 3D Tesla / Hood / Cockpit + Photorealistic Feathered Headlight Beams
-    const pCar = CARS[State.carId], pPal = PAINTS[State.paintId], highOn = State.highBeam || State.beamTimer > 0 || (!State.started && State.demoBeam);
+    // Player Real Studio-Photo 3D Tesla / Cybertruck / Hood / Cockpit + Headlight Beams & Tesla Light Show!
+    const ls = State.lightShow, lsStep = State.lightShowStep & 7;
+    const pCar = CARS[State.carId], pPal = PAINTS[State.paintId];
+    const highOn = State.highBeam || State.beamTimer > 0 || (!State.started && State.demoBeam) || State.inTunnel || (ls && (lsStep === 0 || lsStep === 2 || lsStep === 5));
     if (!isCockpit && (wCfg.glow >= 2 || highOn)) {
       const cy = Math.cos(State.deltaPsi), sy = Math.sin(State.deltaPsi), coneLen = highOn ? 38 : 20, coneW = highOn ? 4.8 : 2.7, fx = State.lat + sy * 2.4, fz = cy * 2.4;
       if (proj3D(fx - cy * 0.9, 0.06, fz + sy * 0.9, t0) && proj3D(fx + cy * 0.9, 0.06, fz - sy * 0.9, t1) && proj3D(fx + sy * coneLen + cy * coneW, 0.06, fz + cy * coneLen - sy * coneW, t2) && proj3D(fx + sy * coneLen - cy * coneW, 0.06, fz + cy * coneLen + sy * coneW, t3)) {
@@ -4091,10 +3988,12 @@
       g.fillStyle = hg; g.beginPath(); g.moveTo(hx - 280, PH); g.quadraticCurveTo(hx, 316, hx + 280, PH); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(hx - 185, 370); g.quadraticCurveTo(hx, 336, hx + 185, 370); g.stroke();
     } else {
-      const showBrk = !State.started ? State.demoBrk : (State.brk > 0.08 || State.gear === 'P');
-      const showRev = !State.started ? State.demoRev : (State.gear === 'R');
+      const showBrk = ls ? ((lsStep & 1) === 0) : (!State.started ? State.demoBrk : (State.brk > 0.08 || State.gear === 'P'));
+      const showRev = ls ? (lsStep === 3 || lsStep === 7) : (!State.started ? State.demoRev : (State.gear === 'R'));
+      const showSigL = ls ? (lsStep === 1 || lsStep === 2 || lsStep === 6) : (State.sigL || State.hazard);
+      const showSigR = ls ? (lsStep === 4 || lsStep === 5 || lsStep === 6) : (State.sigR || State.hazard);
       drawPhotoTesla(g, State.lat, 0, 0, State.deltaPsi, State.roll, State.pitch, pCar, pPal, {
-        isPlayer: true, lod: 0, brk: showBrk, rev: showRev, sigL: State.sigL || State.hazard, sigR: State.sigR || State.hazard, sigGlow: State.sigGlow, isHaz: State.hazard, seq: State.sigStep, nitro: State.nitroOn || State.launchBoostT > 0, rain: wCfg.rain, night: wCfg.glow === 2, steer: State.steer
+        isPlayer: true, lod: 0, brk: showBrk, rev: showRev, sigL: showSigL, sigR: showSigR, sigGlow: ls ? 1 : State.sigGlow, isHaz: ls || State.hazard, seq: State.sigStep, nitro: State.nitroOn || State.launchBoostT > 0, rain: wCfg.rain, night: wCfg.glow === 2 || State.inTunnel, steer: State.steer
       });
       // Animated 3D Tesla V4 Supercharger Power Cable & Flowing Energy Pulses while parked in VVA VIP Bay!
       if (State.started && State.parkedInVva && proj3D(21.6, 1.55, 0.4, t0) && proj3D(State.lat + pCar.W * 0.48, 0.88, -pCar.L * 0.34, t1)) {
@@ -4296,7 +4195,20 @@
 
     // Sculpted Woven Charcoal / Matte Carbon Fiber Horizontal Dash Wing (door-to-door!)
     const wingG = g.createLinearGradient(0, 336, 0, 390);
-    if (pCar.yoke) {
+    if (pCar.id === 4) {
+      // --- CYBERTRUCK STEER-BY-WIRE ANGULAR SQUIRCLE WHEEL ---
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = '#090c12'; g.lineWidth = 22;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = '#252d3c'; g.lineWidth = 16;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = 'rgba(200, 218, 240, 0.28)'; g.lineWidth = 2.4;
+      g.beginPath(); g.roundRect(-84, -48, 168, 96, 22); g.stroke();
+      g.fillStyle = '#181f2c';
+      g.beginPath(); g.roundRect(-84, -13, 168, 26, 6); g.fill();
+      g.fillStyle = '#2d384c';
+      g.beginPath(); g.moveTo(-24, 10); g.lineTo(-14, 52); g.lineTo(14, 52); g.lineTo(24, 10); g.closePath(); g.fill();
+    } else if (pCar.yoke) {
       wingG.addColorStop(0, '#222836'); wingG.addColorStop(0.45, '#161b26'); wingG.addColorStop(1, '#0d1018');
     } else {
       wingG.addColorStop(0, '#2c3444'); wingG.addColorStop(0.45, '#1d2330'); wingG.addColorStop(1, '#10141d');
@@ -4312,15 +4224,16 @@
       g.beginPath(); g.moveTo(24, ly); g.quadraticCurveTo(CW * 0.5, ly - 8, CW - 24, ly); g.stroke();
     }
 
-    // SIGNATURE HIGHLAND / JUNIPER WRAPAROUND AMBIENT LED LIGHT STRIP (sweeps into both doors + reactive signal glow!)
+    // SIGNATURE HIGHLAND / JUNIPER WRAPAROUND AMBIENT LED LIGHT STRIP (sweeps into both doors + Light Show rainbow dance!)
     const boostAmb = State.nitroOn || State.chargeFlash > 0.15;
-    const ambBase = boostAmb ? '#52f7ff' : '#32d8ff';
+    const lsCols = ['#3cf2ff', '#ff5cc8', '#2cff88', '#ffd84d'];
+    const ambBase = State.lightShow ? lsCols[State.lightShowStep & 3] : (boostAmb ? '#52f7ff' : '#32d8ff');
     g.save();
     g.lineCap = 'round';
     // Ambient glow wash along the dash lip
     g.globalCompositeOperation = 'lighter';
-    g.strokeStyle = boostAmb ? 'rgba(60, 242, 255, 0.36)' : 'rgba(50, 216, 255, 0.24)';
-    g.lineWidth = 9;
+    g.strokeStyle = State.lightShow ? ambBase : (boostAmb ? 'rgba(60, 242, 255, 0.36)' : 'rgba(50, 216, 255, 0.24)');
+    g.lineWidth = State.lightShow ? 11 : 9;
     g.beginPath(); g.moveTo(0, 318); g.quadraticCurveTo(38, 333, 62, 336); g.quadraticCurveTo(CW * 0.5, 326, CW - 62, 336); g.quadraticCurveTo(CW - 38, 333, CW, 318); g.stroke();
     // Crisp luminous ambient optical fiber core
     g.strokeStyle = ambBase; g.lineWidth = 2.4;
@@ -4354,7 +4267,20 @@
     g.beginPath(); g.roundRect(452, 396, 86, 52, 6); g.roundRect(546, 396, 86, 52, 6); g.stroke();
 
     // 4. Model S / Model X Plaid 12.3" Recessed Digital Instrument Cluster (Model 3/Y stay pure minimalist!)
-    if (pCar.yoke) {
+    if (pCar.id === 4) {
+      // --- CYBERTRUCK STEER-BY-WIRE ANGULAR SQUIRCLE WHEEL ---
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = '#090c12'; g.lineWidth = 22;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = '#252d3c'; g.lineWidth = 16;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = 'rgba(200, 218, 240, 0.28)'; g.lineWidth = 2.4;
+      g.beginPath(); g.roundRect(-84, -48, 168, 96, 22); g.stroke();
+      g.fillStyle = '#181f2c';
+      g.beginPath(); g.roundRect(-84, -13, 168, 26, 6); g.fill();
+      g.fillStyle = '#2d384c';
+      g.beginPath(); g.moveTo(-24, 10); g.lineTo(-14, 52); g.lineTo(14, 52); g.lineTo(24, 10); g.closePath(); g.fill();
+    } else if (pCar.yoke) {
       const ix = 136, iy = 282, iw = 176, ih = 64;
       g.fillStyle = '#070a11';
       g.beginPath(); g.roundRect(ix - 4, iy - 4, iw + 8, ih + 8, 12); g.fill();
@@ -4368,7 +4294,7 @@
       g.fillStyle = '#f5f9ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(String(kmh), ix + iw * 0.5, iy + 27);
       g.font = '700 8px "Segoe UI", Arial, sans-serif';
-      g.fillStyle = '#7e93b5'; g.fillText(pCar.id === 3 ? 'KM/H · MODEL X PLAID' : 'KM/H · MODEL S PLAID', ix + iw * 0.5, iy + 46);
+      g.fillStyle = '#7e93b5'; g.fillText(pCar.id === 4 ? 'KM/H · CYBERTRUCK BEAST' : (pCar.id === 3 ? 'KM/H · MODEL X PLAID' : 'KM/H · MODEL S PLAID'), ix + iw * 0.5, iy + 46);
       // Power / green regen line across top of Plaid binnacle
       g.fillStyle = '#1b2436'; g.fillRect(ix + 16, iy + 7, iw - 32, 3);
       const pwr = State.thr > 0.04 ? State.thr : -(State.brk > 0.04 ? State.brk : (State.speed > 6 ? 0.25 : 0));
@@ -4578,7 +4504,20 @@
     g.translate(224, 388);
     g.rotate(State.steer * 2.25);
 
-    if (pCar.yoke) {
+    if (pCar.id === 4) {
+      // --- CYBERTRUCK STEER-BY-WIRE ANGULAR SQUIRCLE WHEEL ---
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.strokeStyle = '#090c12'; g.lineWidth = 22;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = '#252d3c'; g.lineWidth = 16;
+      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
+      g.strokeStyle = 'rgba(200, 218, 240, 0.28)'; g.lineWidth = 2.4;
+      g.beginPath(); g.roundRect(-84, -48, 168, 96, 22); g.stroke();
+      g.fillStyle = '#181f2c';
+      g.beginPath(); g.roundRect(-84, -13, 168, 26, 6); g.fill();
+      g.fillStyle = '#2d384c';
+      g.beginPath(); g.moveTo(-24, 10); g.lineTo(-14, 52); g.lineTo(14, 52); g.lineTo(24, 10); g.closePath(); g.fill();
+    } else if (pCar.yoke) {
       // --- MODEL S PLAID SCULPTED RECTANGULAR-U YOKE ---
       // Soft dark outer grip shadow + sculpted leather/carbon U-rim
       g.lineCap = 'round'; g.lineJoin = 'round';
@@ -4712,8 +4651,33 @@
     Audio8.beep([523, 659, 784], 0.045, 'triangle', 0.08);
     addPopup(`🚘 VVA 超充站换车完成：${CARS[State.carId].name}`, '#ffbe1a', 62);
   });
+  function renderBadgeWall() {
+    const grid = $('badgeGrid');
+    if (!grid) return;
+    let unlocked = 0;
+    grid.innerHTML = BADGES.map(b => {
+      const ok = !!Career.badges[b.id];
+      if (ok) unlocked++;
+      return `<div class="bdg-item${ok ? ' unlocked' : ''}" title="${b.name}"><span>${b.ico}</span>${b.name}</div>`;
+    }).join('');
+    const cnt = $('badgeCntLbl'); if (cnt) cnt.textContent = `${unlocked}/${BADGES.length}`;
+    if ($('crDist')) $('crDist').textContent = `${(Career.distM / 1000).toFixed(1)}km`;
+    if ($('crPark')) $('crPark').textContent = `${Career.parks}次`;
+    if ($('crRed'))  $('crRed').textContent  = `${Career.redStops}次`;
+    if ($('crMis'))  $('crMis').textContent  = `${Career.missions}项`;
+  }
+  const btnBdg = $('btnToggleBadges');
+  if (btnBdg) {
+    btnBdg.addEventListener('click', () => {
+      const open = $('badgeDrawer').classList.toggle('open');
+      btnBdg.classList.toggle('on', open);
+      if (open) renderBadgeWall();
+    });
+  }
+  $('btnBayShow').addEventListener('click', toggleLightShow);
   $('btnBayLaunch').addEventListener('click', () => {
     Audio8.unlock();
+    State.lightShow = false;
     setGearPRND('D');
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
   });
@@ -4805,6 +4769,9 @@
     $('btnSound').textContent = Audio8.mode === 'ev' ? '⚡ 纯电' : '🔥 V8';
     $('btnBgm').textContent = Audio8.bgmOn ? '🎵 BGM:开' : '🎵 BGM:关'; $('btnBgm').classList.toggle('on', Audio8.bgmOn);
     $('btnMute').textContent = Audio8.muted ? '🔇' : '🔊';
+    if ($('btnVoice')) { $('btnVoice').textContent = State.voiceOn ? '🗣️ 语音:开' : '🗣️ 语音:关'; $('btnVoice').classList.toggle('on', State.voiceOn); }
+    if ($('btnAutoWeather')) $('btnAutoWeather').classList.toggle('on', State.autoWeather);
+    if ($('btnLightShow')) $('btnLightShow').classList.toggle('on', State.lightShow);
     $('btnCruise').classList.toggle('on', State.cruiseOn);
     $('btnRadar').classList.toggle('on', State.radarOn);
     $('btnCrt').classList.toggle('on', State.crtOn); document.body.classList.toggle('no-crt', !State.crtOn);
@@ -4861,6 +4828,7 @@
     State.started = false; State.paused = false; State.gameOver = false; clearSwipe();
     $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on');
     $('pauseOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('startOverlay').style.display = 'flex';
+    State.lightShow = false; saveCareer();
     syncGarageSelectors(); syncBtns();
   }
   $('btnMore').addEventListener('click', e => {
@@ -4925,6 +4893,17 @@
   $('btnSound').addEventListener('click', () => { Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); savePrefs(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); });
   $('btnBgm').addEventListener('click', () => { Audio8.unlock(); Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); savePrefs(); });
   $('btnMute').addEventListener('click', () => { Audio8.setMuted(!Audio8.muted); syncBtns(); });
+  $('btnVoice').addEventListener('click', () => {
+    Audio8.unlock(); State.voiceOn = !State.voiceOn; syncBtns(); savePrefs();
+    addPopup(State.voiceOn ? '🗣️ 离线中文语音播报已开启' : '🗣️ 语音播报已关闭', '#3cf2ff', 66);
+    if (State.voiceOn) Voice8.speak('香港干线导航语音已开启', true);
+  });
+  $('btnAutoWeather').addEventListener('click', () => {
+    State.autoWeather = !State.autoWeather; State.lastWeatherStep = Math.floor(State.dist / 1500);
+    syncBtns(); savePrefs();
+    addPopup(State.autoWeather ? '🔄 动态日夜天气循环：开（每1.5km自动过渡）' : '🔄 动态天气循环：关', '#3cf2ff', 66);
+  });
+  $('btnLightShow').addEventListener('click', toggleLightShow);
   $('btnCruise').addEventListener('click', toggleCruise);
   $('btnRadar').addEventListener('click', () => { State.radarOn = !State.radarOn; syncBtns(); savePrefs(); });
   $('btnCrt').addEventListener('click', () => { State.crtOn = !State.crtOn; syncBtns(); savePrefs(); });
@@ -4950,6 +4929,7 @@
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
     State.waitingTlSlot = -1; State.launchReadyT = 0; State.launchBoostT = 0; State.redCourtesyCnt = 0; State.redViolationCnt = 0;
+    State.lightShow = false; State.inTunnel = false; State.lastWeatherStep = 0; State.lastWzPassSlot = -1; State.lastWzHitSlot = -1; State.nearEmergDist = 999;
     State.demoBrk = false; State.demoRev = false; State.demoBeam = false;
     resetMissions(); State.honkYieldCd = 0;
     State.autoNitroT = 0; State.jointBump = 0; State.lastJointVis = -1;
@@ -5111,7 +5091,7 @@
     } else if (State.mode === 'kids') {
       $('hudStars').textContent = String(State.stars);
     }
-    $('segLabel').textContent = `${State.inPlaza ? '🅿️ 特斯拉超级充电停车场' : Road.getSegment(State.s).name}${State.parkedInVva ? ' · VVA 车位驻车中' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : '')))}`;
+    $('segLabel').textContent = `${State.inPlaza ? '🅿️ 香港西九龙 Tesla 超充站' : (State.inTunnel ? (Road.getTunnel(State.s)?.name || '🚇 海底隧道') : Road.getSegment(State.s).name)}${State.lightShow ? ' · 🎇 灯光秀' : (State.parkedInVva ? ' · VVA 驻车' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : ''))))}`;
     $('autoGasBar').style.display = (State.started && !State.gameOver && State.throttleMode === 'auto') ? 'flex' : 'none';
     $('kidsSpeedRow').style.display = (State.started && !State.gameOver && State.mode === 'kids') ? 'flex' : 'none';
 
@@ -5176,14 +5156,32 @@
         if (dEnt > 0 && dEnt < 165) {
           pkBan.style.display = 'flex';
           pkBan.className = '';
-          $('parkText').textContent = `🅿️ 前方右侧 ${dEnt}m · 特斯拉停车场（VVA 专用车位）↗`;
+          $('parkText').textContent = `🅿️ 前方右侧 ${dEnt}m · 西九龙 Tesla 超充站（VVA 专用车位）↗`;
         } else pkBan.style.display = 'none';
-    const vvaSvc = $('vvaServiceBar');
-    if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
       }
     } else pkBan.style.display = 'none';
     const vvaSvc = $('vvaServiceBar');
     if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
+
+    // Dynamic Event Banner (#eventBanner): Emergency Vehicle / Work Zone / Cross-Harbour Tunnel
+    const evBan = $('eventBanner');
+    if (evBan) {
+      if (State.started && !State.gameOver && !State.inPlaza) {
+        const wzHud = workZoneAt(State.s);
+        const tunHud = Road.getTunnel(State.s);
+        if (State.nearEmergDist < 85) {
+          evBan.style.display = 'flex'; evBan.className = 'emerg';
+          $('eventText').textContent = `🚑 紧急救援车辆靠近 (${Math.round(State.nearEmergDist)}m) · 主动变道礼让得 +500分！`;
+        } else if (wzHud && wzHud.s0 - State.s < 145 && State.s <= wzHud.s1) {
+          const dW = Math.max(0, Math.round(wzHud.s0 - State.s));
+          evBan.style.display = 'flex'; evBan.className = '';
+          $('eventText').textContent = dW > 0 ? `🚧 前方 ${dW}m 第 ${wzHud.lane + 1} 车道施工 · 提前变道绕行` : `🚧 施工雪糕筒区域 · 避开第 ${wzHud.lane + 1} 车道`;
+        } else if (tunHud) {
+          evBan.style.display = 'flex'; evBan.className = 'tunnel';
+          $('eventText').textContent = `${tunHud.name} · 近光灯已自动点亮`;
+        } else evBan.style.display = 'none';
+      } else evBan.style.display = 'none';
+    }
 
     const w = State.started ? Road.scanWarning(State.s) : null, cb = $('curveBanner');
     if (w && !State.inPlaza) { cb.style.display = 'flex'; $('cwArrow').textContent = w.isS ? '⤨' : (w.dir > 0 ? '▶▶' : '◀◀'); $('cwText').textContent = `前方 ${w.dist}m ${w.isS ? '连续S弯' : (w.dir > 0 ? '右急弯' : '左急弯')}`; $('cwRec').textContent = `建议 ${w.rec}`; }
@@ -5200,7 +5198,7 @@
 
   $('bestScoreLbl').textContent = State.bestScore.toLocaleString();
   $('bestDistLbl').textContent = `${(State.bestDist / 1000).toFixed(2)}km`;
-  applyResMode(); syncGarageSelectors(); resetTraffic(); updateModeVis(); syncBtns(); render3D8Bit();
+  applyResMode(); syncGarageSelectors(); renderBadgeWall(); resetTraffic(); updateModeVis(); syncBtns(); render3D8Bit();
 
   const kidsWheelSvg = $('kidsWheelSvg');
   let lastTs = performance.now(), hudAcc = 0, fpsF = 0, fpsA = 0;

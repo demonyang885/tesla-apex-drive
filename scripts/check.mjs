@@ -25,6 +25,10 @@ check('Tesla Vision 360° Park Assist present', html.includes('drawParkAssistHUD
 check('Dynamic driving missions system present', html.includes('progressMission') && html.includes('missionChip'));
 check('Showroom light testing & prefs persistence present', html.includes('showroomLights') && html.includes('tesla8_prefs_v1'));
 check('VVA Supercharger bay service & green launch boost present', html.includes('vvaServiceBar') && html.includes('launchReadyT'));
+check('Hong Kong trunk routes & landmarks present', html.includes('中环湾仔绕道') && html.includes('青马大桥') && html.includes('西区海底隧道'));
+check('3D Tunnels, work zones & emergency vehicles present', html.includes('isInTunnel') && html.includes('workZoneAt') && html.includes('isEmergency'));
+check('Cybertruck 3D, Light Show & Voice narrator present', html.includes('drawCybertruck3D') && html.includes('toggleLightShow') && html.includes('Voice8'));
+check('Achievement badge wall & career stats present', html.includes('badgeDrawer') && html.includes('tesla8_career_v1'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
