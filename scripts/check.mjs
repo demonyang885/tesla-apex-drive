@@ -1,0 +1,42 @@
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const indexPath = path.resolve(__dirname, '..', 'index.html');
+const html = fs.readFileSync(indexPath, 'utf8');
+
+let failed = false;
+function check(label, ok, detail = '') {
+  console.log(`${ok ? '✅' : '❌'} ${label}${detail ? ` (${detail})` : ''}`);
+  if (!ok) failed = true;
+}
+
+const bfCount = (html.match(/backdrop-filter/g) || []).length;
+const sbCount = (html.match(/\.shadowBlur/g) || []).length;
+check('Zero CSS backdrop-filter', bfCount === 0, `found ${bfCount}`);
+check('Zero Canvas 2D .shadowBlur', sbCount === 0, `found ${sbCount}`);
+check('VVA green EV plate present', html.includes('VVA'));
+check('P·R·N·D gear shifter present', html.includes('gearShifter') && html.includes('setGearPRND'));
+check('Traffic lights & VVA parking plaza present', html.includes('getTrafficLightAt') && html.includes('VVA_BAY_LAT'));
+
+const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
+check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
+
+scripts.forEach((m, i) => {
+  const tmp = path.join(os.tmpdir(), `tesla-apex-check-${process.pid}-${i}.js`);
+  fs.writeFileSync(tmp, m[1], 'utf8');
+  try {
+    execFileSync(process.execPath, ['--check', tmp], { stdio: 'pipe' });
+    check(`Script[${i}] JS syntax valid`, true);
+  } catch (err) {
+    check(`Script[${i}] JS syntax valid`, false, err.stderr?.toString().trim() || err.message);
+  } finally {
+    fs.rmSync(tmp, { force: true });
+  }
+});
+
+if (failed) process.exit(1);
+console.log('\n🎉 All TESLA APEX DRIVE checks passed!');
