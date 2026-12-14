@@ -87,6 +87,25 @@
   #parkBanner { display: none; background: rgba(8, 30, 48, 0.90); border: 1.5px solid #3cf2ff; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #b5f8ff; align-items: center; gap: 6px; }
   #parkBanner.parked { border-color: #2cff88; background: rgba(8, 48, 28, 0.92); color: #c4ffe0; }
   #parkBanner.aligned { border-color: #ffd84d; background: rgba(52, 38, 6, 0.92); color: #fff0a8; }
+  #vvaServiceBar {
+    display: none; pointer-events: auto; align-items: center; gap: 5px;
+    background: rgba(8, 34, 28, 0.92); border: 1.5px solid #2cff88; border-radius: 8px; padding: 3px 7px;
+  }
+  .vva-svc-btn {
+    cursor: pointer; background: #133b30; border: 1.5px solid #3cf2ff; color: #e8fff7;
+    font-family: inherit; font-size: 10.5px; font-weight: 900; padding: 3px 8px; border-radius: 5px; white-space: nowrap;
+  }
+  .vva-svc-btn:hover { background: #1b5949; border-color: #fff; }
+  .vva-svc-btn.go { background: #0f5c35; border-color: #2cff88; color: #fff; }
+  .demo-lights { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .demo-btn {
+    cursor: pointer; flex: 1; min-width: 70px; background: #141c2e; border: 1.5px solid #3c4f73; color: #c8daf5;
+    font-family: inherit; font-size: 10px; font-weight: 900; padding: 4px 5px; border-radius: 5px;
+  }
+  .demo-btn:hover { border-color: var(--px-cyan); color: #fff; }
+  .demo-btn.on { background: #144361; border-color: var(--px-cyan); color: #fff; }
+  .demo-btn.on-amber { background: #5c3704; border-color: var(--px-amber); color: #ffec94; }
+  .demo-btn.on-red { background: #631120; border-color: var(--px-red); color: #ffd4da; }
   #comboPill { display: none; background: rgba(11, 36, 56, 0.82); border: 1.5px solid var(--px-cyan); border-radius: 8px; padding: 1px 8px; font-size: 10px; font-weight: 900; color: #8cf8ff; align-items: center; gap: 5px; }
   #comboPill.hot { background: rgba(54, 28, 5, 0.86); border-color: var(--px-amber); color: #ffe580; }
   #comboBar { width: 48px; height: 4px; background: #101926; border: 1px solid var(--px-cyan); }
@@ -374,6 +393,11 @@
     </div>
     <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
     <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · VVA 专用停车场 ↗</span></div>
+    <div id="vvaServiceBar">
+      <button id="btnBayPaint" class="vva-svc-btn">🎨 现场换漆</button>
+      <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
+      <button id="btnBayLaunch" class="vva-svc-btn go">🟢 挂 D 出发</button>
+    </div>
     <div id="curveBanner">
       <span id="cwArrow">▶▶</span>
       <span id="cwText">前方 150m 右急弯</span>
@@ -484,6 +508,12 @@
     <div>
       <div class="sec-lbl">原厂金属车漆 · <span id="paintLbl" style="color:#fff">烈焰红</span></div>
       <div class="swatches" id="selPaint"></div>
+      <div class="demo-lights" id="showroomLights">
+        <button id="btnDemoHaz" class="demo-btn">⚠️ 试双闪</button>
+        <button id="btnDemoBrk" class="demo-btn">🛑 刹车灯</button>
+        <button id="btnDemoRev" class="demo-btn">⚪ 倒车灯</button>
+        <button id="btnDemoBeam" class="demo-btn">💡 远光灯</button>
+      </div>
     </div>
     <div>
       <div class="sec-lbl">油门控制方式（可随时切换）</div>
@@ -545,7 +575,8 @@
       <div class="go-cell"><div class="l">行驶里程</div><div class="v" id="goDist">0.00km</div></div>
       <div class="go-cell"><div class="l">最高时速</div><div class="v" id="goTopSpd">0 km/h</div></div>
       <div class="go-cell"><div class="l">最高连击 / 完美过弯</div><div class="v" id="goCombo">x0 / 0</div></div>
-      <div class="go-cell" style="grid-column: span 2;"><div class="l">🎯 完成驾驶任务</div><div class="v" id="goMissions">0 项</div></div>
+      <div class="go-cell"><div class="l">🎯 完成驾驶任务</div><div class="v" id="goMissions">0 项</div></div>
+      <div class="go-cell"><div class="l">🚦 红灯礼让 / 违章</div><div class="v" id="goTraffic">0 / 0</div></div>
     </div>
     <div class="go-actions">
       <button id="btnGoGarage" class="go-btn">返回车库</button>
@@ -956,6 +987,8 @@
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
     gear: 'D', inPlaza: false, parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
+    waitingTlSlot: -1, launchReadyT: 0, launchBoostT: 0, redCourtesyCnt: 0, redViolationCnt: 0,
+    demoBrk: false, demoRev: false, demoBeam: false, showroomBounce: 0,
     missionIdx: 0, missionProg: 0, missionDoneCnt: 0, missionFlashT: 0, honkYieldCd: 0,
     stars: 0, lastStarSlot: -1, wheelActive: false, wheelPtrId: null, wheelSteer: 0,
     inpL: false, inpR: false, inpG: false, inpB: false, inpN: false, inpH: false,
@@ -968,6 +1001,35 @@
     popups: [], sparks: [], smoke: [], traffic: [], wiperPhase: 0, fps: 60, time: 0
   };
   try { State.bestScore = Number(localStorage.getItem('tesla8_bestScore') || 0); State.bestDist = Number(localStorage.getItem('tesla8_bestDist') || 0); } catch (_) {}
+
+  function savePrefs() {
+    try {
+      localStorage.setItem('tesla8_prefs_v1', JSON.stringify({
+        carId: State.carId, paintId: State.paintId, throttleMode: State.throttleMode, mode: State.mode,
+        steerId: State.steerId, weatherId: State.weatherId, soundMode: Audio8.mode, bgmOn: Audio8.bgmOn,
+        hdMode: State.hdMode, crtOn: State.crtOn, radarOn: State.radarOn
+      }));
+    } catch (_) {}
+  }
+  function loadPrefs() {
+    try {
+      const raw = localStorage.getItem('tesla8_prefs_v1');
+      if (!raw) return;
+      const p = JSON.parse(raw);
+      if (Number.isInteger(p.carId) && p.carId >= 0 && p.carId < CARS.length) State.carId = p.carId;
+      if (Number.isInteger(p.paintId) && p.paintId >= 0 && p.paintId < PAINTS.length) State.paintId = p.paintId;
+      if (p.throttleMode === 'auto' || p.throttleMode === 'manual') State.throttleMode = p.throttleMode;
+      if (p.mode === 'time' || p.mode === 'cruise' || p.mode === 'kids') State.mode = p.mode;
+      if (Number.isInteger(p.steerId) && p.steerId >= 0 && p.steerId < STEER_MODES.length) State.steerId = p.steerId;
+      if (Number.isInteger(p.weatherId) && p.weatherId >= 0 && p.weatherId < WEATHERS.length) State.weatherId = p.weatherId;
+      if (p.soundMode === 'ev' || p.soundMode === 'v8') Audio8.mode = p.soundMode;
+      if (typeof p.bgmOn === 'boolean') Audio8.bgmOn = p.bgmOn;
+      if (typeof p.hdMode === 'boolean') State.hdMode = p.hdMode;
+      if (typeof p.crtOn === 'boolean') State.crtOn = p.crtOn;
+      if (typeof p.radarOn === 'boolean') State.radarOn = p.radarOn;
+    } catch (_) {}
+  }
+  loadPrefs();
 
   // Dynamic Tesla Driving Missions (Standard & Kids Mode)
   const MISSIONS_STD = [
@@ -1303,6 +1365,9 @@
     if (State.gearWarnCd > 0) State.gearWarnCd = Math.max(0, State.gearWarnCd - dt);
     if (State.missionFlashT > 0) State.missionFlashT = Math.max(0, State.missionFlashT - dt);
     if (State.honkYieldCd > 0) State.honkYieldCd = Math.max(0, State.honkYieldCd - dt);
+    if (State.launchReadyT > 0) State.launchReadyT = Math.max(0, State.launchReadyT - dt);
+    if (State.launchBoostT > 0) State.launchBoostT = Math.max(0, State.launchBoostT - dt);
+    State.showroomBounce *= Math.exp(-9 * dt);
     State.shake = Math.max(0, State.shake - dt * 14);
     State.jointBump *= Math.exp(-16 * dt);
     for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; p.life -= dt; p.y -= dt * 28; if (p.life <= 0) p.active = false; }
@@ -1311,7 +1376,7 @@
       State.speed = 34; State.s += State.speed * dt; State.lat = 1.875 + Math.sin(State.time * 0.45) * 0.35;
       State.deltaPsi = Math.cos(State.time * 0.45) * 0.05;
       State.steer = Math.max(-0.5, Math.min(0.5, Road.getKappa(State.s) * 95));
-      State.roll = State.steer * 0.04; State.pitch = 0; updateTraffic(dt); return;
+      State.roll = State.steer * 0.04; State.pitch = State.showroomBounce * Math.sin(State.time * 26); updateTraffic(dt); return;
     }
     if (State.gameOver) { State.speed = Math.max(0, State.speed - 14 * dt); State.s += State.speed * dt; updateTraffic(dt); return; }
 
@@ -1459,7 +1524,7 @@
       State.speed = (sgn !== 0 && Math.sign(nxt) !== sgn && effBrk > 0.2) ? 0 : nxt;
       if (Math.abs(State.speed) < 0.08 && effBrk > 0.1) State.speed = 0;
     } else {
-      const driveA = State.thr * car.accel * Math.max(0.22, 1.08 - (State.speed / maxV) * 0.85) + (State.nitroOn ? 11.2 : 0) + State.slip * 3.5;
+      const driveA = State.thr * car.accel * Math.max(0.22, 1.08 - (State.speed / maxV) * 0.85) + (State.nitroOn ? 11.2 : 0) + (State.launchBoostT > 0 ? 6.5 : 0) + State.slip * 3.5;
       const autoHolding = State.cruiseOn || (State.throttleMode === 'auto' && State.autoTargetKmh > 5);
       netA = driveA - effBrk - (0.00054 * State.speed * State.speed + 0.30) - (State.thr < 0.04 && !autoHolding && State.speed > 2 ? 2.4 : 0) - 9.81 * slope * 0.5;
       State.speed = Math.max(0, Math.min(maxV, State.speed + netA * dt));
@@ -1543,42 +1608,73 @@
       if (absV > 10) State.jointBump = Math.min(0.052, 0.014 + absV * 0.00048);
     }
 
-    // Real Road Traffic Light Gameplay: reward courteous stop at Red Light, gentle warning on crossing Red!
+    // Real Road Traffic Light Gameplay: courteous Red stop -> Green Launch Boost + Red Violation penalty!
     if (!State.inPlaza && State.s > 30) {
       const tlSlot = Math.max(0, Math.floor((State.s - TL_OFF + 35) / TL_STEP));
       const tl = getTrafficLightAt(tlSlot, State.time);
       const distToStop = tl.s - State.s;
-      if (tl.phase === 'R' && distToStop > 0.5 && distToStop < 24 && absV < 1.2 && State.lastTlRewardSlot !== tlSlot) {
-        State.lastTlRewardSlot = tlSlot;
-        State.score += 300;
-        Audio8.beep([587, 880, 1175], 0.05, 'triangle', 0.09);
-        addPopup('🚦 文明礼让红灯稳停！+300分', '#2cff88', 60);
-        progressMission('redstop', 1);
+      if (tl.phase === 'R' && distToStop > 0.5 && distToStop < 24 && absV < 1.2) {
+        State.waitingTlSlot = tlSlot;
+        if (State.lastTlRewardSlot !== tlSlot) {
+          State.lastTlRewardSlot = tlSlot;
+          State.redCourtesyCnt++;
+          State.score += 300;
+          Audio8.beep([587, 880, 1175], 0.05, 'triangle', 0.09);
+          addPopup('🚦 文明礼让红灯稳停！+300分 · 变绿起步享弹射！', '#2cff88', 60);
+          progressMission('redstop', 1);
+        }
+      }
+      // Green light launch boost window when transitioning from Red -> Green!
+      if (State.waitingTlSlot === tlSlot && tl.phase === 'G' && distToStop > -4 && distToStop < 26) {
+        State.waitingTlSlot = -1;
+        State.launchReadyT = 2.8;
+        Audio8.beep([784, 1046], 0.05, 'triangle', 0.09);
+        addPopup('🟢 绿灯亮起！挂 D 给油触发弹射起步！', '#2cff88', 60);
+      }
+      if (State.launchReadyT > 0 && State.gear === 'D' && (State.thr > 0.14 || State.speed > 4.5)) {
+        State.launchReadyT = 0;
+        State.launchBoostT = 1.6;
+        State.score += 350;
+        if (!State.superBurst) State.nitro = Math.min(100, State.nitro + 20);
+        State.chargeFlash = 0.65;
+        emitSparks(0, 6, 1);
+        Audio8.beep([659, 988, 1319], 0.055, 'triangle', 0.10);
+        addPopup('🚀 绿灯完美弹射起步！+350分 +20%能量', '#3cf2ff', 58);
       }
       if (tl.phase === 'R' && prevS < tl.s && State.s >= tl.s && State.speed > 3.5 && State.lastTlWarnSlot !== tlSlot) {
         State.lastTlWarnSlot = tlSlot;
+        State.waitingTlSlot = -1;
         Audio8.beep([330, 240], 0.07, 'square', 0.08);
-        addPopup('🚦 红灯提醒：路口红灯记得踩刹车或点「🛑 停」哦！', '#ff5c6c', 60);
+        if (State.mode === 'kids') {
+          addPopup('🚦 红灯提醒：路口红灯记得踩刹车或点「🛑 停」哦！', '#ff5c6c', 60);
+        } else {
+          State.redViolationCnt++;
+          State.score = Math.max(0, State.score - 250);
+          State.combo = 0; State.comboT = 0;
+          addPopup('🚨 闯红灯违章！-250分 · 路口红灯请稳停礼让', '#ff3b4f', 60);
+        }
       }
     }
 
-    // Personal VVA Reserved Parking Bay Detection (🅿️ VVA 专用车位 + 挂 P 驻车完成入库充能!)
+    // Personal VVA Reserved Parking Bay Detection (🅿️ VVA 专用车位 + 挂 P 驻车完成超充 + 满血维修 + 现场换漆换车!)
     const pSlot = plazaSlotAt(State.s);
     if (pSlot >= 0) {
       const bayS = PLAZA_OFF + pSlot * PLAZA_STEP + VVA_BAY_REL;
       const inVvaBay = Math.abs(State.s - bayS) < 5.2 && Math.abs(State.lat - VVA_BAY_LAT) < 2.2;
       if (inVvaBay && State.gear === 'P' && absV < 0.5) {
         State.parkedInVva = true;
+        if (Math.random() < dt * 16) emitSparks(0, 1, 1);
         if (State.lastParkedSlot !== pSlot) {
           State.lastParkedSlot = pSlot;
           State.score += 800;
           State.nitro = 100;
+          State.hp = 100;
           State.nitroNotified = true;
           State.chargeFlash = 0.95;
           emitSparks(0, 10, 1);
           autoHazard(2.4, false);
           Audio8.beep([523, 659, 784, 1046], 0.06, 'triangle', 0.10);
-          addPopup('🅿️ 完美停入「VVA 专用车位」！超充自动满能 100% ⚡ +800分！', '#2cff88', 58);
+          addPopup('🅿️ 停入「VVA 专用车位」！超充100% + 车身满血修复 +800分！', '#2cff88', 58);
           progressMission('parkvva', 1);
         }
       } else if (!inVvaBay) {
@@ -3338,7 +3434,8 @@
     const jBump = State.jointBump;
 
     if (!State.started) {
-      Cam.x = State.lat + 0.55; Cam.y = 1.92; Cam.z = -6.9; Cam.yaw = -0.05; Cam.pitch = -0.048; Cam.fov = 525;
+      // 3D Garage Showroom framing: position the live Tesla cleanly on the left-center stage beside the selector card
+      Cam.x = State.lat + 1.18; Cam.y = 1.86; Cam.z = -6.65; Cam.yaw = -0.10; Cam.pitch = -0.044; Cam.fov = 532;
     } else if (isCockpit) {
       Cam.x = State.lat - 0.30; Cam.y = 1.24 + jBump * 0.65; Cam.z = 0.25; Cam.yaw = State.deltaPsi * 0.90 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.65 - Road.getSlope(State.s) * 0.55; Cam.fov = 540 / (1 + (State.nitroOn ? 0.08 : 0));
     } else if (isHood) {
@@ -3971,7 +4068,7 @@
     }
 
     // Player Real Studio-Photo 3D Tesla / Hood / Cockpit + Photorealistic Feathered Headlight Beams
-    const pCar = CARS[State.carId], pPal = PAINTS[State.paintId], highOn = State.highBeam || State.beamTimer > 0;
+    const pCar = CARS[State.carId], pPal = PAINTS[State.paintId], highOn = State.highBeam || State.beamTimer > 0 || (!State.started && State.demoBeam);
     if (!isCockpit && (wCfg.glow >= 2 || highOn)) {
       const cy = Math.cos(State.deltaPsi), sy = Math.sin(State.deltaPsi), coneLen = highOn ? 38 : 20, coneW = highOn ? 4.8 : 2.7, fx = State.lat + sy * 2.4, fz = cy * 2.4;
       if (proj3D(fx - cy * 0.9, 0.06, fz + sy * 0.9, t0) && proj3D(fx + cy * 0.9, 0.06, fz - sy * 0.9, t1) && proj3D(fx + sy * coneLen + cy * coneW, 0.06, fz + cy * coneLen - sy * coneW, t2) && proj3D(fx + sy * coneLen - cy * coneW, 0.06, fz + cy * coneLen + sy * coneW, t3)) {
@@ -3994,9 +4091,33 @@
       g.fillStyle = hg; g.beginPath(); g.moveTo(hx - 280, PH); g.quadraticCurveTo(hx, 316, hx + 280, PH); g.closePath(); g.fill();
       g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(hx - 185, 370); g.quadraticCurveTo(hx, 336, hx + 185, 370); g.stroke();
     } else {
+      const showBrk = !State.started ? State.demoBrk : (State.brk > 0.08 || State.gear === 'P');
+      const showRev = !State.started ? State.demoRev : (State.gear === 'R');
       drawPhotoTesla(g, State.lat, 0, 0, State.deltaPsi, State.roll, State.pitch, pCar, pPal, {
-        isPlayer: true, lod: 0, brk: State.brk > 0.08 || State.gear === 'P', rev: State.gear === 'R', sigL: State.sigL || State.hazard, sigR: State.sigR || State.hazard, sigGlow: State.sigGlow, isHaz: State.hazard, seq: State.sigStep, nitro: State.nitroOn, rain: wCfg.rain, night: wCfg.glow === 2, steer: State.steer
+        isPlayer: true, lod: 0, brk: showBrk, rev: showRev, sigL: State.sigL || State.hazard, sigR: State.sigR || State.hazard, sigGlow: State.sigGlow, isHaz: State.hazard, seq: State.sigStep, nitro: State.nitroOn || State.launchBoostT > 0, rain: wCfg.rain, night: wCfg.glow === 2, steer: State.steer
       });
+      // Animated 3D Tesla V4 Supercharger Power Cable & Flowing Energy Pulses while parked in VVA VIP Bay!
+      if (State.started && State.parkedInVva && proj3D(21.6, 1.55, 0.4, t0) && proj3D(State.lat + pCar.W * 0.48, 0.88, -pCar.L * 0.34, t1)) {
+        const midX = (t0[0] + t1[0]) * 0.5, midY = Math.max(t0[1], t1[1]) + 22;
+        g.save();
+        g.strokeStyle = '#182232'; g.lineWidth = 5.5; g.lineCap = 'round';
+        g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(midX, midY, t1[0], t1[1]); g.stroke();
+        g.strokeStyle = '#3cf2ff'; g.lineWidth = 2.0;
+        g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(midX, midY, t1[0], t1[1]); g.stroke();
+        // Flowing electric cyan energy beads traveling from V4 Supercharger into Tesla!
+        for (let bi = 0; bi < 3; bi++) {
+          const u = (State.time * 1.45 + bi * 0.33) % 1;
+          const inv = 1 - u;
+          const bx = inv * inv * t0[0] + 2 * inv * u * midX + u * u * t1[0];
+          const by = inv * inv * t0[1] + 2 * inv * u * midY + u * u * t1[1];
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = 0.85;
+          g.drawImage(GlowCache.cyan, bx - 14, by - 14, 28, 28);
+          g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+          g.fillStyle = '#e8ffff'; g.beginPath(); g.arc(bx, by, 3.0, 0, Math.PI * 2); g.fill();
+        }
+        g.restore();
+      }
     }
 
     // Sparks inside 3D world (gold scrape sparks + vivid cyan upward electric charging sparks!)
@@ -4539,17 +4660,63 @@
   // 7. DOM HUD (15Hz THROTTLED) & UNIFIED CONTROLS
   // =========================================================================
   const $ = id => document.getElementById(id), swWrap = $('selPaint');
+  function syncPaintUI() {
+    $('paintLbl').textContent = PAINTS[State.paintId].name;
+    swWrap.querySelectorAll('.sw').forEach((el, i) => el.classList.toggle('sel', i === State.paintId));
+  }
+  function syncShowroomBtns() {
+    const h = $('btnDemoHaz'), b = $('btnDemoBrk'), r = $('btnDemoRev'), bm = $('btnDemoBeam');
+    if (h) h.className = 'demo-btn' + (State.hazard ? ' on-amber' : '');
+    if (b) b.className = 'demo-btn' + (State.demoBrk ? ' on-red' : '');
+    if (r) r.className = 'demo-btn' + (State.demoRev ? ' on' : '');
+    if (bm) bm.className = 'demo-btn' + (State.demoBeam ? ' on' : '');
+  }
+  function syncGarageSelectors() {
+    const syncG = (id, val) => $(id).querySelectorAll('.opt-btn').forEach(b => b.classList.toggle('sel', b.getAttribute('data-v') === String(val)));
+    syncG('selCar', State.carId);
+    syncG('selThrottle', State.throttleMode);
+    syncG('selMode', State.mode);
+    syncG('selSteer', State.steerId);
+    syncG('selWeather', State.weatherId);
+    syncPaintUI();
+    syncShowroomBtns();
+  }
   PAINTS.forEach((p, idx) => {
-    const b = document.createElement('button'); b.className = 'sw' + (idx === 0 ? ' sel' : ''); b.style.background = `radial-gradient(circle at 32% 30%, ${p.hi}, ${p.rear} 65%, ${p.dark})`; b.title = p.name;
-    b.addEventListener('click', () => { State.paintId = idx; $('paintLbl').textContent = p.name; swWrap.querySelectorAll('.sw').forEach((el, i) => el.classList.toggle('sel', i === idx)); });
+    const b = document.createElement('button'); b.className = 'sw' + (idx === State.paintId ? ' sel' : ''); b.style.background = `radial-gradient(circle at 32% 30%, ${p.hi}, ${p.rear} 65%, ${p.dark})`; b.title = p.name;
+    b.addEventListener('click', () => { Audio8.unlock(); State.paintId = idx; State.showroomBounce = 0.042; Audio8.beep([620 + idx * 55], 0.045, 'triangle', 0.07); syncPaintUI(); savePrefs(); });
     swWrap.appendChild(b);
   });
-  function bindSel(id, cb) { const el = $(id); el.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cb(b.getAttribute('data-v')); })); }
-  bindSel('selCar', v => { State.carId = Number(v); syncBtns(); });
+  function bindSel(id, cb) { const el = $(id); el.querySelectorAll('.opt-btn').forEach(b => b.addEventListener('click', () => { el.querySelectorAll('.opt-btn').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); cb(b.getAttribute('data-v')); savePrefs(); })); }
+  bindSel('selCar', v => { Audio8.unlock(); State.carId = Number(v); State.showroomBounce = 0.052; Audio8.beep([520, 680], 0.045, 'triangle', 0.075); syncBtns(); });
   bindSel('selThrottle', v => { State.throttleMode = v; syncBtns(); });
-  bindSel('selMode', v => { State.mode = v; updateModeVis(); });
+  bindSel('selMode', v => { State.mode = v; updateModeVis(); syncBtns(); });
   bindSel('selSteer', v => { State.steerId = Number(v); syncBtns(); });
   bindSel('selWeather', v => { State.weatherId = Number(v); syncBtns(); });
+
+  $('btnDemoHaz').addEventListener('click', () => { Audio8.unlock(); toggleSignal('X'); syncShowroomBtns(); });
+  $('btnDemoBrk').addEventListener('click', () => { Audio8.unlock(); State.demoBrk = !State.demoBrk; Audio8.beep([440], 0.035, 'triangle', 0.06); syncShowroomBtns(); });
+  $('btnDemoRev').addEventListener('click', () => { Audio8.unlock(); State.demoRev = !State.demoRev; Audio8.beep([587, 440], 0.04, 'triangle', 0.06); syncShowroomBtns(); });
+  $('btnDemoBeam').addEventListener('click', () => { Audio8.unlock(); State.demoBeam = !State.demoBeam; Audio8.beep([784], 0.035, 'triangle', 0.06); syncShowroomBtns(); });
+  $('btnBayPaint').addEventListener('click', () => {
+    Audio8.unlock();
+    State.paintId = (State.paintId + 1) % PAINTS.length;
+    syncPaintUI(); savePrefs();
+    Audio8.beep([587, 784], 0.045, 'triangle', 0.08);
+    addPopup(`🎨 VVA 超充站改色完成：${PAINTS[State.paintId].name}`, '#3cf2ff', 62);
+  });
+  $('btnBayCar').addEventListener('click', () => {
+    Audio8.unlock();
+    State.carId = (State.carId + 1) % CARS.length;
+    if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true);
+    syncGarageSelectors(); syncBtns(); savePrefs();
+    Audio8.beep([523, 659, 784], 0.045, 'triangle', 0.08);
+    addPopup(`🚘 VVA 超充站换车完成：${CARS[State.carId].name}`, '#ffbe1a', 62);
+  });
+  $('btnBayLaunch').addEventListener('click', () => {
+    Audio8.unlock();
+    setGearPRND('D');
+    if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
+  });
 
   function updateModeVis() {
     const isT = State.mode === 'time', isK = State.mode === 'kids';
@@ -4668,7 +4835,7 @@
       addPopup('🧸 小朋友模式已开启 · 拖转左下角方向盘 + 上方调速!', '#ffe866', 64);
     }
     State.missionProg = 0;
-    updateModeVis(); syncBtns();
+    updateModeVis(); syncBtns(); savePrefs();
   }
   function toggleThrottleMode() {
     Audio8.unlock();
@@ -4681,7 +4848,7 @@
       State.autoNitroT = 0;
       addPopup('🦶 已切换手动踏板油门', '#3cf2ff', 66);
     }
-    syncBtns();
+    syncBtns(); savePrefs();
   }
   function togglePause() {
     if (!State.started || State.gameOver) return;
@@ -4694,7 +4861,7 @@
     State.started = false; State.paused = false; State.gameOver = false; clearSwipe();
     $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on');
     $('pauseOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('startOverlay').style.display = 'flex';
-    syncBtns();
+    syncGarageSelectors(); syncBtns();
   }
   $('btnMore').addEventListener('click', e => {
     e.stopPropagation();
@@ -4702,7 +4869,7 @@
     $('btnMore').classList.toggle('on', open);
   });
   canvas.addEventListener('pointerdown', () => { $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on'); });
-  $('btnRes').addEventListener('click', () => { State.hdMode = !State.hdMode; applyResMode(); syncBtns(); addPopup(State.hdMode ? '✨ 拟真高清 3D 模式' : '👾 复古 8-BIT 像素', '#3cf2ff', 66); });
+  $('btnRes').addEventListener('click', () => { State.hdMode = !State.hdMode; applyResMode(); syncBtns(); savePrefs(); addPopup(State.hdMode ? '✨ 拟真高清 3D 模式' : '👾 复古 8-BIT 像素', '#3cf2ff', 66); });
   $('btnKids').addEventListener('click', toggleKidsMode);
   $('btnParkLot').addEventListener('click', () => { Audio8.unlock(); goToParkingLot(); });
   $('btnAutoGas').addEventListener('click', toggleThrottleMode);
@@ -4751,16 +4918,16 @@
   kidsWheelEl.addEventListener('pointercancel', releaseKidsWheel);
   kidsWheelEl.addEventListener('lostpointercapture', () => { State.wheelActive = false; State.wheelPtrId = null; State.wheelSteer = 0; kidsWheelEl.classList.remove('active'); });
 
-  $('btnSteer').addEventListener('click', () => { State.steerId = (State.steerId + 1) % STEER_MODES.length; syncBtns(); addPopup(STEER_MODES[State.steerId].name, '#3cf2ff', 66); });
+  $('btnSteer').addEventListener('click', () => { State.steerId = (State.steerId + 1) % STEER_MODES.length; syncBtns(); savePrefs(); addPopup(STEER_MODES[State.steerId].name, '#3cf2ff', 66); });
   $('btnCam').addEventListener('click', () => { State.camMode = (State.camMode + 1) % 3; syncBtns(); });
-  $('btnCar').addEventListener('click', () => { State.carId = (State.carId + 1) % CARS.length; if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true); syncBtns(); addPopup(CARS[State.carId].name, '#ffbe1a', 66); });
-  $('btnWeather').addEventListener('click', () => { State.weatherId = (State.weatherId + 1) % WEATHERS.length; syncBtns(); addPopup(WEATHERS[State.weatherId].name, '#3cf2ff', 66); });
-  $('btnSound').addEventListener('click', () => { Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); });
-  $('btnBgm').addEventListener('click', () => { Audio8.unlock(); Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); });
+  $('btnCar').addEventListener('click', () => { State.carId = (State.carId + 1) % CARS.length; if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true); syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(CARS[State.carId].name, '#ffbe1a', 66); });
+  $('btnWeather').addEventListener('click', () => { State.weatherId = (State.weatherId + 1) % WEATHERS.length; syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(WEATHERS[State.weatherId].name, '#3cf2ff', 66); });
+  $('btnSound').addEventListener('click', () => { Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); savePrefs(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); });
+  $('btnBgm').addEventListener('click', () => { Audio8.unlock(); Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); savePrefs(); });
   $('btnMute').addEventListener('click', () => { Audio8.setMuted(!Audio8.muted); syncBtns(); });
   $('btnCruise').addEventListener('click', toggleCruise);
-  $('btnRadar').addEventListener('click', () => { State.radarOn = !State.radarOn; syncBtns(); });
-  $('btnCrt').addEventListener('click', () => { State.crtOn = !State.crtOn; syncBtns(); });
+  $('btnRadar').addEventListener('click', () => { State.radarOn = !State.radarOn; syncBtns(); savePrefs(); });
+  $('btnCrt').addEventListener('click', () => { State.crtOn = !State.crtOn; syncBtns(); savePrefs(); });
   $('btnPad').addEventListener('click', () => { State.padsVisible = !State.padsVisible; syncBtns(); });
   $('btnPause').addEventListener('click', togglePause);
   $('btnGarage').addEventListener('click', goGarage);
@@ -4782,6 +4949,8 @@
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
+    State.waitingTlSlot = -1; State.launchReadyT = 0; State.launchBoostT = 0; State.redCourtesyCnt = 0; State.redViolationCnt = 0;
+    State.demoBrk = false; State.demoRev = false; State.demoBeam = false;
     resetMissions(); State.honkYieldCd = 0;
     State.autoNitroT = 0; State.jointBump = 0; State.lastJointVis = -1;
     State.spoilerLift = 0; State.brakeHeat = 0; State.chargeFlash = 0; State.lastChargeSlot = -1;
@@ -4806,7 +4975,7 @@
     clearSwipe();
     $('goTitle').textContent = title; $('goScore').textContent = State.score.toLocaleString();
     $('goDist').textContent = `${(State.dist / 1000).toFixed(2)}km`; $('goTopSpd').textContent = `${Math.round(State.topKmh)} km/h`;
-    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('gameOverOverlay').style.display = 'flex';
+    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('goTraffic').textContent = `${State.redCourtesyCnt} / ${State.redViolationCnt}`; $('gameOverOverlay').style.display = 'flex';
   }
   $('btnLaunch').addEventListener('click', startGame);
   $('btnGoRetry').addEventListener('click', startGame);
@@ -4875,11 +5044,11 @@
       case 'KeyH': State.highBeam = !State.highBeam; State.beamTimer = 0.55; yieldAheadTraffic(); break;
       case 'KeyQ': toggleSignal('L'); break; case 'KeyE': toggleSignal('R'); break; case 'KeyX': toggleSignal('X'); break;
       case 'KeyC': State.camMode = (State.camMode + 1) % 3; syncBtns(); break;
-      case 'KeyV': State.carId = (State.carId + 1) % CARS.length; if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true); syncBtns(); addPopup(CARS[State.carId].name, '#ffbe1a', 66); break;
-      case 'KeyT': State.weatherId = (State.weatherId + 1) % WEATHERS.length; syncBtns(); addPopup(WEATHERS[State.weatherId].name, '#3cf2ff', 66); break;
-      case 'KeyB': Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); break;
-      case 'KeyM': Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); break;
-      case 'KeyN': State.steerId = (State.steerId + 1) % STEER_MODES.length; syncBtns(); addPopup(STEER_MODES[State.steerId].name, '#3cf2ff', 66); break;
+      case 'KeyV': State.carId = (State.carId + 1) % CARS.length; if (State.throttleMode === 'auto') AutoGas.setGear(State.autoGear, true); syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(CARS[State.carId].name, '#ffbe1a', 66); break;
+      case 'KeyT': State.weatherId = (State.weatherId + 1) % WEATHERS.length; syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(WEATHERS[State.weatherId].name, '#3cf2ff', 66); break;
+      case 'KeyB': Audio8.mode = Audio8.mode === 'ev' ? 'v8' : 'ev'; syncBtns(); savePrefs(); addPopup(Audio8.mode === 'ev' ? 'EV 电磁声浪' : 'V8 涡轮声浪', '#ffbe1a', 66); break;
+      case 'KeyM': Audio8.bgmOn = !Audio8.bgmOn; syncBtns(); savePrefs(); break;
+      case 'KeyN': State.steerId = (State.steerId + 1) % STEER_MODES.length; syncGarageSelectors(); syncBtns(); savePrefs(); addPopup(STEER_MODES[State.steerId].name, '#3cf2ff', 66); break;
       case 'KeyR': toggleCruise(); break;
       case 'KeyG': { const i = GEAR_ORDER.indexOf(State.gear); setGearPRND(GEAR_ORDER[(i + 1) % 4]); break; }
       case 'BracketLeft': { const i = GEAR_ORDER.indexOf(State.gear); setGearPRND(GEAR_ORDER[Math.max(0, i - 1)]); break; }
@@ -4974,8 +5143,8 @@
         tlBan.className = tl.phase === 'R' ? 'tl-r' : (tl.phase === 'Y' ? 'tl-y' : 'tl-g');
         $('tlDot').style.background = tl.phase === 'R' ? '#ff2b3d' : (tl.phase === 'Y' ? '#ffbe1a' : '#2cff75');
         const msg = tl.phase === 'R'
-          ? (Math.abs(State.speed) < 1.2 && dTl < 24 ? `🛑 红灯稳停等待中 (${tl.rem}s)` : `🔴 前方 ${Math.max(0, dTl)}m 红灯停 (${tl.rem}s) · 点「🛑 停」或踩刹车`)
-          : (tl.phase === 'Y' ? `🟡 前方 ${Math.max(0, dTl)}m 黄灯注意 (${tl.rem}s)` : `🟢 前方 ${Math.max(0, dTl)}m 绿灯通行 (${tl.rem}s)`);
+          ? (Math.abs(State.speed) < 1.2 && dTl < 24 ? `🛑 红灯稳停等待 (${tl.rem}s) · 变绿享弹射起步!` : `🔴 前方 ${Math.max(0, dTl)}m 红灯停 (${tl.rem}s) · 点「🛑 停」或踩刹车`)
+          : (tl.phase === 'Y' ? `🟡 前方 ${Math.max(0, dTl)}m 黄灯注意 (${tl.rem}s)` : (State.launchReadyT > 0 ? '🚀 绿灯弹射起步窗口！立即给油冲出！' : `🟢 前方 ${Math.max(0, dTl)}m 绿灯通行 (${tl.rem}s)`));
         $('tlText').textContent = msg;
       } else tlBan.style.display = 'none';
     } else tlBan.style.display = 'none';
@@ -5009,8 +5178,12 @@
           pkBan.className = '';
           $('parkText').textContent = `🅿️ 前方右侧 ${dEnt}m · 特斯拉停车场（VVA 专用车位）↗`;
         } else pkBan.style.display = 'none';
+    const vvaSvc = $('vvaServiceBar');
+    if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
       }
     } else pkBan.style.display = 'none';
+    const vvaSvc = $('vvaServiceBar');
+    if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
 
     const w = State.started ? Road.scanWarning(State.s) : null, cb = $('curveBanner');
     if (w && !State.inPlaza) { cb.style.display = 'flex'; $('cwArrow').textContent = w.isS ? '⤨' : (w.dir > 0 ? '▶▶' : '◀◀'); $('cwText').textContent = `前方 ${w.dist}m ${w.isS ? '连续S弯' : (w.dir > 0 ? '右急弯' : '左急弯')}`; $('cwRec').textContent = `建议 ${w.rec}`; }
@@ -5027,7 +5200,7 @@
 
   $('bestScoreLbl').textContent = State.bestScore.toLocaleString();
   $('bestDistLbl').textContent = `${(State.bestDist / 1000).toFixed(2)}km`;
-  resetTraffic(); updateModeVis(); syncBtns(); render3D8Bit();
+  applyResMode(); syncGarageSelectors(); resetTraffic(); updateModeVis(); syncBtns(); render3D8Bit();
 
   const kidsWheelSvg = $('kidsWheelSvg');
   let lastTs = performance.now(), hudAcc = 0, fpsF = 0, fpsA = 0;

@@ -23,6 +23,8 @@ check('P·R·N·D gear shifter present', html.includes('gearShifter') && html.in
 check('Traffic lights & VVA parking plaza present', html.includes('getTrafficLightAt') && html.includes('VVA_BAY_LAT'));
 check('Tesla Vision 360° Park Assist present', html.includes('drawParkAssistHUD'));
 check('Dynamic driving missions system present', html.includes('progressMission') && html.includes('missionChip'));
+check('Showroom light testing & prefs persistence present', html.includes('showroomLights') && html.includes('tesla8_prefs_v1'));
+check('VVA Supercharger bay service & green launch boost present', html.includes('vvaServiceBar') && html.includes('launchReadyT'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
