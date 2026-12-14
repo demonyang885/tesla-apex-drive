@@ -413,11 +413,13 @@
     .hud-bottom { flex-wrap: wrap; row-gap: 4px; column-gap: 4px; align-items: flex-end; justify-content: space-between; }
     #leftControls { order: 1; gap: 4px; }
     #rightControls { order: 1; gap: 5px; }
-    .dash-stack { order: 2; width: 100%; justify-content: center; gap: 4px; }
-    #gearShifter { height: 34px; padding: 2px 4px; }
-    .g-btn { min-width: 26px; height: 26px; font-size: 11px; }
-    .px-dash { width: auto; flex: 1 1 auto; max-width: 224px; min-width: 0; padding: 2px 6px; }
-    #hudSpd { font-size: 18px; }
+    .dash-stack { order: 2; width: 100%; justify-content: center; gap: 4px; overflow: hidden; }
+    #gearShifter { height: 34px; padding: 2px 3px; flex-shrink: 0; }
+    .g-btn { min-width: 24px; height: 26px; font-size: 11px; }
+    .px-dash { width: auto; flex: 1 1 auto; max-width: 238px; min-width: 0; padding: 2px 5px; overflow: hidden; }
+    #hudSpd { font-size: 17px; }
+    .lp { font-size: 8px; padding: 1px 3px; }
+    .dash-g { font-size: 9px; }
     .aux-strip { gap: 3px; }
     .aux-key { min-width: 26px; height: 24px; padding: 0 3px; font-size: 9px; border-width: 1.5px; }
     .steer-pair { gap: 5px; }
@@ -452,7 +454,7 @@
         <button id="btnCar" class="px-btn" title="V键切换车型">🚘 Model 3</button>
         <button id="btnRoute" class="px-btn" title="一键切换香港主要干线地标">🗺️ 中环IFC</button>
         <button id="btnCam" class="px-btn" title="C键切换车内/车外视角">🎥 追尾</button>
-        <button id="btnParkLot" class="px-btn" title="快速导航前往右侧特斯拉停车场与 VVA 专用车位">🅿️ 停车场</button>
+        <button id="btnParkLot" class="px-btn" title="进入或驶出 B2 地下停车场（21车位自由停 + VVA超充）">🅿️ 地下车库</button>
         <button id="btnWeather" class="px-btn" title="T键切换天气">🌅 落日</button>
         <button id="btnMore" class="px-btn" title="展开/收起更多设置">⚙️ 更多</button>
         <button id="btnPause" class="px-btn" title="暂停 Esc">II</button>
@@ -516,7 +518,7 @@
           <span id="kidsSpeedReadout">85 km/h</span>
         </div>
         <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
-        <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · 西九龙 VVA 超充站 ↗</span></div>
+        <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · B2 地下停车场入口 ↘</span></div>
         <div id="eventBanner"><span id="eventText">🚧 前方施工路段 · 请提前变道绕行</span></div>
         <div id="policeBanner">
           <div id="policeText">🚨 香港交通警追捕中！按 [P] 挂驻车受检 或 加速甩脱！</div>
@@ -527,6 +529,7 @@
           <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
           <button id="btnBayShow" class="vva-svc-btn">🎇 灯光秀</button>
           <button id="btnBayLaunch" class="vva-svc-btn go">🟢 挂 D 出发</button>
+          <button id="btnBayExit" class="vva-svc-btn">🛣️ 返回干线</button>
         </div>
         <div id="curveBanner">
           <span id="cwArrow">▶▶</span>
@@ -794,27 +797,59 @@
     else { _tlOut.phase = 'R'; _tlOut.rem = Math.ceil(20.0 - ph); }
     return _tlOut;
   }
-  const PLAZA_STEP = 1200.0, PLAZA_OFF = 380.0, PLAZA_LEN = 148.0, PLAZA_RAMP = 26.0, PLAZA_EXTRA_W = 14.5;
+  const PLAZA_STEP = 1200.0, PLAZA_OFF = 380.0, PLAZA_LEN = 42.0, PLAZA_RAMP = 14.0, PLAZA_EXTRA_W = 0.0;
   const VVA_BAY_REL = 76.0, VVA_BAY_LAT = 17.6;
-  function plazaExtraRight(s) {
-    if (s < PLAZA_OFF) return 0;
-    const rel = (s - PLAZA_OFF) % PLAZA_STEP;
-    if (rel > PLAZA_LEN) return 0;
-    if (rel < PLAZA_RAMP) {
-      const t = rel / PLAZA_RAMP;
-      return PLAZA_EXTRA_W * (t * t * (3 - 2 * t));
-    }
-    if (rel > PLAZA_LEN - PLAZA_RAMP) {
-      const t = (PLAZA_LEN - rel) / PLAZA_RAMP;
-      return PLAZA_EXTRA_W * (t * t * (3 - 2 * t));
-    }
-    return PLAZA_EXTRA_W;
-  }
+  // Parking is now a full enclosed B2 Underground Parking Garage (never on the highway roadside!)
+  function plazaExtraRight(s) { return 0; }
   function plazaSlotAt(s) {
     if (s < PLAZA_OFF) return -1;
     const rel = (s - PLAZA_OFF) % PLAZA_STEP;
     if (rel > PLAZA_LEN) return -1;
     return Math.floor((s - PLAZA_OFF) / PLAZA_STEP);
+  }
+
+  // ===== B2 UNDERGROUND PARKING GARAGE (地下 B2 停车场：21 个车位自由停 + 9-10 辆实景停放社会车 + VVA 超充区) =====
+  const UG = {
+    minX: -17.0, maxX: 17.0, minZ: -4.0, maxZ: 76.0, ceilY: 4.65,
+    exitX: 0, exitZ: -3.2,
+    bays: [],
+    pillars: [
+      { x: -9.1, z: 14.5, label: 'B2-A1' }, { x: -9.1, z: 28.5, label: 'B2-A2' },
+      { x: -9.1, z: 42.5, label: 'B2-A3' }, { x: -9.1, z: 56.5, label: 'B2-A4' },
+      { x:  9.1, z: 14.5, label: 'B2-B1' }, { x:  9.1, z: 28.5, label: 'B2-B2' },
+      { x:  9.1, z: 42.5, label: 'B2-B3' }, { x:  9.1, z: 56.5, label: 'B2-B4' }
+    ]
+  };
+  function initUndergroundGarage(seedOffset = 0) {
+    UG.bays.length = 0;
+    // Left A-Zone (8 perpendicular bays: A01..A08)
+    for (let i = 0; i < 8; i++) {
+      UG.bays.push({ id: `A0${i + 1}`, zone: 'A', x: -12.6, z: 11 + i * 7.0, yaw: -Math.PI * 0.5, w: 4.1, d: 6.2, supercharger: false, vip: false, occ: false, carType: 0, palId: 0, parkFlip: 0, parkedOnce: false });
+    }
+    // Right B-Zone (8 perpendicular bays: B01..B08)
+    for (let i = 0; i < 8; i++) {
+      UG.bays.push({ id: `B0${i + 1}`, zone: 'B', x: 12.6, z: 11 + i * 7.0, yaw: Math.PI * 0.5, w: 4.1, d: 6.2, supercharger: false, vip: false, occ: false, carType: 0, palId: 0, parkFlip: 0, parkedOnce: false });
+    }
+    // Far-End V-Zone Tesla V4 Supercharger Wall (5 bays: V01..V05, V03 is VVA VIP bay!)
+    for (let i = 0; i < 5; i++) {
+      const isVip = (i === 2);
+      UG.bays.push({ id: isVip ? 'VVA' : `V0${i + 1}`, zone: 'V', x: (i - 2) * 5.0, z: 70.2, yaw: 0, w: 4.1, d: 6.4, supercharger: true, vip: isVip, occ: false, carType: 0, palId: 0, parkFlip: 0, parkedOnce: false });
+    }
+    // Populate 9 realistic parked basement cars (no tall box trucks under 4.65m ceiling; VVA VIP & plenty of empty bays always open!)
+    const allowedTypes = [0, 2, 3, 4]; // HK Red Taxi, 4x4 SUV, Pickup, GT Coupe
+    const occSet = new Set([0, 2, 5, 7, 9, 11, 13, 16, 20]); // 9 occupied out of 21 -> 12 open bays!
+    for (let i = 0; i < UG.bays.length; i++) {
+      const b = UG.bays[i];
+      if (b.vip) { b.occ = false; continue; }
+      const shifted = (i + seedOffset * 3) % UG.bays.length;
+      const isOcc = occSet.has(shifted) && !b.vip;
+      if (isOcc) {
+        b.occ = true;
+        b.carType = allowedTypes[(i * 3 + seedOffset) % allowedTypes.length];
+        b.palId = (i * 5 + seedOffset + 1) % AI_PALETTES.length;
+        b.parkFlip = ((i + seedOffset) & 1) ? Math.PI : 0; // Realistic mix of head-in & reverse-parked neighbor cars!
+      }
+    }
   }
   function chargePadLane(s) {
     if (s < CHARGE_OFF) return -1;
@@ -924,6 +959,7 @@
     { L: 5.35, W: 2.02, H: 1.76, roofH: 0.62, domeArc: 0.06, style: 2, kind: 'pickup', spdMult: 0.85, prefLanes: [2, 3]    }, // 🛻 Commercial Pickup Truck (60-72 km/h)
     { L: 4.52, W: 1.92, H: 1.30, roofH: 0.44, domeArc: 0.14, style: 1, kind: 'coupe',  spdMult: 1.08, prefLanes: [0, 1]    }  // 🏎️ Sports GT Coupe (Fast lane 82-96 km/h)
   ];
+  initUndergroundGarage(0);
 
   // =========================================================================
   // 2. ROAD NETWORK SPLINE MATH
@@ -1178,7 +1214,7 @@
       if (!this.ready || !this.ctx) return;
       const t = this.ctx.currentTime, n = this.n, v = Math.abs(st.speed), kmh = v * 3.6;
       if (!st.started || st.paused) { n.evG.gain.setTargetAtTime(0,t,0.05); n.sicG.gain.setTargetAtTime(0,t,0.05); n.v8G.gain.setTargetAtTime(0,t,0.05); n.roadG.gain.setTargetAtTime(0,t,0.05); n.scrG.gain.setTargetAtTime(0,t,0.04); n.rumbG.gain.setTargetAtTime(0,t,0.04); return; }
-      this.reverbWet.gain.setTargetAtTime(st.inTunnel ? 0.64 : (st.underOverpass ? 0.52 : 0.03), t, 0.05);
+      this.reverbWet.gain.setTargetAtTime(st.inGarage ? 0.68 : (st.inTunnel ? 0.64 : (st.underOverpass ? 0.52 : 0.03)), t, 0.05);
       // Tesla Light Show synced synth track while parked in P gear!
       if (st.lightShow && !st.gameOver && !this.muted) {
         st.lightShowAcc += dt;
@@ -1251,7 +1287,8 @@
     underOverpass: false, scraping: 0, shake: 0, camLookAhead: 0, cpFlash: 0, jointBump: 0, lastJointVis: -1,
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
-    gear: 'D', inPlaza: false, parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
+    gear: 'D', inPlaza: false, inGarage: false, gx: 0, gz: 4.2, gYaw: 0, ugAlignedBay: null, ugParkedBay: null, ugVisitId: 0, ugReturnS: 0, ugReturnLat: -1.875, ugExitCd: 0,
+    parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
     waitingTlSlot: -1, launchReadyT: 0, launchBoostT: 0, redCourtesyCnt: 0, redViolationCnt: 0,
     lastWeatherStep: 0, lastWzPassSlot: -1, lastWzHitSlot: -1, sirenCd: 0, nearEmergDist: 999,
     speedTickets: 0, fineHKD: 0, camFlashT: 0, ticketTimer: 0, lastSpeedCamSlot: -1,
@@ -1394,40 +1431,78 @@
       if (!silent) { Audio8.beep([440, 330], 0.055, 'triangle', 0.08); addPopup('🅿️ 已挂 P 驻车档 · 电子手刹锁定', '#ff6b7c', 64); }
     } else if (g === 'R') {
       if (State.speed > 0.2) State.speed = 0;
+      State.parkedInVva = false; State.ugParkedBay = null;
       if (!silent) { Audio8.beep([587, 440, 587], 0.05, 'triangle', 0.085); addPopup('🔄 已挂 R 倒车档 · 倒车白灯亮起，可倒车入库！', '#ffbe1a', 64); }
     } else if (g === 'N') {
       if (!silent) { Audio8.beep([523], 0.05, 'triangle', 0.075); addPopup('⚪ 已挂 N 空挡 · 自由滑行', '#3cf2ff', 64); }
     } else if (g === 'D') {
       if (State.speed < -0.2) State.speed = 0;
       if (State.autoGear === 'stop') AutoGas.setGear('normal', true);
-      State.parkedInVva = false;
+      State.parkedInVva = false; State.ugParkedBay = null;
       if (!silent) { Audio8.beep([523, 659], 0.05, 'triangle', 0.08); addPopup('🟢 已挂 D 前进档 · 出发！', '#2cff88', 64); }
     }
     if (typeof syncGearShifterUI === 'function') syncGearShifterUI();
   }
 
-  function goToParkingLot() {
+  function countOpenUgBays() {
+    let free = 0;
+    for (let i = 0; i < UG.bays.length; i++) if (!UG.bays[i].occ) free++;
+    return free;
+  }
+
+  function enterUndergroundGarage() {
     if (!State.started) startGame();
-    // Smoothly guide player right to the entrance of the nearest Tesla Parking Plaza & VVA VIP Bay!
-    const nextSlot = Math.max(0, Math.floor((State.s - PLAZA_OFF + PLAZA_STEP) / PLAZA_STEP));
-    const curSlot = plazaSlotAt(State.s);
-    const targetSlot = curSlot >= 0 ? curSlot : nextSlot;
-    const pStart = PLAZA_OFF + targetSlot * PLAZA_STEP;
-    State.s = pStart + 8.0;
-    State.lat = 8.4;
-    State.deltaPsi = 0.05;
-    State.yawRate = 0;
-    State.steer = 0;
-    State.speed = 8.5; // Gentle 30 km/h entry speed ready to pull into VVA VIP bay!
-    State.gear = 'D';
-    State.superBurst = false;
+    initUndergroundGarage(++State.ugVisitId);
+    State.ugReturnS = State.s;
+    State.ugReturnLat = Math.max(-5.2, Math.min(5.2, State.lat));
+    State.inGarage = true;
+    State.inPlaza = true;
     State.parkedInVva = false;
+    State.ugAlignedBay = null;
+    State.ugParkedBay = null;
+    State.gx = 0; State.gz = 4.2; State.gYaw = 0;
+    State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0;
+    State.speed = 4.8; // Smooth 17 km/h basement entry speed
+    State.gear = 'D';
+    State.superBurst = false; State.cruiseOn = false; State.lightShow = false;
     State.policeActive = false; State.arrestProg = 0; State.pullOverT = 0;
+    for (let i = 0; i < State.sparks.length; i++) State.sparks[i].active = false;
+    for (let i = 0; i < State.smoke.length; i++) State.smoke[i].active = false;
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
-    if (typeof syncGearShifterUI === 'function') syncGearShifterUI();
-    Audio8.beep([523, 659, 784], 0.055, 'triangle', 0.09);
-    addPopup('🅿️ 已到达香港西九龙超充停车场！向右驶入「VVA 专用车位」', '#3cf2ff', 60);
-    Voice8.speak('已到达西九龙特斯拉超充站，请向右驶入VVA专用车位');
+    if (typeof syncBtns === 'function') syncBtns();
+    const freeCnt = countOpenUgBays();
+    Audio8.beep([440, 554, 659, 784], 0.052, 'triangle', 0.09);
+    addPopup(`🅿️ 进入 B2 地下停车场！空位 ${freeCnt}/${UG.bays.length} · 任意空位或尽头 VVA 超充区随便停！`, '#3cf2ff', 58);
+    Voice8.speak(`欢迎进入B2地下停车场，当前有${freeCnt}个空闲车位可自由停放`);
+  }
+
+  function exitUndergroundGarage() {
+    if (!State.inGarage) return;
+    State.inGarage = false;
+    State.inPlaza = false;
+    State.parkedInVva = false;
+    State.ugAlignedBay = null;
+    State.ugParkedBay = null;
+    State.lightShow = false;
+    State.s = Math.max(0, State.ugReturnS + 48);
+    State.lat = -1.875;
+    State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0;
+    State.speed = 15.0;
+    State.gear = 'D';
+    State.ugExitCd = 4.0;
+    for (let i = 0; i < State.sparks.length; i++) State.sparks[i].active = false;
+    for (let i = 0; i < State.smoke.length; i++) State.smoke[i].active = false;
+    resetTraffic();
+    if (State.throttleMode === 'auto') AutoGas.setGear('normal', true);
+    if (typeof syncBtns === 'function') syncBtns();
+    Audio8.beep([523, 659, 880], 0.055, 'triangle', 0.09);
+    addPopup('🛣️ 已驶出 B2 地下停车场 · 返回香港高速干线！', '#2cff88', 58);
+    Voice8.speak('已驶出地下停车场，回到香港高速干线');
+  }
+
+  function goToParkingLot() {
+    if (State.inGarage) { exitUndergroundGarage(); return; }
+    enterUndergroundGarage();
   }
 
   function toggleLightShow() {
@@ -1533,7 +1608,8 @@
   function laneX(l) { return (l - 1.5) * LANE_WIDTH; }
   function curLaneOf(lat) { return Math.max(0, Math.min(LANE_COUNT - 1, Math.round(lat / LANE_WIDTH + 1.5))); }
   function addPopup(text, col = '#3cf2ff', y = 76) {
-    const sy = Math.round(y * (PH / 216));
+    const effY = State.inGarage ? Math.max(y, 90) : y;
+    const sy = Math.round(effY * (PH / 216));
     for (let i = 0; i < State.popups.length; i++) {
       const p = State.popups[i];
       if (!p.active || i === State.popups.length - 1) { p.active = true; p.text = text; p.col = col; p.x = PW >> 1; p.y = sy; p.life = 1.5; return; }
@@ -1541,18 +1617,20 @@
   }
   function emitSparks(side, n, kind = 0) {
     let cnt = 0;
+    const baseX = State.inGarage ? State.gx : State.lat;
+    const baseZ = State.inGarage ? State.gz : 0;
     for (let i = 0; i < State.sparks.length && cnt < n; i++) {
       const p = State.sparks[i];
       if (!p.active) {
         p.active = true; p.kind = kind;
         if (kind === 1) {
-          // Electric cyan upward charging sparks rising from road wireless charging strip!
-          p.x = State.lat + (Math.random() - 0.5) * 1.9; p.y = 0.08 + Math.random() * 0.25; p.z = (Math.random() - 0.5) * 2.4;
-          p.vx = (Math.random() - 0.5) * 2.2; p.vy = 3.2 + Math.random() * 4.2; p.vz = -(2.0 + Math.random() * 4.0);
+          // Electric cyan upward charging sparks rising from road wireless charging strip or V4 Supercharger!
+          p.x = baseX + (Math.random() - 0.5) * 1.9; p.y = 0.08 + Math.random() * 0.25; p.z = baseZ + (Math.random() - 0.5) * 2.4;
+          p.vx = (Math.random() - 0.5) * 2.2; p.vy = 3.2 + Math.random() * 4.2; p.vz = State.inGarage ? (Math.random() - 0.5) * 2.2 : -(2.0 + Math.random() * 4.0);
           p.life = 0.28 + Math.random() * 0.24;
         } else {
-          p.x = State.lat + side * CAR_HALF_W; p.y = 0.4 + Math.random() * 0.4; p.z = (Math.random() - 0.5) * 2.0;
-          p.vx = -side * (2.5 + Math.random() * 4.5); p.vy = 1.8 + Math.random() * 3.5; p.vz = -(4 + Math.random() * 6);
+          p.x = baseX + side * CAR_HALF_W; p.y = 0.4 + Math.random() * 0.4; p.z = baseZ + (Math.random() - 0.5) * 2.0;
+          p.vx = -side * (2.5 + Math.random() * 4.5); p.vy = 1.8 + Math.random() * 3.5; p.vz = State.inGarage ? (Math.random() - 0.5) * 3.0 : -(4 + Math.random() * 6);
           p.life = 0.24 + Math.random() * 0.22;
         }
         cnt++;
@@ -1698,6 +1776,244 @@
     return null;
   }
 
+  function resolveUgCircleBox(px, pz, r, bx, bz, hw, hd, out) {
+    const dx = px - bx, dz = pz - bz;
+    const cx = Math.max(-hw, Math.min(hw, dx));
+    const cz = Math.max(-hd, Math.min(hd, dz));
+    const nx = dx - cx, nz = dz - cz;
+    const d2 = nx * nx + nz * nz;
+    if (d2 >= r * r) return false;
+    if (d2 > 1e-6) {
+      const d = Math.sqrt(d2), push = r - d;
+      out[0] = (nx / d) * push; out[1] = (nz / d) * push;
+    } else {
+      const ox = hw + r - Math.abs(dx), oz = hd + r - Math.abs(dz);
+      if (ox < oz) { out[0] = (dx >= 0 ? 1 : -1) * ox; out[1] = 0; }
+      else { out[0] = 0; out[1] = (dz >= 0 ? 1 : -1) * oz; }
+    }
+    return true;
+  }
+  const _ugPush = [0, 0];
+
+  function updateUndergroundPhysics(dt, car, wCfg, stCfg, manThr, manBrk, gpSteer) {
+    State.inPlaza = true;
+    State.inTunnel = false;
+    State.underOverpass = false;
+    State.policeActive = false;
+    State.slip = 0; State.slipTarget = null;
+    if (State.ugExitCd > 0) State.ugExitCd = Math.max(0, State.ugExitCd - dt);
+
+    let tgtThr = manThr, tgtBrk = manBrk;
+    if (State.gear === 'P') {
+      tgtThr = 0; tgtBrk = 0.55; State.superBurst = false;
+      if (manThr > 0.25 && State.gearWarnCd <= 0) {
+        State.gearWarnCd = 1.4;
+        addPopup('🅿️ 当前为 P 驻车档 · 点下方 D 前进或 R 倒车！', '#ffbe1a', 64);
+      }
+    } else if (State.gear === 'N') {
+      tgtThr = 0; tgtBrk = manBrk; State.superBurst = false;
+    } else if (State.gear === 'R') {
+      State.superBurst = false;
+      if (manBrk > 0.05) { tgtThr = 0; tgtBrk = manBrk; }
+      else if (manThr > 0.05) { tgtThr = manThr; tgtBrk = 0; }
+      else if (State.throttleMode === 'auto' && State.autoGear !== 'stop') {
+        const revTgt = -3.4;
+        if (State.speed > revTgt) { tgtThr = 0.34; tgtBrk = 0; }
+        else { tgtThr = 0; tgtBrk = 0.16; }
+      } else {
+        tgtThr = 0; tgtBrk = State.autoGear === 'stop' ? 0.65 : 0;
+      }
+    } else if (State.throttleMode === 'auto') {
+      if (manBrk > 0.05) { tgtThr = 0; tgtBrk = manBrk; }
+      else if (manThr > 0.05) { tgtThr = manThr; tgtBrk = 0; }
+      else if (State.autoGear === 'stop') { tgtThr = 0; tgtBrk = State.speed > 0.12 ? 0.85 : 0.38; }
+      else {
+        const capKmh = Math.min(State.autoTargetKmh, State.autoGear === 'slow' ? 18 : 24);
+        const tgtMs = capKmh / 3.6, err = tgtMs - State.speed;
+        if (err > -0.45) { tgtThr = Math.max(0, Math.min(0.68, 0.16 + err * 0.18)); tgtBrk = 0; }
+        else { tgtThr = 0; tgtBrk = Math.min(0.75, (-err - 0.45) * 0.18); }
+      }
+    }
+
+    State.thr += (tgtThr - State.thr) * Math.min(1, dt * 15);
+    State.brk += (tgtBrk - State.brk) * Math.min(1, dt * 17);
+    State.nitroOn = false; State.abs = false; State.esc = false; State.tireSlip = 0;
+    State.chargeFlash = Math.max(0, State.chargeFlash - dt * 2.2);
+
+    const effBrk = State.brk * 13.5;
+    let netA = 0;
+    if (State.gear === 'P') {
+      State.speed = 0;
+    } else if (State.gear === 'R') {
+      const revDrive = State.thr * 7.8;
+      const brkTerm = State.speed < -0.05 ? effBrk : 0;
+      netA = -revDrive + brkTerm - State.speed * 0.95;
+      State.speed = Math.max(-6.4, Math.min(0, State.speed + netA * dt));
+      if (Math.abs(State.speed) < 0.06 && State.thr < 0.05) State.speed = 0;
+    } else if (State.gear === 'N') {
+      const sgn = Math.sign(State.speed);
+      netA = sgn !== 0 ? -sgn * (effBrk + 0.9) : 0;
+      const nxt = State.speed + netA * dt;
+      State.speed = (sgn !== 0 && Math.sign(nxt) !== sgn) ? 0 : nxt;
+    } else {
+      const driveA = State.thr * 8.2;
+      netA = driveA - effBrk - State.speed * 0.55 - (State.thr < 0.04 && State.throttleMode === 'manual' && State.speed > 0.3 ? 1.8 : 0);
+      State.speed = Math.max(0, Math.min(10.5, State.speed + netA * dt));
+    }
+
+    // Agile 360° steering input (Keyboard + Swipe + Kids Wheel + Gamepad)
+    const keyInp = (State.inpR ? 1 : 0) - (State.inpL ? 1 : 0);
+    const wheelInp = State.wheelActive ? State.wheelSteer : 0;
+    const swipeInp = State.dragActive ? State.dragSteer : 0;
+    const inp = Math.abs(wheelInp) > 0.01 ? wheelInp : (keyInp !== 0 ? keyInp : (Math.abs(swipeInp) > 0.01 ? swipeInp : gpSteer));
+    if (Math.abs(inp) > 0.01) {
+      if (State.wheelActive) State.steer += (wheelInp - State.steer) * Math.min(1, dt * 34);
+      else if (keyInp !== 0) {
+        const counter = (keyInp * State.steer) < -0.01;
+        State.steer = Math.max(-1, Math.min(1, State.steer + keyInp * (stCfg.rate * 1.15) * (counter ? stCfg.counter : 1) * dt));
+      } else if (State.dragActive) State.steer += (swipeInp - State.steer) * Math.min(1, dt * 36);
+      else State.steer += (gpSteer - State.steer) * Math.min(1, dt * 24);
+    } else {
+      const step = stCfg.ret * 1.1 * dt;
+      State.steer = Math.abs(State.steer) <= step ? 0 : State.steer - Math.sign(State.steer) * step;
+    }
+
+    // Authentic 2D bicycle kinematics (~3.85m turning radius; authentic reverse steering when speed < 0!)
+    const absS = Math.abs(State.steer), absV = Math.abs(State.speed);
+    const effSteer = Math.sign(State.steer) * (0.85 * absS + 0.15 * absS * absS);
+    const tgtYawRate = effSteer * State.speed * 0.265;
+    State.yawRate += (tgtYawRate - State.yawRate) * Math.min(1, dt * 16);
+    State.gYaw += State.yawRate * dt;
+    // Wrap gYaw cleanly into [-PI, PI]
+    if (State.gYaw > Math.PI) State.gYaw -= Math.PI * 2;
+    else if (State.gYaw < -Math.PI) State.gYaw += Math.PI * 2;
+
+    const sy = Math.sin(State.gYaw), cy = Math.cos(State.gYaw);
+    State.gx += State.speed * sy * dt;
+    State.gz += State.speed * cy * dt;
+    State.roll += (Math.max(-0.08, Math.min(0.08, State.yawRate * State.speed * 0.008)) - State.roll) * Math.min(1, dt * 11);
+    State.pitch += (Math.max(-0.035, Math.min(0.035, netA * 0.0022)) - State.pitch) * Math.min(1, dt * 10);
+    State.spoilerLift *= Math.exp(-5 * dt);
+    State.brakeHeat = Math.max(0, State.brakeHeat - dt * 0.45);
+
+    // 2-Sphere Car Hull Collision vs Perimeter Walls, 8 Concrete Pillars & All Occupied Parked Cars!
+    const hullR = 0.94, hullOff = 1.18;
+    let collided = false;
+    for (let iter = 0; iter < 2; iter++) {
+      const csy = Math.sin(State.gYaw), ccy = Math.cos(State.gYaw);
+      for (let end = -1; end <= 1; end += 2) {
+        const hx = State.gx + csy * hullOff * end;
+        const hz = State.gz + ccy * hullOff * end;
+        // 1. Perimeter concrete walls (leave south EXIT portal open for automatic highway exit!)
+        const inExitGap = Math.abs(State.gx - UG.exitX) < 3.45;
+        if (hx < UG.minX + hullR) { State.gx += (UG.minX + hullR - hx); collided = true; }
+        if (hx > UG.maxX - hullR) { State.gx -= (hx - (UG.maxX - hullR)); collided = true; }
+        if (hz > UG.maxZ - hullR) { State.gz -= (hz - (UG.maxZ - hullR)); collided = true; }
+        if (!inExitGap && hz < UG.minZ + hullR) { State.gz += (UG.minZ + hullR - hz); collided = true; }
+
+        // 2. Concrete Pillars (0.45 x 0.45 half-size)
+        for (let pi = 0; pi < UG.pillars.length; pi++) {
+          const pil = UG.pillars[pi];
+          if (resolveUgCircleBox(hx, hz, hullR, pil.x, pil.z, 0.46, 0.46, _ugPush)) {
+            State.gx += _ugPush[0]; State.gz += _ugPush[1]; collided = true;
+          }
+        }
+        // 3. Occupied Neighbor Parked Cars (OBB in bay-local frame)
+        for (let bi = 0; bi < UG.bays.length; bi++) {
+          const b = UG.bays[bi];
+          if (!b.occ) continue;
+          const bc = Math.cos(b.yaw), bs = Math.sin(b.yaw);
+          const dx = hx - b.x, dz = hz - b.z;
+          const lx = dx * bc - dz * bs, lz = dx * bs + dz * bc;
+          if (resolveUgCircleBox(lx, lz, hullR, 0, 0, 0.98, 2.22, _ugPush)) {
+            const wx = _ugPush[0] * bc + _ugPush[1] * bs;
+            const wz = -_ugPush[0] * bs + _ugPush[1] * bc;
+            State.gx += wx; State.gz += wz; collided = true;
+          }
+        }
+      }
+    }
+    if (collided) {
+      if (absV > 1.8) {
+        State.shake = Math.max(State.shake, Math.min(0.85, absV * 0.14));
+        emitSparks(State.steer >= 0 ? 1 : -1, 3, 0);
+        Audio8.beep([260, 190], 0.04, 'triangle', 0.06);
+      }
+      State.speed *= 0.28;
+    }
+
+    // Check Automatic Exit through South Green EXIT Gate back onto HK Highway!
+    if (Math.abs(State.gx - UG.exitX) < 3.6 && State.gz < UG.minZ + 1.45 && State.ugExitCd <= 0) {
+      const vSouth = State.speed * Math.cos(State.gYaw);
+      if (vSouth < -0.35 || State.gz < UG.minZ + 0.2) {
+        exitUndergroundGarage();
+        return;
+      }
+    }
+
+    // Check Alignment inside ANY of the 12+ Open Parking Bays (head-in OR reverse-in both accepted!)
+    let aligned = null;
+    for (let i = 0; i < UG.bays.length; i++) {
+      const b = UG.bays[i];
+      if (b.occ) continue;
+      const bc = Math.cos(b.yaw), bs = Math.sin(b.yaw);
+      const dx = State.gx - b.x, dz = State.gz - b.z;
+      const lx = dx * bc - dz * bs, lz = dx * bs + dz * bc;
+      const alignCos = Math.abs(Math.cos(State.gYaw - b.yaw));
+      if (Math.abs(lx) < 1.55 && Math.abs(lz) < 2.35 && alignCos > 0.72) {
+        aligned = b;
+        break;
+      }
+    }
+    State.ugAlignedBay = aligned;
+
+    if (aligned && State.gear === 'P' && absV < 0.55) {
+      const wasParked = (State.ugParkedBay === aligned);
+      State.ugParkedBay = aligned;
+      State.parkedInVva = true;
+      if (aligned.supercharger && Math.random() < dt * 16) emitSparks(0, 1, 1);
+      if (!aligned.parkedOnce) {
+        aligned.parkedOnce = true;
+        Career.parks++; saveCareer();
+        if (aligned.supercharger || aligned.vip) {
+          unlockBadge('parkvva');
+          State.score += 800; State.nitro = 100; State.hp = 100; State.nitroNotified = true; State.chargeFlash = 0.95;
+          emitSparks(0, 10, 1); autoHazard(2.4, false);
+          Audio8.beep([523, 659, 784, 1046], 0.06, 'triangle', 0.10);
+          addPopup(`🅿️ 完美停入 B2「${aligned.vip ? 'VVA 专用超充位' : aligned.id + ' 超充位'}」！超充100% + 满血修复 +800分！`, '#2cff88', 56);
+          Voice8.speak(aligned.vip ? '完美停入VVA专用超充车位，超级充电已满' : `完美停入${aligned.id}号超充车位`);
+          progressMission('parkvva', 1);
+        } else {
+          State.score += 400; State.hp = Math.min(100, State.hp + 30);
+          if (!State.superBurst) State.nitro = Math.min(100, State.nitro + 40);
+          State.chargeFlash = 0.55; autoHazard(1.8, false);
+          Audio8.beep([523, 659, 784], 0.055, 'triangle', 0.09);
+          addPopup(`🅿️ 漂亮入库！已停入 B2「${aligned.id} 号车位」+400分 +40%能量`, '#2cff88', 56);
+          Voice8.speak(`已完美停入${aligned.id}号车位`);
+          if (getCurMission()?.kind === 'parkvva') progressMission('parkvva', 1);
+        }
+      } else if (!wasParked) {
+        Audio8.beep([523, 659], 0.045, 'triangle', 0.08);
+        addPopup(`🅿️ 已驻车于 B2「${aligned.id}」车位 · 随时换车换漆或挂 D/R 驶出！`, '#3cf2ff', 58);
+      }
+    } else if (!aligned || State.gear !== 'P') {
+      State.ugParkedBay = null;
+      State.parkedInVva = false;
+    }
+
+    // Update 3D particles inside underground garage
+    for (let i = 0; i < State.sparks.length; i++) {
+      const p = State.sparks[i]; if (!p.active) continue;
+      p.life -= dt; if (p.life <= 0) { p.active = false; continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 14 * dt; if (p.y < 0.04) { p.y = 0.04; p.vy *= -0.4; } p.z += p.vz * dt;
+    }
+    for (let i = 0; i < State.smoke.length; i++) {
+      const p = State.smoke[i]; if (!p.active) continue;
+      p.life -= dt; if (p.life <= 0) { p.active = false; continue; }
+      p.x += p.vx * dt; p.y += p.vy * dt; p.z += p.vz * dt;
+    }
+  }
+
   function updatePhysics(dt) {
     if (State.paused) return;
     State.time += dt;
@@ -1724,6 +2040,7 @@
     if (State.camFlashT > 0) State.camFlashT = Math.max(0, State.camFlashT - dt);
     if (State.ticketTimer > 0) State.ticketTimer = Math.max(0, State.ticketTimer - dt);
     if (State.policeCd > 0) State.policeCd = Math.max(0, State.policeCd - dt);
+    if (State.ugExitCd > 0) State.ugExitCd = Math.max(0, State.ugExitCd - dt);
     State.showroomBounce *= Math.exp(-9 * dt);
     State.shake = Math.max(0, State.shake - dt * 14);
     State.jointBump *= Math.exp(-16 * dt);
@@ -1750,6 +2067,10 @@
 
     const manThr = Math.max(State.inpG ? 1 : 0, gpThr);
     const manBrk = Math.max(State.inpB ? 1 : 0, gpBrk);
+    if (State.inGarage) {
+      updateUndergroundPhysics(dt, car, wCfg, stCfg, manThr, manBrk, gpSteer);
+      return;
+    }
     let tgtThr = manThr, tgtBrk = manBrk;
     if (manBrk > 0.05 && State.cruiseOn) { State.cruiseOn = false; Audio8.beep([659, 440], 0.08, 'triangle', 0.09); }
 
@@ -2031,35 +2352,13 @@
       }
     }
 
-    // Personal VVA Reserved Parking Bay Detection (🅿️ VVA 专用车位 + 挂 P 驻车完成超充 + 满血维修 + 现场换漆换车!)
+    // Underground Parking Garage Highway Ramp Entrance (pull onto right ramp shoulder -> descend into B2 Underground Garage!)
     const pSlot = plazaSlotAt(State.s);
-    if (pSlot >= 0) {
-      const bayS = PLAZA_OFF + pSlot * PLAZA_STEP + VVA_BAY_REL;
-      const inVvaBay = Math.abs(State.s - bayS) < 5.2 && Math.abs(State.lat - VVA_BAY_LAT) < 2.2;
-      if (inVvaBay && State.gear === 'P' && absV < 0.5) {
-        State.parkedInVva = true;
-        if (Math.random() < dt * 16) emitSparks(0, 1, 1);
-        if (State.lastParkedSlot !== pSlot) {
-          State.lastParkedSlot = pSlot;
-          Career.parks++; saveCareer(); unlockBadge('parkvva');
-          State.score += 800;
-          State.nitro = 100;
-          State.hp = 100;
-          State.nitroNotified = true;
-          State.chargeFlash = 0.95;
-          emitSparks(0, 10, 1);
-          autoHazard(2.4, false);
-          Audio8.beep([523, 659, 784, 1046], 0.06, 'triangle', 0.10);
-          addPopup('🅿️ 停入「VVA 专用车位」！超充100% + 车身满血修复 +800分！', '#2cff88', 58);
-          Voice8.speak('完美停入VVA专用车位，超级充电已满，还可以开启灯光秀');
-          progressMission('parkvva', 1);
-        }
-      } else if (!inVvaBay) {
-        State.parkedInVva = false;
-      }
-    } else {
-      State.parkedInVva = false;
+    if (pSlot >= 0 && State.lat > 5.75 && State.ugExitCd <= 0) {
+      enterUndergroundGarage();
+      return;
     }
+    State.parkedInVva = false;
 
     // Kids Mode Collectible Golden Stars along highway lanes!
     if (State.mode === 'kids' && State.s > STAR_OFF - 8) {
@@ -2441,6 +2740,55 @@
 
   function drawQuad(g, p0, p1, p2, p3, col) {
     g.fillStyle = col; g.beginPath(); g.moveTo(p0[0], p0[1]); g.lineTo(p1[0], p1[1]); g.lineTo(p2[0], p2[1]); g.lineTo(p3[0], p3[1]); g.closePath(); g.fill();
+  }
+
+  // Zero-GC Sutherland-Hodgman near-plane clipped 3D quad & line renderers (glitch-free walls, ceiling, floor & parking bays!)
+  const _qIn = [[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  const _qOut = [[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0],[0,0,0]];
+  function _toCam(wx, wy, wz, dst) {
+    const dx = wx - Cam.x, dy = wy - Cam.y, dz = wz - Cam.z;
+    dst[0] = dx * Cam.cyaw - dz * Cam.syaw;
+    dst[1] = dy;
+    dst[2] = dx * Cam.syaw + dz * Cam.cyaw;
+  }
+  function drawQuad3D(g, x0,y0,z0, x1,y1,z1, x2,y2,z2, x3,y3,z3, fillCol, strokeCol, lineW) {
+    _toCam(x0,y0,z0,_qIn[0]); _toCam(x1,y1,z1,_qIn[1]); _toCam(x2,y2,z2,_qIn[2]); _toCam(x3,y3,z3,_qIn[3]);
+    const NEAR = 0.72;
+    let outN = 0;
+    for (let i = 0; i < 4; i++) {
+      const a = _qIn[i], b = _qIn[(i + 1) & 3];
+      const aIn = a[2] >= NEAR, bIn = b[2] >= NEAR;
+      if (aIn) { const o = _qOut[outN++]; o[0] = a[0]; o[1] = a[1]; o[2] = a[2]; }
+      if (aIn !== bIn) {
+        const t = (NEAR - a[2]) / (b[2] - a[2]);
+        const o = _qOut[outN++];
+        o[0] = a[0] + (b[0] - a[0]) * t; o[1] = a[1] + (b[1] - a[1]) * t; o[2] = NEAR;
+      }
+    }
+    if (outN < 3) return;
+    g.beginPath();
+    for (let i = 0; i < outN; i++) {
+      const v = _qOut[i], sc = Cam.fov / v[2];
+      const sx = Cam.cx + v[0] * sc, sy = Cam.cy - (v[1] - v[2] * Cam.pitch) * sc;
+      if (i === 0) g.moveTo(sx, sy); else g.lineTo(sx, sy);
+    }
+    g.closePath();
+    if (fillCol) { g.fillStyle = fillCol; g.fill(); }
+    if (strokeCol) { g.strokeStyle = strokeCol; g.lineWidth = lineW || 1.2; g.stroke(); }
+  }
+  function drawLine3D(g, x0,y0,z0, x1,y1,z1, col, lw) {
+    _toCam(x0,y0,z0,_qIn[0]); _toCam(x1,y1,z1,_qIn[1]);
+    const NEAR = 0.72, a = _qIn[0], b = _qIn[1];
+    let ax = a[0], ay = a[1], az = a[2], bx = b[0], by = b[1], bz = b[2];
+    if (az < NEAR && bz < NEAR) return;
+    if (az < NEAR) { const t = (NEAR - az) / (bz - az); ax += (bx - ax) * t; ay += (by - ay) * t; az = NEAR; }
+    else if (bz < NEAR) { const t = (NEAR - bz) / (az - bz); bx += (ax - bx) * t; by += (ay - by) * t; bz = NEAR; }
+    const sa = Cam.fov / az, sb = Cam.fov / bz;
+    g.strokeStyle = col; g.lineWidth = lw || 1.8;
+    g.beginPath();
+    g.moveTo(Cam.cx + ax * sa, Cam.cy - (ay - az * Cam.pitch) * sa);
+    g.lineTo(Cam.cx + bx * sb, Cam.cy - (by - bz * Cam.pitch) * sb);
+    g.stroke();
   }
 
   // Draw a rounded/arched 3D cross-section strip with smooth Bezier curves!
@@ -2902,8 +3250,10 @@
     if (!sprite) { drawTeslaFallback3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
     const lSpec = TESLA_LIGHT_SPEC[spec.id] || TESLA_LIGHT_SPEC[0];
     const hw = spec.W * 0.5, hl = spec.L * 0.5;
-    // Project 3D ground contact center & rear bumper width so scale locks 100% to 3D world!
-    if (!proj3D(ox, oy, oz - hl * 0.65, t0) || !proj3D(ox + hw, oy, oz - hl * 0.65, t1)) return;
+    const cy = Math.cos(yaw), sy = Math.sin(yaw);
+    const rcx = ox - sy * hl * 0.65, rcz = oz - cy * hl * 0.65;
+    // Project 3D ground contact center & rear bumper width so scale locks 100% to 3D world at any 360° yaw!
+    if (!proj3D(rcx, oy, rcz, t0) || !proj3D(rcx + cy * hw, oy, rcz - sy * hw, t1)) return;
     const cx = t0[0], botY = t0[1] - Math.min(10, Math.max(-6, pitch * 140));
     const drawW = Math.max(60, Math.abs(t1[0] - cx) * 2.18);
     const sw = sprite.naturalWidth || sprite.width || 440, sh = sprite.naturalHeight || sprite.height || 340;
@@ -3469,76 +3819,112 @@
 
   // Tesla Vision 360° Park Assist & Dynamic Reverse Steering Trajectory HUD (top-right radar slot, zero car occlusion!)
   function drawParkAssistHUD(g) {
-    const rx = PW - 122, ry = PW < 560 ? 112 : 46, rw = 112, rh = 136;
+    const isUg = State.inGarage;
+    const rx = PW - (isUg ? 132 : 122), ry = PW < 560 ? Math.round(PH * 0.275) : 46, rw = isUg ? 122 : 112, rh = isUg ? 152 : 136;
     const isRev = State.gear === 'R';
-    const pSlot = plazaSlotAt(State.s);
-    const inSlot = pSlot >= 0;
-    const bayS = inSlot ? (PLAZA_OFF + pSlot * PLAZA_STEP + VVA_BAY_REL) : State.s;
-    const dsBay = bayS - State.s, dLat = VVA_BAY_LAT - State.lat;
-    const inBay = inSlot && Math.abs(dsBay) < 5.2 && Math.abs(dLat) < 2.2;
+    const aligned = isUg ? State.ugAlignedBay : null;
+    const parked = isUg ? State.ugParkedBay : null;
 
     g.save();
-    g.fillStyle = 'rgba(8, 13, 24, 0.88)';
+    g.fillStyle = 'rgba(8, 13, 24, 0.90)';
     g.beginPath(); g.roundRect ? g.roundRect(rx, ry, rw, rh, 7) : g.rect(rx, ry, rw, rh); g.fill();
-    g.strokeStyle = State.parkedInVva ? '#2cff88' : (inBay ? '#ffd84d' : (isRev ? '#ffbe1a' : '#3cf2ff'));
+    g.strokeStyle = (parked || State.parkedInVva) ? '#2cff88' : (aligned ? '#ffd84d' : (isRev ? '#ffbe1a' : '#3cf2ff'));
     g.lineWidth = 1.6;
     g.stroke();
 
     // Header badge
-    g.fillStyle = isRev ? 'rgba(92, 54, 6, 0.85)' : 'rgba(12, 42, 64, 0.85)';
+    g.fillStyle = isRev ? 'rgba(92, 54, 6, 0.88)' : 'rgba(12, 42, 64, 0.88)';
     g.fillRect(rx + 2, ry + 2, rw - 4, 16);
     g.font = '900 8.5px "PingFang SC", "Segoe UI", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
     g.fillStyle = isRev ? '#ffe588' : '#8ef7ff';
-    g.fillText(isRev ? '📷 R 倒车泊车雷达' : '🅿️ VVA 360° 泊车辅助', rx + rw * 0.5, ry + 10);
+    g.fillText(isUg ? (isRev ? '📷 B2 倒车360°雷达' : '🅿️ B2 地下车库俯视图') : (isRev ? '📷 R 倒车泊车雷达' : '🅿️ 360° 泊车辅助'), rx + rw * 0.5, ry + 10);
 
     // Clipped top-down 360° radar viewport
-    const vx = rx + 4, vy = ry + 20, vw = rw - 8, vh = 94;
+    const vx = rx + 4, vy = ry + 20, vw = rw - 8, vh = rh - 40;
     g.save();
     g.beginPath(); g.rect(vx, vy, vw, vh); g.clip();
-    g.fillStyle = '#111827'; g.fillRect(vx, vy, vw, vh);
+    g.fillStyle = '#0d1320'; g.fillRect(vx, vy, vw, vh);
 
-    const cx = vx + vw * 0.5, cy = vy + vh * 0.54;
-    const pxPerM = 3.2; // 1 meter = 3.2 px top-down scale
+    const cx = vx + vw * 0.5, cy = vy + vh * 0.56;
 
-    // Highway right edge & Parking Plaza concrete apron
-    const hwyEdgeX = cx + (ROAD_HALF_W - State.lat) * pxPerM;
-    g.fillStyle = '#1c2434'; g.fillRect(vx, vy, Math.max(0, hwyEdgeX - vx), vh);
-    if (inSlot) {
-      const outerEdgeX = cx + (BARRIER_HALF_W + PLAZA_EXTRA_W - State.lat) * pxPerM;
-      g.fillStyle = '#283347'; g.fillRect(hwyEdgeX, vy, Math.max(0, outerEdgeX - hwyEdgeX), vh);
-      g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.1; g.setLineDash([4, 3]);
-      g.beginPath(); g.moveTo(hwyEdgeX, vy); g.lineTo(hwyEdgeX, vy + vh); g.stroke();
-      g.setLineDash([]);
+    if (isUg) {
+      // Car-centered rotating B2 Underground Garage blueprint ("up" is always car's forward nose!)
+      const sc = 2.75; // 1 meter = 2.75px
+      g.save();
+      g.translate(cx, cy);
+      g.rotate(-State.gYaw);
+      g.translate(-State.gx * sc, State.gz * sc);
 
-      // Draw neighbor bays (#1 & #3) and glowing golden VVA VIP Bay (#2)
-      const pBase = PLAZA_OFF + pSlot * PLAZA_STEP;
-      const bays = [
-        { s: pBase + 54.5, vip: false, occ: true },
-        { s: bayS,         vip: true,  occ: false },
-        { s: pBase + 97.5, vip: false, occ: true },
-        { s: pBase + 116,  vip: false, occ: false }
-      ];
-      for (let bi = 0; bi < bays.length; bi++) {
-        const b = bays[bi];
-        const bx = cx + (VVA_BAY_LAT - State.lat) * pxPerM;
-        const by = cy - (b.s - State.s) * pxPerM;
-        const bw = 6.0 * pxPerM, bh = 13.0 * pxPerM;
-        g.fillStyle = b.vip ? (State.parkedInVva ? 'rgba(44,255,136,0.34)' : 'rgba(255,216,77,0.22)') : 'rgba(255,255,255,0.06)';
-        g.fillRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
-        g.strokeStyle = b.vip ? (State.parkedInVva ? '#2cff88' : '#ffd84d') : 'rgba(200,218,242,0.5)';
-        g.lineWidth = b.vip ? 1.5 : 1;
-        g.strokeRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
-        if (b.vip) {
-          g.fillStyle = '#fff0a8'; g.font = '900 7.5px "Segoe UI", sans-serif';
-          g.fillText('VVA', bx, by);
-        } else if (b.occ) {
-          g.fillStyle = '#637594';
-          g.fillRect(bx - 3.2, by - 7.5, 6.4, 15);
+      // Floor slab & perimeter walls
+      const fx0 = UG.minX * sc, fx1 = UG.maxX * sc, fzTop = -UG.maxZ * sc, fzBot = -UG.minZ * sc;
+      g.fillStyle = '#1b2333';
+      g.fillRect(fx0, fzTop, fx1 - fx0, fzBot - fzTop);
+      // Central driving aisle tint
+      g.fillStyle = '#151c29';
+      g.fillRect(-7.5 * sc, fzTop + 6.5 * sc, 15 * sc, (UG.maxZ - UG.minZ - 7.5) * sc);
+      g.strokeStyle = '#627494'; g.lineWidth = 1.6;
+      g.strokeRect(fx0, fzTop, fx1 - fx0, fzBot - fzTop);
+
+      // Green EXIT Portal bar at south wall
+      g.fillStyle = '#2cff88';
+      g.fillRect((UG.exitX - 3.4) * sc, fzBot - 2.6, 6.8 * sc, 3.2);
+
+      // All 21 Parking Bays (Empty = green, VVA = gold, Occupied = grey/red parked car)
+      for (let i = 0; i < UG.bays.length; i++) {
+        const b = UG.bays[i];
+        g.save();
+        g.translate(b.x * sc, -b.z * sc);
+        g.rotate(b.yaw);
+        const bw = b.w * sc, bd = b.d * sc;
+        if (b === parked) g.fillStyle = 'rgba(44, 255, 136, 0.45)';
+        else if (b === aligned) g.fillStyle = 'rgba(255, 216, 77, 0.36)';
+        else if (b.vip) g.fillStyle = 'rgba(255, 216, 77, 0.22)';
+        else if (b.occ) g.fillStyle = 'rgba(255, 70, 90, 0.14)';
+        else g.fillStyle = 'rgba(44, 255, 136, 0.16)';
+        g.fillRect(-bw * 0.5, -bd * 0.5, bw, bd);
+        g.strokeStyle = b === parked ? '#2cff88' : (b.vip ? '#ffd84d' : (b.occ ? 'rgba(255,105,120,0.55)' : 'rgba(92,255,168,0.75)'));
+        g.lineWidth = b.vip ? 1.3 : 0.9;
+        g.strokeRect(-bw * 0.5, -bd * 0.5, bw, bd);
+        if (b.occ) {
+          g.fillStyle = b.carType === 0 ? '#d94552' : '#7a8da8';
+          g.fillRect(-bw * 0.28, -bd * 0.34, bw * 0.56, bd * 0.68);
+        } else if (b.vip) {
+          g.fillStyle = '#fff0a0'; g.font = '900 5.5px sans-serif';
+          g.textAlign = 'center'; g.textBaseline = 'middle';
+          g.fillText('VVA', 0, 0);
         }
+        g.restore();
+      }
+      // 8 Concrete Structural Pillars
+      g.fillStyle = '#f5c518';
+      for (let i = 0; i < UG.pillars.length; i++) {
+        const pil = UG.pillars[i];
+        g.fillRect(pil.x * sc - 2.2, -pil.z * sc - 2.2, 4.4, 4.4);
+      }
+      g.restore();
+
+      // Dynamic ultrasonic proximity clearance arcs against nearest wall / pillar / parked car
+      let minClear = 9.9;
+      minClear = Math.min(minClear, State.gx - UG.minX - 1.1, UG.maxX - State.gx - 1.1, UG.maxZ - State.gz - 1.5, State.gz - UG.minZ - 1.5);
+      for (let i = 0; i < UG.pillars.length; i++) {
+        const d = Math.hypot(State.gx - UG.pillars[i].x, State.gz - UG.pillars[i].z) - 1.7;
+        if (d < minClear) minClear = d;
+      }
+      for (let i = 0; i < UG.bays.length; i++) {
+        const b = UG.bays[i]; if (!b.occ) continue;
+        const d = Math.hypot(State.gx - b.x, State.gz - b.z) - 2.5;
+        if (d < minClear) minClear = d;
+      }
+      if (minClear < 2.2) {
+        g.strokeStyle = minClear < 0.85 ? '#ff3b4f' : '#ffbe1a';
+        g.lineWidth = 1.6;
+        g.beginPath(); g.arc(cx, cy, 12.5, 0, Math.PI * 2); g.stroke();
       }
     } else {
       // Highway lanes when reversing on main road
+      const pxPerM = 3.2;
+      g.fillStyle = '#1c2434'; g.fillRect(vx, vy, vw, vh);
       g.strokeStyle = 'rgba(205,222,245,0.28)'; g.lineWidth = 1; g.setLineDash([4, 4]);
       for (let l = -1; l <= 1; l++) {
         const lx = cx + (l * LANE_WIDTH - State.lat) * pxPerM;
@@ -3547,57 +3933,47 @@
       g.setLineDash([]);
     }
 
-    // Dynamic curving steering trajectory rails (rearward in R gear, forward in D/N when parking)
-    const dirSign = isRev ? 1 : -1; // screen +Y is rearward, -Y is forward
+    // Dynamic curving steering trajectory rails (rearward in R gear, forward in D/N)
+    const dirSign = isRev ? 1 : -1;
     const bend = State.steer * (isRev ? -24 : 22);
     g.strokeStyle = isRev ? 'rgba(255, 206, 64, 0.85)' : 'rgba(60, 242, 255, 0.72)';
-    g.lineWidth = 1.6;
+    g.lineWidth = 1.5;
     for (let s = -1; s <= 1; s += 2) {
-      const sx0 = cx + s * 4.5, sy0 = cy + dirSign * 9;
+      const sx0 = cx + s * 4.2, sy0 = cy + dirSign * 8;
       g.beginPath();
       g.moveTo(sx0, sy0);
-      g.quadraticCurveTo(sx0 + bend * 0.45, sy0 + dirSign * 16, sx0 + bend, sy0 + dirSign * 30);
+      g.quadraticCurveTo(sx0 + bend * 0.45, sy0 + dirSign * 14, sx0 + bend, sy0 + dirSign * 26);
       g.stroke();
     }
-    // Distance tick crossbars along reverse trajectory
     if (isRev) {
       g.strokeStyle = 'rgba(44, 255, 136, 0.72)'; g.lineWidth = 1.1;
-      g.beginPath(); g.moveTo(cx - 4.5 + bend * 0.35, cy + 20); g.lineTo(cx + 4.5 + bend * 0.35, cy + 20); g.stroke();
+      g.beginPath(); g.moveTo(cx - 4.2 + bend * 0.35, cy + 18); g.lineTo(cx + 4.2 + bend * 0.35, cy + 18); g.stroke();
       g.strokeStyle = 'rgba(255, 68, 88, 0.80)';
-      g.beginPath(); g.moveTo(cx - 4.5 + bend * 0.12, cy + 13); g.lineTo(cx + 4.5 + bend * 0.12, cy + 13); g.stroke();
-    }
-
-    // Ultrasonic proximity arcs (front/rear/right curb clearance)
-    const wallGapR = Math.max(0, (BARRIER_HALF_W + plazaExtraRight(State.s) - CAR_HALF_W) - State.lat);
-    if (wallGapR < 3.5) {
-      g.strokeStyle = wallGapR < 1.2 ? '#ff3b4f' : '#ffbe1a';
-      g.lineWidth = 1.6;
-      g.beginPath(); g.arc(cx, cy, 11, -0.55, 0.55); g.stroke();
+      g.beginPath(); g.moveTo(cx - 4.2 + bend * 0.12, cy + 12); g.lineTo(cx + 4.2 + bend * 0.12, cy + 12); g.stroke();
     }
 
     // Ego Tesla top-down silhouette (in actual selected paint!)
     const pPal = PAINTS[State.paintId];
     g.save();
     g.translate(cx, cy);
-    g.rotate(State.deltaPsi);
+    if (!isUg) g.rotate(State.deltaPsi);
     g.fillStyle = pPal.top;
-    g.beginPath(); g.roundRect ? g.roundRect(-4.2, -8.5, 8.4, 17, 3) : g.rect(-4.2, -8.5, 8.4, 17); g.fill();
+    g.beginPath(); g.roundRect ? g.roundRect(-3.8, -7.5, 7.6, 15, 2.5) : g.rect(-3.8, -7.5, 7.6, 15); g.fill();
     g.fillStyle = '#182436';
-    g.fillRect(-3.0, -4.0, 6.0, 7.5);
-    // Bright white reverse lights or red brake lights on top-down icon
+    g.fillRect(-2.6, -3.5, 5.2, 6.6);
     g.fillStyle = isRev ? '#ffffff' : (State.brk > 0.08 ? '#ff2b3d' : '#aa1a29');
-    g.fillRect(-3.6, 7.2, 2.4, 1.5); g.fillRect(1.2, 7.2, 2.4, 1.5);
+    g.fillRect(-3.2, 6.2, 2.1, 1.4); g.fillRect(1.1, 6.2, 2.1, 1.4);
     g.restore();
     g.restore();
 
     // Footer status readout
     g.font = '900 8px "PingFang SC", "Segoe UI", sans-serif';
     g.textAlign = 'center'; g.textBaseline = 'middle';
-    let foot = isRev ? '倒车中 · 随动引导线' : '靠右对齐 VVA 车位';
+    let foot = isRev ? '倒车中 · 随动引导线' : '自由选择空位停车';
     let fCol = '#a8e8ff';
-    if (State.parkedInVva) { foot = '✅ 已驻车 · 满能100%'; fCol = '#2cff88'; }
-    else if (inBay) { foot = '🎯 已入位 · 请挂 [P]'; fCol = '#ffd84d'; }
-    else if (inSlot) { foot = `距车位 ${dsBay >= 0 ? '前' : '后'}${Math.abs(dsBay).toFixed(1)}m`; fCol = '#ffe588'; }
+    if (parked) { foot = `✅ 已停入 ${parked.id} 车位`; fCol = '#2cff88'; }
+    else if (aligned) { foot = `🎯 对准 ${aligned.id} · 按 [P]`; fCol = '#ffd84d'; }
+    else if (isUg) { foot = `绿位空闲 ${countOpenUgBays()}/${UG.bays.length} · 随便停`; fCol = '#8ef7c0'; }
     g.fillStyle = fCol;
     g.fillText(foot, rx + rw * 0.5, ry + rh - 10);
     g.textAlign = 'left'; g.textBaseline = 'alphabetic';
@@ -3627,8 +4003,376 @@
     g.beginPath(); g.arc(clampedX, cy, 4, 0, Math.PI * 2); g.fillStyle = '#ffffff'; g.fill();
   }
 
+  // Pre-allocated zero-GC depth sort pool for B2 Underground Parking Garage 3D objects
+  const _ugDrawPool = [];
+  for (let i = 0; i < 48; i++) _ugDrawPool.push({ kind: '', cz: 0, ref: null, x: 0, z: 0 });
+
+  function drawUgPillar3D(g, pil) {
+    const x = pil.x, z = pil.z, hs = 0.45, h = UG.ceilY;
+    // Full floor-to-ceiling structural concrete column
+    draw3DPrism(g, x, 0, z, 0, hs, hs, hs, hs, 0, h, '#202836', '#46546b', '#333f52');
+    // High-visibility yellow-black safety wrap band (Y = 0.55..1.42m)
+    draw3DPrism(g, x, 0, z, 0, hs + 0.025, hs + 0.025, hs + 0.025, hs + 0.025, 0.55, 1.42, '#eab308', '#facc15', '#ca8a04');
+    draw3DPrism(g, x, 0, z, 0, hs + 0.032, hs + 0.032, hs + 0.032, hs + 0.032, 0.78, 0.94, '#111827', '#111827', '#0b0f19');
+    draw3DPrism(g, x, 0, z, 0, hs + 0.032, hs + 0.032, hs + 0.032, hs + 0.032, 1.12, 1.26, '#111827', '#111827', '#0b0f19');
+    // Zone & Pillar ID plaque (e.g. "B2-A1")
+    if (proj3D(x, 2.25, z, t0) && t0[2] < 48) {
+      const sc = Cam.fov / t0[2];
+      const sw = Math.max(18, Math.min(54, sc * 0.85)), sh = Math.max(10, Math.min(22, sc * 0.36));
+      g.fillStyle = '#0e58a8';
+      g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = '#ffffff'; g.lineWidth = 1.1;
+      g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      if (sw > 24) {
+        g.fillStyle = '#ffffff';
+        g.font = `900 ${Math.max(7, Math.min(11, (sh * 0.56) | 0))}px "Segoe UI", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText(pil.label, t0[0], t0[1], sw - 4);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+    }
+  }
+
+  function drawUgSupercharger3D(g, bay) {
+    const x = bay.x, z = UG.maxZ - 1.15;
+    draw3DPrism(g, x, 0, z, 0, 0.42, 0.34, 0.40, 0.32, 0, 2.55, '#f8fafc', '#e2ebf7', '#b9c8dc');
+    if (proj3D(x, 2.05, z - 0.38, t0) && t0[2] < 58) {
+      const sc = Cam.fov / t0[2];
+      const cw = Math.max(3, sc * 0.55), ch = Math.max(4, sc * 0.68);
+      g.fillStyle = bay.vip ? '#2cff88' : '#ff293e';
+      g.fillRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
+    }
+    if (bay.vip && proj3D(x, 3.25, z - 0.25, t0) && t0[2] < 68) {
+      const sc = Cam.fov / t0[2];
+      const sw = Math.max(34, Math.min(148, sc * 3.8)), sh = Math.max(14, Math.min(40, sc * 1.05));
+      g.fillStyle = State.ugParkedBay === bay ? '#0c6e3d' : '#0f233f';
+      g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = State.ugParkedBay === bay ? '#2cff88' : '#ffd84d'; g.lineWidth = 1.8;
+      g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      if (sw > 44) {
+        g.fillStyle = '#fff3a8';
+        g.font = `900 ${Math.max(7, Math.min(13, (sh * 0.48) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillText('🅿️ VVA 专用超充位 ⚡', t0[0], t0[1], sw - 6);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+    }
+  }
+
+  function renderUnderground3D(g, pCar, pPal, wCfg) {
+    const isCockpit = State.camMode === 2, isHood = State.camMode === 1;
+    const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 4.0 : 0;
+    const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.6 : 0;
+    const fovScale = PW < 740 ? Math.max(0.56, PW / 700) : Math.min(1.10, PH / 450);
+    const sy = Math.sin(State.gYaw), cy = Math.cos(State.gYaw);
+
+    if (isCockpit) {
+      Cam.x = State.gx + sy * 0.25 - cy * 0.30; Cam.z = State.gz + cy * 0.25 + sy * 0.30;
+      Cam.y = 1.24; Cam.yaw = State.gYaw; Cam.pitch = -0.03 - State.pitch * 0.6; Cam.fov = 535 * fovScale;
+    } else if (isHood) {
+      Cam.x = State.gx + sy * 1.05; Cam.z = State.gz + cy * 1.05;
+      Cam.y = 1.18; Cam.yaw = State.gYaw; Cam.pitch = -0.05 - State.pitch * 0.6; Cam.fov = 528 * fovScale;
+    } else {
+      const camBack = 6.75;
+      Cam.x = Math.max(UG.minX + 0.85, Math.min(UG.maxX - 0.85, State.gx - sy * camBack));
+      Cam.z = Math.max(UG.minZ + 0.85, Math.min(UG.maxZ - 0.85, State.gz - cy * camBack));
+      Cam.y = 2.18 - State.pitch * 0.35;
+      Cam.yaw = State.gYaw;
+      Cam.pitch = -0.09 - State.pitch * 0.25;
+      Cam.fov = 496 * fovScale;
+    }
+    Cam.cx = PW * 0.5 + shakeX;
+    Cam.cy = PH * (isCockpit ? 0.42 : (isHood ? 0.44 : (PW < 560 ? 0.45 : 0.42))) + shakeY;
+    Cam.cyaw = Math.cos(Cam.yaw); Cam.syaw = Math.sin(Cam.yaw);
+
+    // 1. Enclosed Dark Concrete Basement Backdrop
+    g.fillStyle = '#0e131e';
+    g.fillRect(0, 0, PW, PH);
+
+    // 2. Tiled Epoxy Concrete Floor (Y=0) & Structural Concrete Ceiling (Y=UG.ceilY)
+    const zStep = 8.0, C = UG.ceilY;
+    for (let z0 = UG.minZ; z0 < UG.maxZ - 0.1; z0 += zStep) {
+      const z1 = Math.min(UG.maxZ, z0 + zStep);
+      const band = (Math.floor((z0 - UG.minZ) / zStep) & 1);
+      // Side bay epoxy zones
+      drawQuad3D(g, UG.minX, 0, z0, UG.maxX, 0, z0, UG.maxX, 0, z1, UG.minX, 0, z1, band ? '#2b3445' : '#262f3f');
+      // Central driving aisle (slightly darker grippy asphalt-epoxy)
+      drawQuad3D(g, -7.5, 0.008, z0, 7.5, 0.008, z0, 7.5, 0.008, z1, -7.5, 0.008, z1, band ? '#1f2837' : '#1c2432');
+      // Concrete ceiling slab
+      drawQuad3D(g, UG.minX, C, z0, UG.maxX, C, z0, UG.maxX, C, z1, UG.minX, C, z1, band ? '#151c29' : '#121824');
+    }
+
+    // 3. Four Enclosed Perimeter Concrete Walls + Yellow-Black Hazard Stripe (Left, Right, North, South)
+    for (let z0 = UG.minZ; z0 < UG.maxZ - 0.1; z0 += 10.0) {
+      const z1 = Math.min(UG.maxZ, z0 + 10.0);
+      const band = (Math.floor((z0 - UG.minZ) / 10.0) & 1);
+      const upCol = band ? '#273144' : '#232c3d';
+      // Left Wall (x = UG.minX)
+      drawQuad3D(g, UG.minX, 1.28, z0, UG.minX, 1.28, z1, UG.minX, C, z1, UG.minX, C, z0, upCol);
+      drawQuad3D(g, UG.minX, 0, z0, UG.minX, 0, z1, UG.minX, 1.05, z1, UG.minX, 1.05, z0, '#18202e');
+      drawQuad3D(g, UG.minX, 1.05, z0, UG.minX, 1.05, z1, UG.minX, 1.28, z1, UG.minX, 1.28, z0, band ? '#eab308' : '#222834');
+      // Right Wall (x = UG.maxX)
+      drawQuad3D(g, UG.maxX, 1.28, z0, UG.maxX, 1.28, z1, UG.maxX, C, z1, UG.maxX, C, z0, upCol);
+      drawQuad3D(g, UG.maxX, 0, z0, UG.maxX, 0, z1, UG.maxX, 1.05, z1, UG.maxX, 1.05, z0, '#18202e');
+      drawQuad3D(g, UG.maxX, 1.05, z0, UG.maxX, 1.05, z1, UG.maxX, 1.28, z1, UG.maxX, 1.28, z0, band ? '#222834' : '#eab308');
+    }
+    // North Far Wall (z = UG.maxZ, behind Tesla V4 Superchargers)
+    drawQuad3D(g, UG.minX, 1.28, UG.maxZ, UG.maxX, 1.28, UG.maxZ, UG.maxX, C, UG.maxZ, UG.minX, C, UG.maxZ, '#212b3d');
+    drawQuad3D(g, UG.minX, 0, UG.maxZ, UG.maxX, 0, UG.maxZ, UG.maxX, 1.05, UG.maxZ, UG.minX, 1.05, UG.maxZ, '#151d2b');
+    drawQuad3D(g, UG.minX, 1.05, UG.maxZ, UG.maxX, 1.05, UG.maxZ, UG.maxX, 1.28, UG.maxZ, UG.minX, 1.28, UG.maxZ, '#22d3ee');
+    // South Wall (z = UG.minZ) with glowing Green EXIT Ramp Portal at center!
+    drawQuad3D(g, UG.minX, 1.28, UG.minZ, -3.6, 1.28, UG.minZ, -3.6, C, UG.minZ, UG.minX, C, UG.minZ, '#212b3d');
+    drawQuad3D(g, 3.6, 1.28, UG.minZ, UG.maxX, 1.28, UG.minZ, UG.maxX, C, UG.minZ, 3.6, C, UG.minZ, '#212b3d');
+    drawQuad3D(g, UG.minX, 0, UG.minZ, -3.6, 0, UG.minZ, -3.6, 1.28, UG.minZ, UG.minX, 1.28, UG.minZ, '#18202e');
+    drawQuad3D(g, 3.6, 0, UG.minZ, UG.maxX, 0, UG.minZ, UG.maxX, 1.28, UG.minZ, 3.6, 1.28, UG.minZ, '#18202e');
+    // Glowing Green EXIT Ramp Portal Arch
+    drawQuad3D(g, -3.6, 0, UG.minZ, 3.6, 0, UG.minZ, 3.6, 3.55, UG.minZ, -3.6, 3.55, UG.minZ, '#09241c', '#2cff88', 2.2);
+    drawQuad3D(g, -3.6, 3.55, UG.minZ, 3.6, 3.55, UG.minZ, 3.6, C, UG.minZ, -3.6, C, UG.minZ, '#0d4a30');
+    if (proj3D(UG.exitX, 3.95, UG.minZ + 0.15, t0) && t0[2] < 72) {
+      const sc = Cam.fov / t0[2];
+      const sw = Math.max(46, Math.min(210, sc * 5.8)), sh = Math.max(16, Math.min(42, sc * 1.15));
+      g.fillStyle = '#075232'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = '#2cff88'; g.lineWidth = 2.0; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.fillStyle = '#d4ffe8';
+      g.font = `900 ${Math.max(8, Math.min(14, (sh * 0.50) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('🛣️ EXIT 出口 ↗ 返回干线', t0[0], t0[1], sw - 8);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
+    // North Wall Banner: TESLA B2 UNDERGROUND SUPERCHARGER GARAGE
+    if (proj3D(0, 3.85, UG.maxZ - 0.15, t0) && t0[2] < 85) {
+      const sc = Cam.fov / t0[2];
+      const sw = Math.max(64, Math.min(310, sc * 12.0)), sh = Math.max(16, Math.min(44, sc * 1.25));
+      g.fillStyle = 'rgba(10, 26, 46, 0.92)'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.fillStyle = '#e8fbff';
+      g.font = `900 ${Math.max(8, Math.min(15, (sh * 0.52) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('⚡ TESLA B2 地下超充停车场 · 21 车位自由停', t0[0], t0[1], sw - 10);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
+
+    // 4. Overhead Concrete Ceiling Beams & Bright LED Fluorescent Light Tubes!
+    for (let bz = 14.5; bz <= 71; bz += 14.0) {
+      drawQuad3D(g, UG.minX, C - 0.36, bz - 0.25, UG.maxX, C - 0.36, bz - 0.25, UG.maxX, C, bz - 0.25, UG.minX, C, bz - 0.25, '#202838');
+      drawQuad3D(g, UG.minX, C - 0.36, bz + 0.25, UG.maxX, C - 0.36, bz + 0.25, UG.maxX, C, bz + 0.25, UG.minX, C, bz + 0.25, '#1a212e');
+    }
+    for (let lz = 6.0; lz <= 68.0; lz += 10.0) {
+      for (let side = -1; side <= 1; side += 2) {
+        const lx = side * 4.2;
+        drawQuad3D(g, lx - 0.22, C - 0.14, lz - 1.6, lx + 0.22, C - 0.14, lz - 1.6, lx + 0.22, C - 0.14, lz + 1.6, lx - 0.22, C - 0.14, lz + 1.6, '#e8f7ff');
+        // Soft overhead LED bloom + subtle glossy epoxy floor reflection pool
+        if (proj3D(lx, C - 0.14, lz, t0) && t0[2] < 55) {
+          const r = Math.max(12, Math.min(54, (Cam.fov / t0[2]) * 1.45));
+          g.globalAlpha = 0.26;
+          g.drawImage(GlowCache.white, t0[0] - r, t0[1] - r * 0.42, r * 2, r * 0.84);
+          g.globalAlpha = 1;
+        }
+        drawQuad3D(g, lx - 0.85, 0.012, lz - 1.8, lx + 0.85, 0.012, lz - 1.8, lx + 0.85, 0.012, lz + 1.8, lx - 0.85, 0.012, lz + 1.8, 'rgba(180, 224, 255, 0.055)');
+      }
+    }
+
+    // 5. Central Aisle Markings & Directional Arrows
+    drawLine3D(g, -7.5, 0.02, UG.minZ + 1, -7.5, 0.02, 65.0, 'rgba(220, 236, 255, 0.42)', 1.5);
+    drawLine3D(g,  7.5, 0.02, UG.minZ + 1,  7.5, 0.02, 65.0, 'rgba(220, 236, 255, 0.42)', 1.5);
+    for (let dz = 4; dz < 62; dz += 6.0) {
+      drawLine3D(g, 0, 0.02, dz, 0, 0.02, dz + 2.8, 'rgba(255, 212, 72, 0.58)', 1.7);
+    }
+    for (let az = 12; az <= 54; az += 14.0) {
+      // Right lane forward arrow (▲)
+      drawLine3D(g, 3.2, 0.025, az - 1.4, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      drawLine3D(g, 2.5, 0.025, az + 0.7, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      drawLine3D(g, 3.9, 0.025, az + 0.7, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      // Left lane return arrow (▼)
+      drawLine3D(g, -3.2, 0.025, az + 1.4, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      drawLine3D(g, -3.9, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      drawLine3D(g, -2.5, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+    }
+
+    // 6. All 21 Painted Parking Bays + Wheel Stops + Overhead Green/Red Availability LEDs!
+    for (let i = 0; i < UG.bays.length; i++) {
+      const b = UG.bays[i];
+      const bc = Math.cos(b.yaw), bs = Math.sin(b.yaw);
+      const hw = b.w * 0.5, hd = b.d * 0.5;
+      // 4 world floor corners of bay: FL(-hw,-hd), FR(+hw,-hd), BR(+hw,+hd), BL(-hw,+hd)
+      const flx = b.x - hw * bc - hd * bs, flz = b.z + hw * bs - hd * bc;
+      const frx = b.x + hw * bc - hd * bs, frz = b.z - hw * bs - hd * bc;
+      const brx = b.x + hw * bc + hd * bs, brz = b.z - hw * bs + hd * bc;
+      const blx = b.x - hw * bc + hd * bs, blz = b.z + hw * bs + hd * bc;
+
+      const isParked = (State.ugParkedBay === b);
+      const isAlign = (State.ugAlignedBay === b);
+      let fillCol = b.occ ? 'rgba(12, 16, 26, 0.25)' : 'rgba(44, 255, 136, 0.08)';
+      let lineCol = b.occ ? 'rgba(180, 198, 224, 0.55)' : '#dbeafe';
+      if (b.vip) {
+        fillCol = isParked ? 'rgba(44, 255, 136, 0.36)' : 'rgba(255, 212, 72, 0.22)';
+        lineCol = isParked ? '#2cff88' : '#ffd84d';
+      } else if (isParked) {
+        fillCol = 'rgba(44, 255, 136, 0.34)'; lineCol = '#2cff88';
+      } else if (isAlign) {
+        fillCol = 'rgba(44, 255, 136, 0.24)'; lineCol = '#5dff9e';
+      } else if (b.supercharger && !b.occ) {
+        fillCol = 'rgba(60, 242, 255, 0.13)'; lineCol = '#7ef5ff';
+      }
+      drawQuad3D(g, flx, 0.018, flz, frx, 0.018, frz, brx, 0.018, brz, blx, 0.018, blz, fillCol);
+      drawLine3D(g, flx, 0.025, flz, blx, 0.025, blz, lineCol, b.vip || isAlign ? 2.4 : 1.7);
+      drawLine3D(g, frx, 0.025, frz, brx, 0.025, brz, lineCol, b.vip || isAlign ? 2.4 : 1.7);
+      drawLine3D(g, blx, 0.025, blz, brx, 0.025, brz, lineCol, 1.6);
+
+      // Rubber yellow-black wheel stop near back of bay
+      const wsD = hd - 0.95, wsW = hw * 0.58;
+      const wsx0 = b.x - wsW * bc + wsD * bs, wsz0 = b.z + wsW * bs + wsD * bc;
+      const wsx1 = b.x + wsW * bc + wsD * bs, wsz1 = b.z - wsW * bs + wsD * bc;
+      drawLine3D(g, wsx0, 0.06, wsz0, wsx1, 0.06, wsz1, '#facc15', 3.4);
+
+      // Painted bay label on floor entrance
+      const lx = b.x - (hd - 0.85) * bs, lz = b.z - (hd - 0.85) * bc;
+      if (proj3D(lx, 0.03, lz, t0) && t0[2] < 36) {
+        const sc = Cam.fov / t0[2];
+        const fsz = Math.max(7, Math.min(13, (sc * 0.36) | 0));
+        g.font = `900 ${fsz}px "Segoe UI", sans-serif`;
+        g.textAlign = 'center'; g.textBaseline = 'middle';
+        g.fillStyle = b.vip ? '#fff2a6' : (isAlign || isParked ? '#5dff9e' : (b.occ ? 'rgba(200,214,235,0.45)' : 'rgba(232,246,255,0.82)'));
+        g.fillText(b.vip ? '🅿 VVA' : b.id, t0[0], t0[1]);
+        g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+      }
+
+      // Overhead Parking Availability LED Indicator (GREEN = Empty, RED = Occupied, GOLD = VVA VIP!)
+      const ledX = b.x - (hd - 0.4) * bs, ledZ = b.z - (hd - 0.4) * bc;
+      if (proj3D(ledX, 3.85, ledZ, t0) && t0[2] < 64) {
+        const sc = Cam.fov / t0[2];
+        const rad = Math.max(2.2, Math.min(6.2, sc * 0.13));
+        const ledCol = b.occ ? '#ff3548' : (b.vip ? '#ffd84d' : '#2cff88');
+        g.fillStyle = ledCol;
+        g.beginPath(); g.arc(t0[0], t0[1], rad, 0, Math.PI * 2); g.fill();
+        if (t0[2] < 42) {
+          g.globalAlpha = 0.42;
+          const gr = rad * 3.8;
+          g.drawImage(b.occ ? GlowCache.red : (b.vip ? GlowCache.amber : GlowCache.cyan), t0[0] - gr, t0[1] - gr, gr * 2, gr * 2);
+          g.globalAlpha = 1;
+        }
+      }
+    }
+
+    // 7. Player Headlight Beam Cone on Glossy Underground Floor
+    const ls = State.lightShow, lsStep = State.lightShowStep & 7;
+    if (!isCockpit) {
+      const highOn = State.highBeam || State.beamTimer > 0 || (ls && (lsStep === 0 || lsStep === 2 || lsStep === 5));
+      const coneLen = highOn ? 18 : 12, coneW = highOn ? 3.4 : 2.3;
+      const fx = State.gx + sy * 2.1, fz = State.gz + cy * 2.1;
+      drawQuad3D(g,
+        fx - cy * 0.85, 0.04, fz + sy * 0.85,
+        fx + cy * 0.85, 0.04, fz - sy * 0.85,
+        fx + sy * coneLen + cy * coneW, 0.04, fz + cy * coneLen - sy * coneW,
+        fx + sy * coneLen - cy * coneW, 0.04, fz + cy * coneLen + sy * coneW,
+        highOn ? 'rgba(210, 242, 255, 0.24)' : 'rgba(195, 232, 255, 0.14)'
+      );
+    }
+
+    // 8. Gather & Depth-Sort All 3D Solid Objects (8 Pillars + 5 V4 Superchargers + Occupied Cars + Player Tesla)
+    let cnt = 0;
+    const pushItem = (kind, x, z, ref) => {
+      const dx = x - Cam.x, dz = z - Cam.z;
+      const cz = dx * Cam.syaw + dz * Cam.cyaw;
+      if (cz < 0.35 && kind !== 'player') return;
+      const sortKey = Math.hypot(dx, dz) - (kind === 'pillar' ? 0.55 : 0);
+      let j = cnt++;
+      while (j > 0 && _ugDrawPool[j - 1].cz < sortKey) {
+        const a = _ugDrawPool[j], b = _ugDrawPool[j - 1];
+        a.kind = b.kind; a.cz = b.cz; a.ref = b.ref; a.x = b.x; a.z = b.z;
+        j--;
+      }
+      const dst = _ugDrawPool[j];
+      dst.kind = kind; dst.cz = sortKey; dst.ref = ref; dst.x = x; dst.z = z;
+    };
+    for (let i = 0; i < UG.pillars.length; i++) pushItem('pillar', UG.pillars[i].x, UG.pillars[i].z, UG.pillars[i]);
+    for (let i = 0; i < UG.bays.length; i++) {
+      const b = UG.bays[i];
+      if (b.supercharger) pushItem('sc', b.x, UG.maxZ - 1.15, b);
+      if (b.occ) pushItem('car', b.x, b.z, b);
+    }
+    if (!isCockpit && !isHood) pushItem('player', State.gx, State.gz, null);
+
+    // Draw farthest -> nearest
+    for (let i = 0; i < cnt; i++) {
+      const it = _ugDrawPool[i];
+      if (it.kind === 'pillar') {
+        drawUgPillar3D(g, it.ref);
+      } else if (it.kind === 'sc') {
+        drawUgSupercharger3D(g, it.ref);
+      } else if (it.kind === 'car') {
+        const b = it.ref;
+        drawNonTeslaAICar(g, b.x, 0, b.z, b.yaw + b.parkFlip, 0, 0, AI_TYPES[b.carType], AI_PALETTES[b.palId], {
+          isPlayer: false, lod: it.cz > 42 ? 1 : 0, brk: false, sigL: false, sigR: false, seq: 0, rain: false, night: true
+        });
+      } else if (it.kind === 'player') {
+        const showBrk = ls ? ((lsStep & 1) === 0) : (State.brk > 0.08 || State.gear === 'P');
+        const showRev = ls ? (lsStep === 3 || lsStep === 7) : (State.gear === 'R');
+        const showSigL = ls ? (lsStep === 1 || lsStep === 2 || lsStep === 6) : (State.sigL || State.hazard);
+        const showSigR = ls ? (lsStep === 4 || lsStep === 5 || lsStep === 6) : (State.sigR || State.hazard);
+        drawPhotoTesla(g, State.gx, 0, State.gz, State.gYaw, State.roll, State.pitch, pCar, pPal, {
+          isPlayer: true, lod: 0, brk: showBrk, rev: showRev, sigL: showSigL, sigR: showSigR,
+          sigGlow: ls ? 1 : State.sigGlow, isHaz: ls || State.hazard, seq: State.sigStep,
+          nitro: false, rain: false, night: true, steer: State.steer
+        });
+        // Animated V4 Supercharger Power Cable & Flowing Energy Beads when parked in a Supercharger bay!
+        const pb = State.ugParkedBay;
+        if (pb && pb.supercharger && proj3D(pb.x, 1.62, UG.maxZ - 1.15, t0) && proj3D(State.gx - cy * pCar.W * 0.45 - sy * pCar.L * 0.32, 0.88, State.gz + sy * pCar.W * 0.45 - cy * pCar.L * 0.32, t1)) {
+          const midX = (t0[0] + t1[0]) * 0.5, midY = Math.max(t0[1], t1[1]) + 20;
+          g.save();
+          g.strokeStyle = '#182232'; g.lineWidth = 5.2; g.lineCap = 'round';
+          g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(midX, midY, t1[0], t1[1]); g.stroke();
+          g.strokeStyle = '#3cf2ff'; g.lineWidth = 2.0;
+          g.beginPath(); g.moveTo(t0[0], t0[1]); g.quadraticCurveTo(midX, midY, t1[0], t1[1]); g.stroke();
+          for (let bi = 0; bi < 3; bi++) {
+            const u = (State.time * 1.45 + bi * 0.33) % 1, inv = 1 - u;
+            const bx = inv * inv * t0[0] + 2 * inv * u * midX + u * u * t1[0];
+            const by = inv * inv * t0[1] + 2 * inv * u * midY + u * u * t1[1];
+            g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85;
+            g.drawImage(GlowCache.cyan, bx - 14, by - 14, 28, 28);
+            g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+            g.fillStyle = '#e8ffff'; g.beginPath(); g.arc(bx, by, 3.0, 0, Math.PI * 2); g.fill();
+          }
+          g.restore();
+        }
+      }
+    }
+
+    // 9. Hood / Interior Cockpit Overlay inside Underground Garage
+    if (isCockpit) {
+      draw8BitCockpit(g, pCar, pPal, { ...wCfg, rain: false });
+    } else if (isHood) {
+      const hx = (PW * 0.5) + shakeX;
+      const hoodTop = PH - Math.max(118, PH * 0.28), hoodHW = Math.min(PW * 0.44, 290);
+      const hg = g.createLinearGradient(0, hoodTop, 0, PH);
+      hg.addColorStop(0, pPal.hi); hg.addColorStop(0.35, pPal.top); hg.addColorStop(1, pPal.dark);
+      g.fillStyle = hg; g.beginPath(); g.moveTo(hx - hoodHW, PH); g.quadraticCurveTo(hx, hoodTop, hx + hoodHW, PH); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.42)'; g.lineWidth = 3.0; g.beginPath(); g.moveTo(hx - hoodHW * 0.66, hoodTop + (PH - hoodTop) * 0.42); g.quadraticCurveTo(hx, hoodTop + (PH - hoodTop) * 0.16, hx + hoodHW * 0.66, hoodTop + (PH - hoodTop) * 0.42); g.stroke();
+    }
+
+    // 10. 3D Sparks, Charge Flash, 360° Underground Radar, Swipe Guide & Popups
+    for (let i = 0; i < State.sparks.length; i++) {
+      const p = State.sparks[i];
+      if (!p.active || !proj3D(p.x, p.y, p.z, t0)) continue;
+      if (p.kind === 1) { g.fillStyle = p.life > 0.22 ? '#c4ffff' : '#3cf2ff'; g.fillRect(t0[0] - 1.5, t0[1] - 3.5, 3.0, 7.0); }
+      else { g.fillStyle = p.life > 0.2 ? '#fff49e' : '#ff7b14'; g.fillRect(t0[0] - 1.5, t0[1] - 1.5, 3.5, 3.5); }
+    }
+    if (State.chargeFlash > 0.02) { g.strokeStyle = `rgba(60, 242, 255, ${(State.chargeFlash * 0.60).toFixed(2)})`; g.lineWidth = 7; g.strokeRect(3.5, 3.5, PW - 7, PH - 7); }
+    if (!isCockpit) drawParkAssistHUD(g);
+    drawSwipeGuide(g);
+
+    const popFont = Math.max(12, Math.min(17, Math.round(PW * 0.024)));
+    g.font = `bold ${popFont}px "Courier New", Consolas, "PingFang SC", "Microsoft YaHei", monospace`; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.85)';
+    for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; const px = PW * 0.5, mw = Math.max(120, PW - 20); g.strokeText(p.text, px, p.y, mw); g.fillStyle = p.col; g.fillText(p.text, px, p.y, mw); }
+    g.textAlign = 'left';
+  }
+
   function render3D8Bit() {
     const g = ctx, wCfg = WEATHERS[State.weatherId], seg = Road.getSegment(State.s);
+    if (State.started && State.inGarage) {
+      renderUnderground3D(g, CARS[State.carId], PAINTS[State.paintId], wCfg);
+      return;
+    }
     const isCockpit = State.camMode === 2 && State.started, isHood = State.camMode === 1 && State.started;
     const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 4.2 : 0;
     const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.8 : 0;
@@ -4103,60 +4847,24 @@
         }
       }
 
-      // 🅿️ 3D Tesla Parking Plaza Landmarks: Entrance Arch Sign, Tesla V4 Supercharger Posts, Parked Neighbor Cars & "VVA 专用车位" VIP Sign!
+      // 🅿️ 3D Underground Parking Garage Ramp Entrance Portal on Right Shoulder (zero roadside bays!)
       const pSlotObj = plazaSlotAt(f.s);
       if (pSlotObj >= 0 && i > 1) {
         const pBaseS = PLAZA_OFF + pSlotObj * PLAZA_STEP;
         const pRelF = f.s - pBaseS, pRelN = n.s - pBaseS;
-        // 1. Blue Parking Plaza Entrance Sign right at pRel = 14m
-        if (pRelN <= 14 && pRelF > 14 && f.dz < 175) {
-          const sxP = f.wx + f.ct * 11.2, szP = f.dz - f.st * 11.2;
-          draw3DPrism(g, sxP, f.wy, szP, f.theta, 0.22, 0.22, 0.22, 0.22, 0, 5.2, '#b8c7dc', '#6b7d99', '#455266');
-          if (proj3D(sxP, f.wy + 4.8, szP - 0.25, t0)) {
-            const sw = Math.max(24, f.sc * 5.2), sh = Math.max(12, f.sc * 1.9);
-            g.fillStyle = '#0e58a8'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-            g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+        // 1. Underground Garage Ramp Overhead Portal Sign & Descending Tunnel Arch at pRel = 14m
+        if (pRelN <= 14 && pRelF > 14 && f.dz < 185) {
+          const rxP = f.wx + f.ct * 11.4, rzP = f.dz - f.st * 11.4;
+          // Dark concrete ramp tunnel portal box on right embankment + yellow-black clearance beam
+          draw3DPrism(g, rxP, f.wy, rzP, f.theta, 2.8, 3.2, 2.8, 3.2, 0, 4.4, '#242f42', '#101622', '#1b2434');
+          draw3DPrism(g, rxP, f.wy, rzP - 3.25, f.theta, 2.6, 0.25, 2.6, 0.25, 3.3, 3.85, '#eab308', '#facc15', '#b45309');
+          if (proj3D(rxP, f.wy + 4.95, rzP - 0.35, t0)) {
+            const sw = Math.max(30, f.sc * 6.2), sh = Math.max(13, f.sc * 2.05);
+            g.fillStyle = '#0c4b8f'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+            g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 44) {
-              g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.45) | 0))}px "PingFang SC", sans-serif`;
-              g.textAlign = 'center'; g.fillText('🅿️ 西九龙超充 · VVA 车位 ↗', t0[0], t0[1] + sh * 0.16, Math.max(12, sw - 6)); g.textAlign = 'left';
-            }
-          }
-        }
-        // 2. Tesla V4 White-and-Red Supercharger Pedestals + Parked Neighbor Cars in Bay #1 (54m) & Bay #3 (98m)
-        const stallMarks = [54.5, VVA_BAY_REL, 97.5, 116.0];
-        for (let st = 0; st < stallMarks.length; st++) {
-          const sm = stallMarks[st];
-          if (pRelN <= sm && pRelF > sm && f.dz < 165) {
-            const isVipStall = (st === 1);
-            // Tall sleek white Tesla V4 Supercharger cabinet on outer right edge (lat = 21.8m)
-            const cxP = f.wx + f.ct * 21.8, czP = f.dz - f.st * 21.8;
-            draw3DPrism(g, cxP, f.wy, czP, f.theta, 0.45, 0.42, 0.45, 0.42, 0, 2.6, '#ffffff', '#e6eef8', '#c0cde0');
-            if (proj3D(cxP, f.wy + 2.15, czP - 0.45, t0)) {
-              const cw = Math.max(3, f.sc * 0.62), ch = Math.max(3, f.sc * 0.72);
-              g.fillStyle = isVipStall ? '#2cff88' : '#ff293e';
-              g.fillRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
-            }
-            // Prominent Glowing "VVA 专用车位 · VIP" Standing Sign at Bay #2!
-            if (isVipStall) {
-              const vxP = f.wx + f.ct * VVA_BAY_LAT, vzP = f.dz - f.st * VVA_BAY_LAT + 6.5;
-              draw3DPrism(g, vxP, f.wy, vzP, f.theta, 0.16, 0.16, 0.16, 0.16, 0, 4.4, '#ffd84d', '#d4a31c', '#8c6608');
-              if (proj3D(vxP, f.wy + 4.3, vzP - 0.25, t0)) {
-                const sw = Math.max(26, f.sc * 5.6), sh = Math.max(12, f.sc * 1.95);
-                g.fillStyle = State.parkedInVva ? '#0c6e3d' : '#102440';
-                g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-                g.strokeStyle = State.parkedInVva ? '#2cff88' : '#ffd84d'; g.lineWidth = 2.0;
-                g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-                if (sw > 44) {
-                  g.fillStyle = '#fff4ad'; g.font = `900 ${Math.min(13, Math.max(7, (sh * 0.46) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
-                  g.textAlign = 'center'; g.fillText('🅿️ VVA 专用车位 ⚡', t0[0], t0[1] + sh * 0.16, Math.max(12, sw - 6)); g.textAlign = 'left';
-                }
-              }
-            } else if (st === 0 || st === 2) {
-              // Parked neighbor cars in Bay #1 and Bay #3 for authentic lively parking lot depth!
-              const pxCar = f.wx + f.ct * VVA_BAY_LAT, pzCar = f.dz - f.st * VVA_BAY_LAT;
-              drawNonTeslaAICar(g, pxCar, f.wy, pzCar, f.theta, 0, 0, AI_TYPES[(st + pSlotObj) % AI_TYPES.length], AI_PALETTES[(st * 2 + pSlotObj) % AI_PALETTES.length], {
-                isPlayer: false, lod: f.dz > 95 ? 1 : 0, brk: false, sigL: false, sigR: false, seq: 0, rain: wCfg.rain, night: wCfg.glow === 2
-              });
+              g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.44) | 0))}px "PingFang SC", sans-serif`;
+              g.textAlign = 'center'; g.fillText('🅿️ B2 地下停车场入口 ↘', t0[0], t0[1] + sh * 0.16, Math.max(14, sw - 6)); g.textAlign = 'left';
             }
           }
         }
@@ -4650,10 +5358,18 @@
     const mx = 324, my = 29, mw = 152, mh = 38;
     g.save();
     g.beginPath(); g.roundRect(mx, my, mw, mh, 9); g.clip();
-    const mSky = g.createLinearGradient(mx, my, mx, my + mh * 0.48);
-    mSky.addColorStop(0, wCfg.sky[1]); mSky.addColorStop(1, wCfg.sky[3] || wCfg.sky[2]);
-    g.fillStyle = mSky; g.fillRect(mx, my, mw, mh * 0.48);
-    g.fillStyle = wCfg.roadA; g.fillRect(mx, my + mh * 0.48, mw, mh * 0.52);
+    if (State.inGarage) {
+      g.fillStyle = '#131926'; g.fillRect(mx, my, mw, mh * 0.48);
+      g.fillStyle = '#242d3e'; g.fillRect(mx, my + mh * 0.48, mw, mh * 0.52);
+      g.fillStyle = '#e6f6ff';
+      g.fillRect(mx + mw * 0.22, my + 5, mw * 0.18, 2.2);
+      g.fillRect(mx + mw * 0.60, my + 5, mw * 0.18, 2.2);
+    } else {
+      const mSky = g.createLinearGradient(mx, my, mx, my + mh * 0.48);
+      mSky.addColorStop(0, wCfg.sky[1]); mSky.addColorStop(1, wCfg.sky[3] || wCfg.sky[2]);
+      g.fillStyle = mSky; g.fillRect(mx, my, mw, mh * 0.48);
+      g.fillStyle = wCfg.roadA; g.fillRect(mx, my + mh * 0.48, mw, mh * 0.52);
+    }
     // Rear perspective lane markings
     g.strokeStyle = 'rgba(220, 232, 248, 0.35)'; g.lineWidth = 1.1;
     g.beginPath();
@@ -4913,10 +5629,18 @@
     const mapX = sx + fsdW + 1, mapW = sw - fsdW - 1;
     if (State.gear === 'R' || State.inPlaza) {
       // Live Tesla Rear Backup Camera Feed + Dynamic Steering Trajectory Lines!
-      const cSky = g.createLinearGradient(mapX, sy, mapX, sy + visH * 0.42);
-      cSky.addColorStop(0, wCfg.sky[1]); cSky.addColorStop(1, wCfg.sky[3] || wCfg.sky[2]);
-      g.fillStyle = cSky; g.fillRect(mapX, sy, mapW, visH * 0.42);
-      g.fillStyle = '#252c3b'; g.fillRect(mapX, sy + visH * 0.42, mapW, visH * 0.58);
+      if (State.inGarage) {
+        g.fillStyle = '#131a27'; g.fillRect(mapX, sy, mapW, visH * 0.42);
+        g.fillStyle = '#232c3d'; g.fillRect(mapX, sy + visH * 0.42, mapW, visH * 0.58);
+        g.fillStyle = '#dff4ff';
+        g.fillRect(mapX + mapW * 0.20, sy + visH * 0.25, mapW * 0.22, 2.5);
+        g.fillRect(mapX + mapW * 0.58, sy + visH * 0.25, mapW * 0.22, 2.5);
+      } else {
+        const cSky = g.createLinearGradient(mapX, sy, mapX, sy + visH * 0.42);
+        cSky.addColorStop(0, wCfg.sky[1]); cSky.addColorStop(1, wCfg.sky[3] || wCfg.sky[2]);
+        g.fillStyle = cSky; g.fillRect(mapX, sy, mapW, visH * 0.42);
+        g.fillStyle = '#252c3b'; g.fillRect(mapX, sy + visH * 0.42, mapW, visH * 0.58);
+      }
       // Perspective asphalt stripes behind the car
       const camCx = mapX + mapW * 0.5, camHor = sy + visH * 0.42, camBot = sy + visH;
       g.strokeStyle = 'rgba(220, 234, 250, 0.35)'; g.lineWidth = 1.1;
@@ -4942,7 +5666,7 @@
       g.font = '700 7.5px "PingFang SC", "Microsoft YaHei", sans-serif';
       g.fillStyle = State.parkedInVva ? '#2cff88' : (State.gear === 'R' ? '#ffe066' : '#8ef7ff');
       g.textAlign = 'left'; g.textBaseline = 'middle';
-      const camLabel = State.parkedInVva ? '🅿️ VVA 车位已驻车 · ⚡100%' : (State.gear === 'R' ? '📷 倒车影像 · 随动轨迹线' : '🅿️ 特斯拉泊车影像 · VVA 车位');
+      const camLabel = State.ugParkedBay ? `🅿️ 已停入 ${State.ugParkedBay.id} · ⚡驻车` : (State.gear === 'R' ? '📷 倒车影像 · 随动轨迹线' : (State.inGarage ? `🅿️ B2 地下车库 · 空位 ${countOpenUgBays()}/${UG.bays.length}` : '🅿️ 特斯拉泊车影像'));
       g.fillText(camLabel, mapX + 11, sy + 16);
     } else {
       g.fillStyle = '#0e131d'; g.fillRect(mapX, sy, mapW, visH);
@@ -5136,7 +5860,7 @@
     const seg = ROAD_SEGMENTS[rid];
     State.s = seg.spawnS;
     State.lat = -1.875; State.deltaPsi = 0; State.yawRate = 0; State.steer = 0;
-    State.inPlaza = false; State.parkedInVva = false;
+    State.inPlaza = false; State.inGarage = false; State.ugAlignedBay = null; State.ugParkedBay = null; State.parkedInVva = false;
     State.inTunnel = Road.isInTunnel(State.s);
     State.lastChargeSlot = -1; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1;
     State.waitingTlSlot = -1; State.lastStarSlot = -1; State.lastWzPassSlot = -1; State.lastWzHitSlot = -1;
@@ -5227,6 +5951,10 @@
     setGearPRND('D');
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
   });
+  if ($('btnBayExit')) $('btnBayExit').addEventListener('click', () => {
+    Audio8.unlock();
+    exitUndergroundGarage();
+  });
 
   function updateModeVis() {
     const isT = State.mode === 'time', isK = State.mode === 'kids';
@@ -5311,6 +6039,10 @@
     $('btnCam').textContent = ['🎥 追尾', '🎥 引擎盖', '🎥 车内'][State.camMode];
     $('btnCam').classList.toggle('on', State.camMode === 2);
     $('btnCar').textContent = `🚘 ${CARS[State.carId].name}`;
+    if ($('btnParkLot')) {
+      $('btnParkLot').textContent = State.inGarage ? '🛣️ 驶出车库' : '🅿️ 地下车库';
+      $('btnParkLot').classList.toggle('on', State.inGarage);
+    }
     $('btnWeather').textContent = WEATHERS[State.weatherId].name;
     $('btnSound').textContent = Audio8.mode === 'ev' ? '⚡ 纯电' : '🔥 V8';
     $('btnBgm').textContent = Audio8.bgmOn ? '🎵 BGM:开' : '🎵 BGM:关'; $('btnBgm').classList.toggle('on', Audio8.bgmOn);
@@ -5371,7 +6103,7 @@
     syncBtns();
   }
   function goGarage() {
-    State.started = false; State.paused = false; State.gameOver = false; clearSwipe();
+    State.started = false; State.paused = false; State.gameOver = false; State.inGarage = false; State.inPlaza = false; State.ugAlignedBay = null; State.ugParkedBay = null; clearSwipe();
     document.body.classList.add('in-garage');
     $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on');
     $('pauseOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('startOverlay').style.display = 'flex';
@@ -5477,7 +6209,7 @@
     State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 14 : 18; State.lat = -1.875;
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
-    State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
+    State.gear = 'D'; State.inPlaza = false; State.inGarage = false; State.ugAlignedBay = null; State.ugParkedBay = null; State.ugExitCd = 0; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
     State.waitingTlSlot = -1; State.launchReadyT = 0; State.launchBoostT = 0; State.redCourtesyCnt = 0; State.redViolationCnt = 0;
     State.speedTickets = 0; State.fineHKD = 0; State.camFlashT = 0; State.ticketTimer = 0; State.lastSpeedCamSlot = -1;
     State.policeActive = false; State.arrestProg = 0; State.policeCd = 0; State.pullOverT = 0; State.escapedCnt = 0;
@@ -5662,7 +6394,7 @@
     } else if (State.mode === 'kids') {
       setTxt('hudStars', State.stars);
     }
-    setTxt('segLabel', `${State.inPlaza ? '🅿️ 香港西九龙 Tesla 超充站' : (State.inTunnel ? (Road.getTunnel(State.s)?.name || '🚇 海底隧道') : Road.getSegment(State.s).name)}${State.lightShow ? ' · 🎇 灯光秀' : (State.parkedInVva ? ' · VVA 驻车' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : ''))))}`);
+    setTxt('segLabel', `${State.inGarage ? `🅿️ B2 地下停车场 · 空位 ${countOpenUgBays()}/${UG.bays.length}` : (State.inTunnel ? (Road.getTunnel(State.s)?.name || '🚇 海底隧道') : Road.getSegment(State.s).name)}${State.lightShow ? ' · 🎇 灯光秀' : (State.ugParkedBay ? ` · ${State.ugParkedBay.id} 驻车` : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : ''))))}`);
     setDisp('autoGasBar', (!State.gameOver && State.throttleMode === 'auto') ? 'flex' : 'none');
     setDisp('kidsSpeedRow', (!State.gameOver && State.mode === 'kids') ? 'flex' : 'none');
 
@@ -5711,49 +6443,55 @@
       } else setDisp('tlBanner', 'none');
     } else setDisp('tlBanner', 'none');
 
-    // Live Tesla Parking Plaza & Personal "VVA 专用车位" Guidance Banner (#parkBanner)
+    // Live B2 Underground Parking Garage & Highway Ramp Guidance Banner (#parkBanner)
     if (!State.gameOver) {
-      const curPS = plazaSlotAt(State.s);
-      if (curPS >= 0) {
+      if (State.inGarage) {
         alertCount++;
-        const bayS = PLAZA_OFF + curPS * PLAZA_STEP + VVA_BAY_REL;
-        const dsBay = bayS - State.s, dLat = VVA_BAY_LAT - State.lat;
-        const inBay = Math.abs(dsBay) < 5.2 && Math.abs(dLat) < 2.2;
         setDisp('parkBanner', 'flex');
-        if (State.parkedInVva) {
+        if (State.ugParkedBay) {
+          const pb = State.ugParkedBay;
           setCls('parkBanner', 'parked');
-          setTxt('parkText', '✅ 已停入「VVA 专用车位」· 超级能量 100% · 挂 D / R 档随时驶出！');
-        } else if (inBay) {
+          setTxt('parkText', pb.supercharger
+            ? `✅ 已停入「${pb.vip ? 'VVA 专用超充位' : pb.id + ' 超充位'}」· 超级能量 100% · 换漆换车或挂 D/R 驶出！`
+            : `✅ 已停入「${pb.id} 号车位」· 随时换车/灯光秀，或挂 D/R 自由换位/驶出！`);
+        } else if (State.ugAlignedBay) {
+          const ab = State.ugAlignedBay;
           setCls('parkBanner', 'aligned');
-          setTxt('parkText', '🎯 已对准「VVA 专用车位」！按 [P] 或点下方 [P 驻] 即可完成停车！');
+          setTxt('parkText', `🎯 已对准「${ab.vip ? 'VVA 专用超充位' : ab.id + ' 号空位'}」！按 [P] 或点下方 [P 驻] 完成停车！`);
         } else {
           setCls('parkBanner', '');
-          const fb = dsBay > 3 ? `前方 ${Math.round(dsBay)}m` : (dsBay < -3 ? `后方 ${Math.round(-dsBay)}m（可挂 R 倒车）` : '已平行');
-          const lr = dLat > 1.5 ? '向右靠入车位 ↗' : (dLat < -1.5 ? '向左微调 ↖' : '横向已对齐');
-          setTxt('parkText', `🅿️ VVA 专用车位：${fb} · ${lr}`);
+          setTxt('parkText', `🅿️ B2 地下停车场（绿灯空位 ${countOpenUgBays()}/${UG.bays.length}）· 任意空位随便停，尽头 VVA 超充区 ⚡`);
         }
       } else {
-        const nextPS = Math.max(0, Math.ceil((State.s - PLAZA_OFF) / PLAZA_STEP));
-        const dEnt = Math.round((PLAZA_OFF + nextPS * PLAZA_STEP) - State.s);
-        if (dEnt > 0 && dEnt < 165 && alertCount < 2) {
+        const curPS = plazaSlotAt(State.s);
+        if (curPS >= 0) {
           alertCount++;
           setDisp('parkBanner', 'flex');
-          setCls('parkBanner', '');
-          setTxt('parkText', `🅿️ 前方右侧 ${dEnt}m · 西九龙 Tesla 超充站（VVA 专用车位）↗`);
-        } else setDisp('parkBanner', 'none');
+          setCls('parkBanner', 'aligned');
+          setTxt('parkText', '🅿️ 右侧 B2 地下停车场入口！向右靠边驶入地下车库（21 车位随便停）↘');
+        } else {
+          const nextPS = Math.max(0, Math.ceil((State.s - PLAZA_OFF) / PLAZA_STEP));
+          const dEnt = Math.round((PLAZA_OFF + nextPS * PLAZA_STEP) - State.s);
+          if (dEnt > 0 && dEnt < 165 && alertCount < 2) {
+            alertCount++;
+            setDisp('parkBanner', 'flex');
+            setCls('parkBanner', '');
+            setTxt('parkText', `🅿️ 前方右侧 ${dEnt}m · B2 地下停车场入口（多车位 + VVA 超充）↘`);
+          } else setDisp('parkBanner', 'none');
+        }
       }
     } else setDisp('parkBanner', 'none');
-    setDisp('vvaServiceBar', (!State.gameOver && State.parkedInVva) ? 'flex' : 'none');
+    setDisp('vvaServiceBar', (!State.gameOver && (State.parkedInVva || !!State.ugParkedBay)) ? 'flex' : 'none');
 
     // Hong Kong Live Per-Lane Speed Limit Sign (#speedLimitSign) & Speed Camera Flash Citation Card (#ticketCard)
     const curL = curLaneOf(State.lat);
-    const limNow = getLaneSpeedLimit(State.s, curL);
+    const limNow = State.inGarage ? 20 : getLaneSpeedLimit(State.s, curL);
     if (!State.gameOver && !moreOpen) {
       const kmhHud = Math.round(Math.abs(State.speed) * 3.6);
       setDisp('speedLimitSign', 'flex');
       setTxt('slNum', limNow);
-      setTxt('slLane', `${curL + 1}道`);
-      $('speedLimitSign').classList.toggle('over', kmhHud > limNow + 6);
+      setTxt('slLane', State.inGarage ? 'B2地库' : `${curL + 1}道`);
+      $('speedLimitSign').classList.toggle('over', !State.inGarage && kmhHud > limNow + 6);
     } else setDisp('speedLimitSign', 'none');
     setDisp('ticketCard', (State.ticketTimer > 0 && !moreOpen) ? 'flex' : 'none');
 
