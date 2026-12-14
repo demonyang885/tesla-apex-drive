@@ -199,17 +199,19 @@
   #chipStars { display: none; border-color: #ffd84d; }
   #chipStars .v { color: #ffe87a; }
 
-  .hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; pointer-events: none; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .hud-bottom { display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; pointer-events: none; padding-bottom: env(safe-area-inset-bottom, 0px); }
+  .hud-side-left { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; pointer-events: none; }
+  .hud-side-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; pointer-events: none; }
   #leftControls { display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
   .aux-strip { display: flex; gap: 5px; pointer-events: none; }
-  .aux-key { pointer-events: auto; cursor: pointer; min-width: 40px; height: 32px; padding: 0 6px; background: #141a2b; border: 2px solid var(--px-border); box-shadow: 2px 2px 0 #000; color: #e6f0ff; font-family: inherit; font-size: 11px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 2px; }
+  .aux-key { pointer-events: auto; cursor: pointer; min-width: 42px; height: 34px; padding: 0 7px; background: #141a2b; border: 2px solid var(--px-border); box-shadow: 2px 2px 0 #000; color: #e6f0ff; font-family: inherit; font-size: 11.5px; font-weight: 900; display: flex; align-items: center; justify-content: center; gap: 2px; }
   .aux-key.pressed { transform: translate(2px, 2px); box-shadow: none; background: #1e4268; border-color: var(--px-cyan); }
   .aux-key.sig-on { background: #5c3704; border-color: var(--px-amber); color: #ffe58a; }
   .aux-key.haz-on { background: #4a0e18; border-color: #ff3b52; color: #ff8e9b; }
   .aux-key.haz-pulse { background: #b81529; border-color: #ff94a0; color: #ffffff; }
   .aux-key.beam-on { background: #0f3f70; border-color: #66d9ff; color: #e6fbff; }
   .steer-pair { display: flex; gap: 8px; pointer-events: none; }
-  .steer-key { pointer-events: auto; cursor: pointer; width: 78px; height: 68px; background: #1a2236; border: 3px solid #63789e; box-shadow: 4px 4px 0 #000; color: #fff; font-family: inherit; font-size: 22px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .steer-key { pointer-events: auto; cursor: pointer; width: 84px; height: 74px; background: #1a2236; border: 3px solid #63789e; box-shadow: 4px 4px 0 #000; color: #fff; font-family: inherit; font-size: 24px; font-weight: 900; display: flex; flex-direction: column; align-items: center; justify-content: center; }
   .steer-key small { font-size: 10px; color: var(--px-dim); margin-top: 2px; }
   .steer-key.pressed { transform: translate(3px, 3px); box-shadow: 1px 1px 0 #000; background: #134a6e; border-color: var(--px-cyan); }
   /* Kids Mode Interactive Rotatable Steering Wheel */
@@ -239,48 +241,47 @@
   }
   #kidsHonkBtn:active { transform: translate(2px, 2px); box-shadow: none; background: #8a4e06; }
 
-  /* Sleek ultra-low bottom speedometer bar + side-by-side Tesla P·R·N·D Gear Shifter (zero car occlusion!) */
-  .dash-stack { display: flex; flex-direction: row; align-items: flex-end; justify-content: center; gap: 6px; pointer-events: none; }
+  /* Large tactile vertical Tesla P·R·N·D Gear Stalk docked on RIGHT side + larger Speedometer on LEFT side (bottom-center 100% open!) */
   #gearShifter {
-    pointer-events: auto; display: flex; align-items: center; gap: 3px;
-    background: rgba(11, 15, 28, 0.90); border: 2px solid #496088; box-shadow: 2px 2px 0 #000;
-    padding: 4px 6px; border-radius: 6px; height: 42px;
+    pointer-events: auto; display: flex; flex-direction: column; align-items: stretch; gap: 5px;
+    background: rgba(11, 15, 28, 0.92); border: 2px solid #496088; box-shadow: 3px 3px 0 #000;
+    padding: 6px; border-radius: 8px; width: 84px;
   }
   .g-btn {
-    cursor: pointer; min-width: 34px; height: 30px; padding: 0 6px; border-radius: 5px;
-    background: #171f33; border: 1.5px solid #354666; color: #8397ba;
-    font-family: inherit; font-size: 12px; font-weight: 900; letter-spacing: 0.4px;
-    display: inline-flex; align-items: center; justify-content: center; gap: 2px;
+    cursor: pointer; width: 100%; height: 36px; padding: 0 8px; border-radius: 6px;
+    background: #171f33; border: 2px solid #354666; color: #8397ba;
+    font-family: inherit; font-size: 15px; font-weight: 900; letter-spacing: 0.5px;
+    display: flex; align-items: center; justify-content: center; gap: 4px;
   }
-  .g-btn small { font-size: 9px; font-weight: 700; opacity: 0.85; }
+  .g-btn small { font-size: 11px; font-weight: 800; opacity: 0.9; }
   .g-btn:hover { background: #22304d; color: #dce8ff; }
   .g-btn.on-P { background: #6b1322; border-color: #ff475c; color: #ffffff; }
   .g-btn.on-R { background: #663d08; border-color: #ffbe1a; color: #fff2b2; }
   .g-btn.on-N { background: #143f5c; border-color: #3cf2ff; color: #d4fbff; }
-  .g-btn.on-D { background: #0f5732; border-color: #2cff88; color: #ffffff; }
-  .g-hint { font-size: 9px; font-weight: 800; color: #6e83a8; padding-left: 2px; white-space: nowrap; }
-  .px-dash { pointer-events: none; background: rgba(11, 15, 28, 0.88); border: 2px solid var(--px-border); box-shadow: 2px 2px 0 #000; padding: 4px 10px 5px; width: 268px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 2px; }
-  .dash-row1 { display: flex; align-items: center; justify-content: space-between; font-size: 10px; font-weight: 900; }
-  .sig-box { display: flex; align-items: center; gap: 5px; font-size: 12px; }
+  .g-btn.on-D { background: #0f5732; border-color: #00e676; color: #ffffff; }
+  .g-hint { font-size: 9px; font-weight: 800; color: #6e83a8; text-align: center; white-space: nowrap; }
+  .px-dash { pointer-events: none; background: rgba(11, 15, 28, 0.90); border: 2px solid var(--px-border); box-shadow: 3px 3px 0 #000; padding: 6px 11px 7px; width: 256px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; border-radius: 6px; }
+  .dash-row1 { display: flex; align-items: center; justify-content: space-between; font-size: 10.5px; font-weight: 900; }
+  .sig-box { display: flex; align-items: center; gap: 5px; font-size: 13px; }
   .sig-led { color: #2e374d; }
   .sig-led.lit { color: #36e86b; }
-  .sig-haz { color: #2e374d; font-size: 10px; }
+  .sig-haz { color: #2e374d; font-size: 11px; }
   .sig-haz.lit { color: #ff334b; }
   .lamps { display: flex; gap: 3px; }
-  .lp { padding: 0px 4px; font-size: 9px; background: #161c2c; border: 1px solid #2b354d; color: #4f5e7a; }
+  .lp { padding: 1px 4px; font-size: 9.5px; background: #161c2c; border: 1px solid #2b354d; color: #4f5e7a; }
   .lp.lit-cyan { background: #0e384d; border-color: var(--px-cyan); color: #8af7ff; }
   .lp.lit-amber { background: #4a2d00; border-color: var(--px-amber); color: #ffd966; }
   .lp.lit-red { background: #4d0e18; border-color: var(--px-red); color: #ff7a8a; }
   .dash-row2 { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
   .spd-wrap { display: flex; align-items: baseline; gap: 4px; }
-  #hudSpd { font-size: 24px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
-  .spd-u { font-size: 9px; color: var(--px-dim); }
-  #hudGear { background: #103247; border: 1px solid var(--px-cyan); color: var(--px-cyan); padding: 0px 4px; font-size: 11px; font-weight: 900; }
+  #hudSpd { font-size: 28px; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums; color: #fff; }
+  .spd-u { font-size: 10px; color: var(--px-dim); }
+  #hudGear { background: #103247; border: 1px solid var(--px-cyan); color: var(--px-cyan); padding: 1px 5px; font-size: 12px; font-weight: 900; }
   .g-readout { display: flex; gap: 8px; text-align: right; font-variant-numeric: tabular-nums; }
-  .g-readout .gv { font-size: 11px; font-weight: 900; color: #fff; }
-  .g-readout .gl { font-size: 8px; color: var(--px-dim); }
+  .g-readout .gv { font-size: 11.5px; font-weight: 900; color: #fff; }
+  .g-readout .gl { font-size: 8.5px; color: var(--px-dim); }
   .bar-lbls { display: flex; justify-content: space-between; font-size: 9px; color: var(--px-dim); font-variant-numeric: tabular-nums; line-height: 1; }
-  .px-bar { position: relative; height: 5px; background: #121726; border: 1px solid #32405c; }
+  .px-bar { position: relative; height: 6px; background: #121726; border: 1px solid #32405c; }
   .px-bar-mid { position: absolute; left: 50%; top: 0; bottom: 0; width: 2px; background: #6d7f9e; transform: translateX(-50%); }
   #steerFill { position: absolute; top: 0; bottom: 0; left: 50%; width: 0%; background: var(--px-cyan); }
 
@@ -374,19 +375,21 @@
   .go-btn.primary { background: var(--px-red); border-color: #ff8c98; }
   .go-btn.cyan { background: #12405e; border-color: var(--px-cyan); }
   @media (max-width: 1020px) {
-    .hud-bottom { gap: 4px; }
-    #gearShifter { height: 38px; padding: 3px 4px; gap: 2px; }
-    .g-btn { min-width: 28px; height: 28px; padding: 0 4px; font-size: 11px; }
-    .g-btn small, .g-hint { display: none; }
-    .px-dash { width: 186px; padding: 3px 6px; }
-    #hudSpd { font-size: 20px; }
-    .aux-key { min-width: 30px; height: 28px; padding: 0 4px; font-size: 10px; }
-    .steer-key { width: 58px; height: 54px; font-size: 18px; }
-    #rightControls { gap: 5px; }
-    #pedalBrake { width: 50px; height: 68px; }
-    #pedalGas { width: 48px; height: 90px; }
-    #btnNitro { width: 46px; height: 46px; font-size: 11px; }
-    .n-meter, .ped-bar { width: 46px; }
+    .hud-bottom { gap: 6px; }
+    .hud-side-left, .hud-side-right { gap: 6px; }
+    #gearShifter { width: 74px; padding: 5px; gap: 4px; }
+    .g-btn { height: 32px; padding: 0 5px; font-size: 13.5px; }
+    .g-btn small { font-size: 10px; }
+    .g-hint { display: none; }
+    .px-dash { width: 214px; padding: 4px 8px 5px; }
+    #hudSpd { font-size: 22px; }
+    .aux-key { min-width: 34px; height: 30px; padding: 0 5px; font-size: 10.5px; }
+    .steer-key { width: 66px; height: 60px; font-size: 20px; }
+    #rightControls { gap: 6px; }
+    #pedalBrake { width: 54px; height: 72px; }
+    #pedalGas { width: 52px; height: 94px; }
+    #btnNitro { width: 48px; height: 48px; font-size: 11px; }
+    .n-meter, .ped-bar { width: 48px; }
   }
   @media (max-width: 860px) {
     .hud-subrow { grid-template-columns: 1fr auto; row-gap: 4px; }
@@ -410,32 +413,41 @@
     #missionChip { max-width: 178px; padding: 2px 6px; }
     #speedLimitSign { width: 32px; height: 32px; border-width: 3px; font-size: 11px; }
     #segLabel { max-width: 168px; font-size: 9px; }
-    .hud-bottom { flex-wrap: wrap; row-gap: 4px; column-gap: 4px; align-items: flex-end; justify-content: space-between; }
-    #leftControls { order: 1; gap: 4px; }
-    #rightControls { order: 1; gap: 5px; }
-    .dash-stack { order: 2; width: 100%; justify-content: center; gap: 4px; overflow: hidden; }
-    #gearShifter { height: 34px; padding: 2px 3px; flex-shrink: 0; }
-    .g-btn { min-width: 24px; height: 26px; font-size: 11px; }
-    .px-dash { width: auto; flex: 1 1 auto; max-width: 238px; min-width: 0; padding: 2px 5px; overflow: hidden; }
-    #hudSpd { font-size: 17px; }
-    .lp { font-size: 8px; padding: 1px 3px; }
-    .dash-g { font-size: 9px; }
+    .hud-bottom { align-items: flex-end; justify-content: space-between; gap: 6px; }
+    .hud-side-left, .hud-side-right { gap: 5px; }
+    #leftControls { gap: 4px; }
+    #rightControls { gap: 5px; }
+    #gearShifter { width: 68px; padding: 4px; gap: 4px; }
+    .g-btn { height: 32px; font-size: 13px; padding: 0 4px; }
+    .g-btn small { font-size: 9.5px; }
+    .px-dash { width: 198px; padding: 4px 6px; overflow: hidden; }
+    #hudSpd { font-size: 20px; }
+    #hudTgt { font-size: 9px; white-space: nowrap; }
+    .lp { font-size: 7.5px; padding: 1px 2.5px; }
+    .g-readout { gap: 4px; }
+    .g-readout .gv { font-size: 9px; }
+    .g-readout .gl { font-size: 7px; }
     .aux-strip { gap: 3px; }
-    .aux-key { min-width: 26px; height: 24px; padding: 0 3px; font-size: 9px; border-width: 1.5px; }
-    .steer-pair { gap: 5px; }
-    .steer-key { width: 52px; height: 48px; font-size: 16px; border-width: 2px; }
-    .steer-key small { font-size: 8px; }
+    .aux-key { min-width: 28px; height: 26px; padding: 0 3px; font-size: 9.5px; border-width: 1.5px; }
+    .steer-pair { gap: 6px; }
+    .steer-key { width: 58px; height: 52px; font-size: 18px; border-width: 2px; }
+    .steer-key small { font-size: 8.5px; }
     #kidsWheel { width: 104px; height: 104px; margin-bottom: 12px; }
     #kidsWheelSvg { width: 92px; height: 92px; }
     #kidsHonkBtn { width: 48px; height: 48px; font-size: 10px; }
-    #btnNitro { width: 42px; height: 42px; font-size: 10px; border-width: 2px; }
-    #pedalBrake { width: 44px; height: 56px; font-size: 10px; border-width: 2px; }
-    #pedalGas { width: 42px; height: 72px; font-size: 10px; border-width: 2px; }
-    .n-meter, .ped-bar { width: 42px; height: 5px; }
+    #btnNitro { width: 44px; height: 44px; font-size: 10px; border-width: 2px; }
+    #pedalBrake { width: 46px; height: 60px; font-size: 10px; border-width: 2px; }
+    #pedalGas { width: 44px; height: 76px; font-size: 10px; border-width: 2px; }
+    .n-meter, .ped-bar { width: 44px; height: 5px; }
     .arcade-card { width: min(448px, 96vw); max-height: 92vh; }
     .arcade-scroll { padding: 10px 11px 6px; gap: 7px; }
     .arcade-foot { padding: 7px 11px 10px; }
     .opt-grid.c5 { grid-template-columns: repeat(3, 1fr); }
+  }
+  @media (max-height: 540px) {
+    #gearShifter { display: grid; grid-template-columns: 1fr 1fr; width: 124px; gap: 4px; }
+    .g-hint { display: none; }
+    .g-btn { height: 30px; font-size: 12px; }
   }
 </style>
 </head>
@@ -549,42 +561,7 @@
   </div>
 
   <div class="hud-bottom">
-    <div id="leftControls">
-      <div class="aux-strip">
-        <button id="btnSigL" class="aux-key" title="左转向灯 Q">◀Q</button>
-        <button id="btnHaz" class="aux-key" title="双闪 X">⚠X</button>
-        <button id="btnSigR" class="aux-key" title="右转向灯 E">E▶</button>
-        <button id="btnHorn" class="aux-key" title="喇叭让道 F">📯F</button>
-        <button id="btnBeam" class="aux-key" title="远光闪灯 H">💡H</button>
-      </div>
-      <div class="steer-pair">
-        <button id="padLeft" class="steer-key">◀<small>A / ←</small></button>
-        <button id="padRight" class="steer-key">▶<small>D / →</small></button>
-      </div>
-      <div id="kidsWheelWrap">
-        <div id="kidsWheel" title="小朋友按住左右转动方向盘！">
-          <svg id="kidsWheelSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="14"/>
-            <circle cx="60" cy="60" r="50" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="14 8"/>
-            <rect x="55" y="4" width="10" height="14" rx="4" fill="#ff2e44"/>
-            <path d="M16 64 L48 56 L72 56 L104 64 L98 74 L68 68 L64 106 L56 106 L52 68 L22 74 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
-            <circle cx="60" cy="60" r="18" fill="#0f172a" stroke="#ffd84d" stroke-width="2.5"/>
-            <path d="M51 54 Q60 50 69 54 L67 57 Q60 54 53 57 Z M57 57 L63 57 L60 70 Z" fill="#ff3b52"/>
-          </svg>
-          <span class="kw-hint">◀ 拖转方向盘 ▶</span>
-        </div>
-        <button id="kidsHonkBtn" title="按喇叭让前车让道！">📯<span>嘟嘟</span></button>
-      </div>
-    </div>
-
-    <div class="dash-stack">
-      <div id="gearShifter" title="特斯拉电子怀挡 / 屏幕换挡（快捷键 G 或 [ ]）">
-        <button class="g-btn" id="btnGearP" data-g="P">P<small>驻</small></button>
-        <button class="g-btn" id="btnGearR" data-g="R">R<small>倒</small></button>
-        <button class="g-btn" id="btnGearN" data-g="N">N<small>空</small></button>
-        <button class="g-btn on-D" id="btnGearD" data-g="D">D<small>进</small></button>
-        <span class="g-hint">[G 换挡]</span>
-      </div>
+    <div class="hud-side-left">
       <div class="px-dash">
         <div class="dash-row1">
           <div class="sig-box"><span id="indL" class="sig-led">◀</span><span id="indHaz" class="sig-haz">▲</span><span id="indR" class="sig-led">▶</span></div>
@@ -603,20 +580,58 @@
         <div class="bar-lbls"><span>LEFT</span><span id="hudWheel">WHEEL 0°</span><span>RIGHT</span></div>
         <div class="px-bar"><div class="px-bar-mid"></div><div id="steerFill"></div></div>
       </div>
+
+      <div id="leftControls">
+        <div class="aux-strip">
+          <button id="btnSigL" class="aux-key" title="左转向灯 Q">◀Q</button>
+          <button id="btnHaz" class="aux-key" title="双闪 X">⚠X</button>
+          <button id="btnSigR" class="aux-key" title="右转向灯 E">E▶</button>
+          <button id="btnHorn" class="aux-key" title="喇叭让道 F">📯F</button>
+          <button id="btnBeam" class="aux-key" title="远光闪灯 H">💡H</button>
+        </div>
+        <div class="steer-pair">
+          <button id="padLeft" class="steer-key">◀<small>A / ←</small></button>
+          <button id="padRight" class="steer-key">▶<small>D / →</small></button>
+        </div>
+        <div id="kidsWheelWrap">
+          <div id="kidsWheel" title="小朋友按住左右转动方向盘！">
+            <svg id="kidsWheelSvg" viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#1e293b" stroke-width="14"/>
+              <circle cx="60" cy="60" r="50" fill="none" stroke="#38bdf8" stroke-width="3" stroke-dasharray="14 8"/>
+              <rect x="55" y="4" width="10" height="14" rx="4" fill="#ff2e44"/>
+              <path d="M16 64 L48 56 L72 56 L104 64 L98 74 L68 68 L64 106 L56 106 L52 68 L22 74 Z" fill="#334155" stroke="#94a3b8" stroke-width="2"/>
+              <circle cx="60" cy="60" r="18" fill="#0f172a" stroke="#ffd84d" stroke-width="2.5"/>
+              <path d="M51 54 Q60 50 69 54 L67 57 Q60 54 53 57 Z M57 57 L63 57 L60 70 Z" fill="#ff3b52"/>
+            </svg>
+            <span class="kw-hint">◀ 拖转方向盘 ▶</span>
+          </div>
+          <button id="kidsHonkBtn" title="按喇叭让前车让道！">📯<span>嘟嘟</span></button>
+        </div>
+      </div>
     </div>
 
-    <div id="rightControls">
-      <div class="nitro-col">
-        <button id="btnNitro" title="氮气加速 Space">⚡<small>SPACE</small></button>
-        <div class="n-meter"><div id="nitroFill"></div></div>
+    <div class="hud-side-right">
+      <div id="gearShifter" title="特斯拉电子怀挡 / 屏幕换挡（快捷键 G 或 [ ]）">
+        <button class="g-btn" id="btnGearP" data-g="P">P<small>驻</small></button>
+        <button class="g-btn" id="btnGearR" data-g="R">R<small>倒</small></button>
+        <button class="g-btn" id="btnGearN" data-g="N">N<small>空</small></button>
+        <button class="g-btn on-D" id="btnGearD" data-g="D">D<small>进</small></button>
+        <span class="g-hint">[G 换挡]</span>
       </div>
-      <div class="ped-col">
-        <div class="ped-bar"><div id="brkFill"></div></div>
-        <button id="pedalBrake" class="px-pedal"><span>刹车S</span></button>
-      </div>
-      <div class="ped-col">
-        <div class="ped-bar"><div id="gasFill"></div></div>
-        <button id="pedalGas" class="px-pedal"><span>油门W</span></button>
+
+      <div id="rightControls">
+        <div class="nitro-col">
+          <button id="btnNitro" title="氮气加速 Space">⚡<small>SPACE</small></button>
+          <div class="n-meter"><div id="nitroFill"></div></div>
+        </div>
+        <div class="ped-col">
+          <div class="ped-bar"><div id="brkFill"></div></div>
+          <button id="pedalBrake" class="px-pedal"><span>刹车S</span></button>
+        </div>
+        <div class="ped-col">
+          <div class="ped-bar"><div id="gasFill"></div></div>
+          <button id="pedalGas" class="px-pedal"><span>油门W</span></button>
+        </div>
       </div>
     </div>
   </div>
@@ -797,10 +812,17 @@
     else { _tlOut.phase = 'R'; _tlOut.rem = Math.ceil(20.0 - ph); }
     return _tlOut;
   }
-  const PLAZA_STEP = 1200.0, PLAZA_OFF = 380.0, PLAZA_LEN = 42.0, PLAZA_RAMP = 14.0, PLAZA_EXTRA_W = 0.0;
+  const PLAZA_STEP = 1200.0, PLAZA_OFF = 380.0, PLAZA_LEN = 88.0, PLAZA_RAMP = 22.0, PLAZA_EXTRA_W = 6.8;
   const VVA_BAY_REL = 76.0, VVA_BAY_LAT = 17.6;
-  // Parking is now a full enclosed B2 Underground Parking Garage (never on the highway roadside!)
-  function plazaExtraRight(s) { return 0; }
+  // Smooth right-hand paved highway off-ramp slip road descending into the B2 Underground Parking Garage (zero roadside parking bays!)
+  function plazaExtraRight(s) {
+    if (s < PLAZA_OFF) return 0;
+    const rel = (s - PLAZA_OFF) % PLAZA_STEP;
+    if (rel >= PLAZA_LEN) return 0;
+    if (rel < PLAZA_RAMP) { const u = rel / PLAZA_RAMP; return PLAZA_EXTRA_W * u * u * (3 - 2 * u); }
+    if (rel > PLAZA_LEN - 16.0) { const u = (PLAZA_LEN - rel) / 16.0; return PLAZA_EXTRA_W * u * u * (3 - 2 * u); }
+    return PLAZA_EXTRA_W;
+  }
   function plazaSlotAt(s) {
     if (s < PLAZA_OFF) return -1;
     const rel = (s - PLAZA_OFF) % PLAZA_STEP;
@@ -808,10 +830,11 @@
     return Math.floor((s - PLAZA_OFF) / PLAZA_STEP);
   }
 
-  // ===== B2 UNDERGROUND PARKING GARAGE (地下 B2 停车场：21 个车位自由停 + 9-10 辆实景停放社会车 + VVA 超充区) =====
+  // ===== B2 UNDERGROUND PARKING GARAGE (地下 B2 停车场：下坡入口通道 + 21 个车位自由停 + 9 辆实景停放社会车 + VVA 超充区) =====
   const UG = {
     minX: -17.0, maxX: 17.0, minZ: -4.0, maxZ: 76.0, ceilY: 4.65,
-    exitX: 0, exitZ: -3.2,
+    rampMinZ: -24.0, rampHalfW: 5.2,
+    exitX: -2.4, exitZ: -17.5,
     bays: [],
     pillars: [
       { x: -9.1, z: 14.5, label: 'B2-A1' }, { x: -9.1, z: 28.5, label: 'B2-A2' },
@@ -820,6 +843,9 @@
       { x:  9.1, z: 42.5, label: 'B2-B3' }, { x:  9.1, z: 56.5, label: 'B2-B4' }
     ]
   };
+  function ugRampY(z) {
+    return z < UG.minZ ? Math.min(2.8, (UG.minZ - z) * 0.13) : 0;
+  }
   function initUndergroundGarage(seedOffset = 0) {
     UG.bays.length = 0;
     // Left A-Zone (8 perpendicular bays: A01..A08)
@@ -1460,14 +1486,15 @@
     State.parkedInVva = false;
     State.ugAlignedBay = null;
     State.ugParkedBay = null;
-    State.gx = 0; State.gz = 4.2; State.gYaw = 0;
+    State.gx = 2.4; State.gz = -15.5; State.gYaw = 0;
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0;
-    State.speed = 4.8; // Smooth 17 km/h basement entry speed
+    State.speed = 6.0; // Smooth 22 km/h descent down the underground access ramp straight into B2 hall!
     State.gear = 'D';
     State.superBurst = false; State.cruiseOn = false; State.lightShow = false;
     State.policeActive = false; State.arrestProg = 0; State.pullOverT = 0;
     for (let i = 0; i < State.sparks.length; i++) State.sparks[i].active = false;
     for (let i = 0; i < State.smoke.length; i++) State.smoke[i].active = false;
+    for (let i = 0; i < State.popups.length; i++) State.popups[i].active = false;
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
     if (typeof syncBtns === 'function') syncBtns();
     const freeCnt = countOpenUgBays();
@@ -1904,12 +1931,19 @@
       for (let end = -1; end <= 1; end += 2) {
         const hx = State.gx + csy * hullOff * end;
         const hz = State.gz + ccy * hullOff * end;
-        // 1. Perimeter concrete walls (leave south EXIT portal open for automatic highway exit!)
-        const inExitGap = Math.abs(State.gx - UG.exitX) < 3.45;
-        if (hx < UG.minX + hullR) { State.gx += (UG.minX + hullR - hx); collided = true; }
-        if (hx > UG.maxX - hullR) { State.gx -= (hx - (UG.maxX - hullR)); collided = true; }
-        if (hz > UG.maxZ - hullR) { State.gz -= (hz - (UG.maxZ - hullR)); collided = true; }
-        if (!inExitGap && hz < UG.minZ + hullR) { State.gz += (UG.minZ + hullR - hz); collided = true; }
+        // 1. Perimeter concrete walls + 20m Sloped Entry/Exit Access Tunnel Road (x in [-5.2, +5.2], z in [-24, -4])
+        if (hz < UG.minZ + 0.1) {
+          // Inside the two-lane entry/exit access tunnel road!
+          if (hx < -UG.rampHalfW + hullR) { State.gx += (-UG.rampHalfW + hullR - hx); collided = true; }
+          if (hx >  UG.rampHalfW - hullR) { State.gx -= (hx - (UG.rampHalfW - hullR)); collided = true; }
+          if (hz < UG.rampMinZ + hullR) { State.gz += (UG.rampMinZ + hullR - hz); }
+        } else {
+          const inRampMouth = Math.abs(hx) < UG.rampHalfW - hullR * 0.7;
+          if (hx < UG.minX + hullR) { State.gx += (UG.minX + hullR - hx); collided = true; }
+          if (hx > UG.maxX - hullR) { State.gx -= (hx - (UG.maxX - hullR)); collided = true; }
+          if (hz > UG.maxZ - hullR) { State.gz -= (hz - (UG.maxZ - hullR)); collided = true; }
+          if (!inRampMouth && hz < UG.minZ + hullR) { State.gz += (UG.minZ + hullR - hz); collided = true; }
+        }
 
         // 2. Concrete Pillars (0.45 x 0.45 half-size)
         for (let pi = 0; pi < UG.pillars.length; pi++) {
@@ -1942,10 +1976,10 @@
       State.speed *= 0.28;
     }
 
-    // Check Automatic Exit through South Green EXIT Gate back onto HK Highway!
-    if (Math.abs(State.gx - UG.exitX) < 3.6 && State.gz < UG.minZ + 1.45 && State.ugExitCd <= 0) {
+    // Check Automatic Exit when driving up the concrete EXIT access tunnel road back to HK Highway!
+    if (State.gz < -17.5 && State.ugExitCd <= 0) {
       const vSouth = State.speed * Math.cos(State.gYaw);
-      if (vSouth < -0.35 || State.gz < UG.minZ + 0.2) {
+      if (vSouth < -0.25 || State.gz < -20.5) {
         exitUndergroundGarage();
         return;
       }
@@ -2075,7 +2109,7 @@
     if (manBrk > 0.05 && State.cruiseOn) { State.cruiseOn = false; Audio8.beep([659, 440], 0.08, 'triangle', 0.09); }
 
     const exRNow = plazaExtraRight(State.s);
-    State.inPlaza = exRNow > 2.5 && State.lat > ROAD_HALF_W + 0.8;
+    State.inPlaza = false;
 
     // P · R · N · D Gear & Auto-Gas Controller (steering stays 100% manual!)
     if (State.gear === 'P') {
@@ -2352,11 +2386,14 @@
       }
     }
 
-    // Underground Parking Garage Highway Ramp Entrance (pull onto right ramp shoulder -> descend into B2 Underground Garage!)
+    // Underground Parking Garage Highway Off-Ramp Tunnel Entrance (drive onto right off-ramp road -> descend into B2 Underground Garage!)
     const pSlot = plazaSlotAt(State.s);
-    if (pSlot >= 0 && State.lat > 5.75 && State.ugExitCd <= 0) {
-      enterUndergroundGarage();
-      return;
+    if (pSlot >= 0 && State.ugExitCd <= 0) {
+      const pRel = State.s - (PLAZA_OFF + pSlot * PLAZA_STEP);
+      if (pRel >= 46 && pRel <= 78 && State.lat > 8.1) {
+        enterUndergroundGarage();
+        return;
+      }
     }
     State.parkedInVva = false;
 
@@ -3866,9 +3903,17 @@
       g.strokeStyle = '#627494'; g.lineWidth = 1.6;
       g.strokeRect(fx0, fzTop, fx1 - fx0, fzBot - fzTop);
 
-      // Green EXIT Portal bar at south wall
-      g.fillStyle = '#2cff88';
-      g.fillRect((UG.exitX - 3.4) * sc, fzBot - 2.6, 6.8 * sc, 3.2);
+      // Sloped Entry/Exit Concrete Access Tunnel Road leading into the south of B2 hall!
+      const rwX0 = -UG.rampHalfW * sc, rwW = UG.rampHalfW * 2 * sc, rwH = (UG.minZ - UG.rampMinZ) * sc;
+      g.fillStyle = '#182130';
+      g.fillRect(rwX0, fzBot - 1, rwW, rwH);
+      g.strokeStyle = '#627494'; g.lineWidth = 1.3;
+      g.strokeRect(rwX0, fzBot, rwW, rwH);
+      g.strokeStyle = '#eab308'; g.lineWidth = 1.0;
+      g.beginPath(); g.moveTo(0, fzBot); g.lineTo(0, fzBot + rwH); g.stroke();
+      // Green EXIT lane strip on left side of tunnel road
+      g.fillStyle = '#00e676';
+      g.fillRect(rwX0 + 1.5, fzBot + rwH - 3.5, rwW * 0.45, 3.5);
 
       // All 21 Parking Bays (Empty = green, VVA = gold, Occupied = grey/red parked car)
       for (let i = 0; i < UG.bays.length; i++) {
@@ -4065,20 +4110,26 @@
     const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.6 : 0;
     const fovScale = PW < 740 ? Math.max(0.56, PW / 700) : Math.min(1.10, PH / 450);
     const sy = Math.sin(State.gYaw), cy = Math.cos(State.gYaw);
+    const carY = ugRampY(State.gz);
+    const onRamp = State.gz < UG.minZ;
+    const slopePitch = onRamp ? -0.105 * cy : 0;
 
     if (isCockpit) {
       Cam.x = State.gx + sy * 0.25 - cy * 0.30; Cam.z = State.gz + cy * 0.25 + sy * 0.30;
-      Cam.y = 1.24; Cam.yaw = State.gYaw; Cam.pitch = -0.03 - State.pitch * 0.6; Cam.fov = 535 * fovScale;
+      Cam.y = ugRampY(Cam.z) + 1.24; Cam.yaw = State.gYaw; Cam.pitch = -0.03 + slopePitch - State.pitch * 0.6; Cam.fov = 535 * fovScale;
     } else if (isHood) {
       Cam.x = State.gx + sy * 1.05; Cam.z = State.gz + cy * 1.05;
-      Cam.y = 1.18; Cam.yaw = State.gYaw; Cam.pitch = -0.05 - State.pitch * 0.6; Cam.fov = 528 * fovScale;
+      Cam.y = ugRampY(Cam.z) + 1.18; Cam.yaw = State.gYaw; Cam.pitch = -0.05 + slopePitch - State.pitch * 0.6; Cam.fov = 528 * fovScale;
     } else {
       const camBack = 6.75;
-      Cam.x = Math.max(UG.minX + 0.85, Math.min(UG.maxX - 0.85, State.gx - sy * camBack));
-      Cam.z = Math.max(UG.minZ + 0.85, Math.min(UG.maxZ - 0.85, State.gz - cy * camBack));
-      Cam.y = 2.18 - State.pitch * 0.35;
+      let rawCx = State.gx - sy * camBack, rawCz = State.gz - cy * camBack;
+      const inTunnelCam = rawCz < UG.minZ + 0.4;
+      const limX = inTunnelCam ? (UG.rampHalfW - 0.65) : (UG.maxX - 0.85);
+      Cam.x = Math.max(-limX, Math.min(limX, rawCx));
+      Cam.z = Math.max(UG.rampMinZ + 0.65, Math.min(UG.maxZ - 0.85, rawCz));
+      Cam.y = ugRampY(Cam.z) + 2.18 - State.pitch * 0.35;
       Cam.yaw = State.gYaw;
-      Cam.pitch = -0.09 - State.pitch * 0.25;
+      Cam.pitch = -0.09 + slopePitch * 0.85 - State.pitch * 0.25;
       Cam.fov = 496 * fovScale;
     }
     Cam.cx = PW * 0.5 + shakeX;
@@ -4089,7 +4140,7 @@
     g.fillStyle = '#0e131e';
     g.fillRect(0, 0, PW, PH);
 
-    // 2. Tiled Epoxy Concrete Floor (Y=0) & Structural Concrete Ceiling (Y=UG.ceilY)
+    // 2. Tiled Epoxy Concrete Floor (Y=0) & Structural Concrete Ceiling (Y=UG.ceilY) in Main B2 Hall
     const zStep = 8.0, C = UG.ceilY;
     for (let z0 = UG.minZ; z0 < UG.maxZ - 0.1; z0 += zStep) {
       const z1 = Math.min(UG.maxZ, z0 + zStep);
@@ -4102,7 +4153,51 @@
       drawQuad3D(g, UG.minX, C, z0, UG.maxX, C, z0, UG.maxX, C, z1, UG.minX, C, z1, band ? '#151c29' : '#121824');
     }
 
-    // 3. Four Enclosed Perimeter Concrete Walls + Yellow-Black Hazard Stripe (Left, Right, North, South)
+    // 2B. Real 20m Sloped Concrete Entry/Exit Access Tunnel Road (z = -24m .. -4m) feeding smoothly into B2 Parking Hall!
+    const RW = UG.rampHalfW;
+    for (let rz0 = UG.rampMinZ; rz0 < UG.minZ - 0.05; rz0 += 4.0) {
+      const rz1 = Math.min(UG.minZ, rz0 + 4.0);
+      const y0 = ugRampY(rz0), y1 = ugRampY(rz1);
+      const c0 = y0 + C - 0.15, c1 = y1 + C - 0.15;
+      const band = (Math.floor((rz0 - UG.rampMinZ) / 4.0) & 1);
+      // Sloped anti-slip ribbed concrete ramp floor
+      drawQuad3D(g, -RW, y0, rz0, RW, y0, rz0, RW, y1, rz1, -RW, y1, rz1, band ? '#232c3d' : '#1e2636');
+      // Subtle anti-slip speed ribs across the sloped road
+      const ym = (y0 + y1) * 0.5 + 0.02, zm = (rz0 + rz1) * 0.5;
+      drawLine3D(g, -RW + 0.4, ym, zm, RW - 0.4, ym, zm, 'rgba(180, 204, 232, 0.16)', 1.2);
+      // Sloped concrete tunnel ceiling
+      drawQuad3D(g, -RW, c0, rz0, RW, c0, rz0, RW, c1, rz1, -RW, c1, rz1, band ? '#141a26' : '#111622');
+      // Left & Right sloped concrete tunnel walls + yellow-black bumper stripe
+      const wCol = band ? '#2a3548' : '#242e40';
+      drawQuad3D(g, -RW, y0 + 1.15, rz0, -RW, y1 + 1.15, rz1, -RW, c1, rz1, -RW, c0, rz0, wCol);
+      drawQuad3D(g, -RW, y0, rz0, -RW, y1, rz1, -RW, y1 + 0.92, rz1, -RW, y0 + 0.92, rz0, '#171f2d');
+      drawQuad3D(g, -RW, y0 + 0.92, rz0, -RW, y1 + 0.92, rz1, -RW, y1 + 1.15, rz1, -RW, y0 + 1.15, rz0, band ? '#eab308' : '#1f2633');
+      drawQuad3D(g,  RW, y0 + 1.15, rz0,  RW, y1 + 1.15, rz1,  RW, c1, rz1,  RW, c0, rz0, wCol);
+      drawQuad3D(g,  RW, y0, rz0,  RW, y1, rz1,  RW, y1 + 0.92, rz1,  RW, y0 + 0.92, rz0, '#171f2d');
+      drawQuad3D(g,  RW, y0 + 0.92, rz0,  RW, y1 + 0.92, rz1,  RW, y1 + 1.15, rz1,  RW, y0 + 1.15, rz0, band ? '#1f2633' : '#eab308');
+      // Overhead tunnel LED light bar
+      if (band) {
+        drawQuad3D(g, -1.6, c0 - 0.10, rz0 + 0.8, 1.6, c0 - 0.10, rz0 + 0.8, 1.6, c1 - 0.10, rz1 - 0.8, -1.6, c1 - 0.10, rz1 - 0.8, '#e6f7ff');
+      }
+      // Double yellow center line dividing Entry Lane (+X) and Exit Lane (-X)
+      drawLine3D(g, -0.10, y0 + 0.03, rz0, -0.10, y1 + 0.03, rz1, '#facc15', 1.6);
+      drawLine3D(g,  0.10, y0 + 0.03, rz0,  0.10, y1 + 0.03, rz1, '#facc15', 1.6);
+    }
+    // Bright daylight portal opening at far upper top of exit tunnel (z = UG.rampMinZ)
+    const topY = ugRampY(UG.rampMinZ);
+    drawQuad3D(g, -RW, topY, UG.rampMinZ, RW, topY, UG.rampMinZ, RW, topY + C - 0.15, UG.rampMinZ, -RW, topY + C - 0.15, UG.rampMinZ, '#4a6b8a');
+    if (proj3D(0, topY + 3.1, UG.rampMinZ + 0.4, t0) && t0[2] < 48) {
+      const sc = Cam.fov / t0[2];
+      const sw = Math.max(44, Math.min(200, sc * 5.2)), sh = Math.max(15, Math.min(38, sc * 1.05));
+      g.fillStyle = '#065231'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = '#00e676'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.fillStyle = '#dcffe8'; g.font = `900 ${Math.max(8, Math.min(13, (sh * 0.50) | 0))}px "PingFang SC", sans-serif`;
+      g.textAlign = 'center'; g.textBaseline = 'middle';
+      g.fillText('🛣️ 出口上坡 ↗ 返回香港干线', t0[0], t0[1], sw - 8);
+      g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    }
+
+    // 3. Four Enclosed Perimeter Concrete Walls + Yellow-Black Hazard Stripe (Left, Right, North, South w/ Open Tunnel Arch)
     for (let z0 = UG.minZ; z0 < UG.maxZ - 0.1; z0 += 10.0) {
       const z1 = Math.min(UG.maxZ, z0 + 10.0);
       const band = (Math.floor((z0 - UG.minZ) / 10.0) & 1);
@@ -4120,23 +4215,23 @@
     drawQuad3D(g, UG.minX, 1.28, UG.maxZ, UG.maxX, 1.28, UG.maxZ, UG.maxX, C, UG.maxZ, UG.minX, C, UG.maxZ, '#212b3d');
     drawQuad3D(g, UG.minX, 0, UG.maxZ, UG.maxX, 0, UG.maxZ, UG.maxX, 1.05, UG.maxZ, UG.minX, 1.05, UG.maxZ, '#151d2b');
     drawQuad3D(g, UG.minX, 1.05, UG.maxZ, UG.maxX, 1.05, UG.maxZ, UG.maxX, 1.28, UG.maxZ, UG.minX, 1.28, UG.maxZ, '#22d3ee');
-    // South Wall (z = UG.minZ) with glowing Green EXIT Ramp Portal at center!
-    drawQuad3D(g, UG.minX, 1.28, UG.minZ, -3.6, 1.28, UG.minZ, -3.6, C, UG.minZ, UG.minX, C, UG.minZ, '#212b3d');
-    drawQuad3D(g, 3.6, 1.28, UG.minZ, UG.maxX, 1.28, UG.minZ, UG.maxX, C, UG.minZ, 3.6, C, UG.minZ, '#212b3d');
-    drawQuad3D(g, UG.minX, 0, UG.minZ, -3.6, 0, UG.minZ, -3.6, 1.28, UG.minZ, UG.minX, 1.28, UG.minZ, '#18202e');
-    drawQuad3D(g, 3.6, 0, UG.minZ, UG.maxX, 0, UG.minZ, UG.maxX, 1.28, UG.minZ, 3.6, 1.28, UG.minZ, '#18202e');
-    // Glowing Green EXIT Ramp Portal Arch
-    drawQuad3D(g, -3.6, 0, UG.minZ, 3.6, 0, UG.minZ, 3.6, 3.55, UG.minZ, -3.6, 3.55, UG.minZ, '#09241c', '#2cff88', 2.2);
-    drawQuad3D(g, -3.6, 3.55, UG.minZ, 3.6, 3.55, UG.minZ, 3.6, C, UG.minZ, -3.6, C, UG.minZ, '#0d4a30');
-    if (proj3D(UG.exitX, 3.95, UG.minZ + 0.15, t0) && t0[2] < 72) {
+    // South Wall (z = UG.minZ) flanking the wide OPEN 10.4m Entry/Exit Tunnel Arch!
+    drawQuad3D(g, UG.minX, 1.28, UG.minZ, -RW, 1.28, UG.minZ, -RW, C, UG.minZ, UG.minX, C, UG.minZ, '#212b3d');
+    drawQuad3D(g, RW, 1.28, UG.minZ, UG.maxX, 1.28, UG.minZ, UG.maxX, C, UG.minZ, RW, C, UG.minZ, '#212b3d');
+    drawQuad3D(g, UG.minX, 0, UG.minZ, -RW, 0, UG.minZ, -RW, 1.28, UG.minZ, UG.minX, 1.28, UG.minZ, '#18202e');
+    drawQuad3D(g, RW, 0, UG.minZ, UG.maxX, 0, UG.minZ, UG.maxX, 1.28, UG.minZ, RW, 1.28, UG.minZ, '#18202e');
+    // Overhead Tunnel Lintel Beam above the open Entry/Exit road (y = 3.75..C)
+    drawQuad3D(g, -RW, 3.75, UG.minZ, RW, 3.75, UG.minZ, RW, C, UG.minZ, -RW, C, UG.minZ, '#0d3f2b', '#00e676', 1.6);
+    if (proj3D(0, 4.12, UG.minZ + (State.gz < UG.minZ ? -0.15 : 0.15), t0) && t0[2] < 72) {
       const sc = Cam.fov / t0[2];
-      const sw = Math.max(46, Math.min(210, sc * 5.8)), sh = Math.max(16, Math.min(42, sc * 1.15));
-      g.fillStyle = '#075232'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-      g.strokeStyle = '#2cff88'; g.lineWidth = 2.0; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-      g.fillStyle = '#d4ffe8';
+      const sw = Math.max(54, Math.min(240, sc * 7.2)), sh = Math.max(15, Math.min(40, sc * 1.1));
+      const entering = State.gz < UG.minZ;
+      g.fillStyle = entering ? '#0a3560' : '#074f30'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.strokeStyle = entering ? '#3cf2ff' : '#00e676'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+      g.fillStyle = '#e6fff4';
       g.font = `900 ${Math.max(8, Math.min(14, (sh * 0.50) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
       g.textAlign = 'center'; g.textBaseline = 'middle';
-      g.fillText('🛣️ EXIT 出口 ↗ 返回干线', t0[0], t0[1], sw - 8);
+      g.fillText(entering ? `🅿️ B2 地下停车场 · 空位 ${countOpenUgBays()} ↓` : '🛣️ EXIT 出口通道 ↗ 返回干线', t0[0], t0[1], sw - 8);
       g.textAlign = 'left'; g.textBaseline = 'alphabetic';
     }
     // North Wall Banner: TESLA B2 UNDERGROUND SUPERCHARGER GARAGE
@@ -4161,7 +4256,6 @@
       for (let side = -1; side <= 1; side += 2) {
         const lx = side * 4.2;
         drawQuad3D(g, lx - 0.22, C - 0.14, lz - 1.6, lx + 0.22, C - 0.14, lz - 1.6, lx + 0.22, C - 0.14, lz + 1.6, lx - 0.22, C - 0.14, lz + 1.6, '#e8f7ff');
-        // Soft overhead LED bloom + subtle glossy epoxy floor reflection pool
         if (proj3D(lx, C - 0.14, lz, t0) && t0[2] < 55) {
           const r = Math.max(12, Math.min(54, (Cam.fov / t0[2]) * 1.45));
           g.globalAlpha = 0.26;
@@ -4175,26 +4269,23 @@
     // 5. Central Aisle Markings & Directional Arrows
     drawLine3D(g, -7.5, 0.02, UG.minZ + 1, -7.5, 0.02, 65.0, 'rgba(220, 236, 255, 0.42)', 1.5);
     drawLine3D(g,  7.5, 0.02, UG.minZ + 1,  7.5, 0.02, 65.0, 'rgba(220, 236, 255, 0.42)', 1.5);
-    for (let dz = 4; dz < 62; dz += 6.0) {
+    for (let dz = -2; dz < 62; dz += 6.0) {
       drawLine3D(g, 0, 0.02, dz, 0, 0.02, dz + 2.8, 'rgba(255, 212, 72, 0.58)', 1.7);
     }
-    for (let az = 12; az <= 54; az += 14.0) {
-      // Right lane forward arrow (▲)
+    for (let az = 8; az <= 54; az += 14.0) {
       drawLine3D(g, 3.2, 0.025, az - 1.4, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
       drawLine3D(g, 2.5, 0.025, az + 0.7, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
       drawLine3D(g, 3.9, 0.025, az + 0.7, 3.2, 0.025, az + 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
-      // Left lane return arrow (▼)
-      drawLine3D(g, -3.2, 0.025, az + 1.4, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
-      drawLine3D(g, -3.9, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
-      drawLine3D(g, -2.5, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(210, 232, 255, 0.46)', 2.0);
+      drawLine3D(g, -3.2, 0.025, az + 1.4, -3.2, 0.025, az - 1.6, 'rgba(140, 255, 195, 0.50)', 2.0);
+      drawLine3D(g, -3.9, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(140, 255, 195, 0.50)', 2.0);
+      drawLine3D(g, -2.5, 0.025, az - 0.7, -3.2, 0.025, az - 1.6, 'rgba(140, 255, 195, 0.50)', 2.0);
     }
 
-    // 6. All 21 Painted Parking Bays + Wheel Stops + Overhead Green/Red Availability LEDs!
+    // 6. All 21 Painted Parking Bays + Wheel Stops + Realistic Ceiling-Mounted Optical Green/Red Bay Indicator Fixtures!
     for (let i = 0; i < UG.bays.length; i++) {
       const b = UG.bays[i];
       const bc = Math.cos(b.yaw), bs = Math.sin(b.yaw);
       const hw = b.w * 0.5, hd = b.d * 0.5;
-      // 4 world floor corners of bay: FL(-hw,-hd), FR(+hw,-hd), BR(+hw,+hd), BL(-hw,+hd)
       const flx = b.x - hw * bc - hd * bs, flz = b.z + hw * bs - hd * bc;
       const frx = b.x + hw * bc - hd * bs, frz = b.z - hw * bs - hd * bc;
       const brx = b.x + hw * bc + hd * bs, brz = b.z - hw * bs + hd * bc;
@@ -4202,15 +4293,15 @@
 
       const isParked = (State.ugParkedBay === b);
       const isAlign = (State.ugAlignedBay === b);
-      let fillCol = b.occ ? 'rgba(12, 16, 26, 0.25)' : 'rgba(44, 255, 136, 0.08)';
+      let fillCol = b.occ ? 'rgba(12, 16, 26, 0.25)' : 'rgba(0, 230, 118, 0.07)';
       let lineCol = b.occ ? 'rgba(180, 198, 224, 0.55)' : '#dbeafe';
       if (b.vip) {
-        fillCol = isParked ? 'rgba(44, 255, 136, 0.36)' : 'rgba(255, 212, 72, 0.22)';
-        lineCol = isParked ? '#2cff88' : '#ffd84d';
+        fillCol = isParked ? 'rgba(0, 230, 118, 0.36)' : 'rgba(255, 212, 72, 0.22)';
+        lineCol = isParked ? '#00e676' : '#ffd84d';
       } else if (isParked) {
-        fillCol = 'rgba(44, 255, 136, 0.34)'; lineCol = '#2cff88';
+        fillCol = 'rgba(0, 230, 118, 0.34)'; lineCol = '#00e676';
       } else if (isAlign) {
-        fillCol = 'rgba(44, 255, 136, 0.24)'; lineCol = '#5dff9e';
+        fillCol = 'rgba(0, 230, 118, 0.24)'; lineCol = '#4dff9e';
       } else if (b.supercharger && !b.occ) {
         fillCol = 'rgba(60, 242, 255, 0.13)'; lineCol = '#7ef5ff';
       }
@@ -4232,39 +4323,58 @@
         const fsz = Math.max(7, Math.min(13, (sc * 0.36) | 0));
         g.font = `900 ${fsz}px "Segoe UI", sans-serif`;
         g.textAlign = 'center'; g.textBaseline = 'middle';
-        g.fillStyle = b.vip ? '#fff2a6' : (isAlign || isParked ? '#5dff9e' : (b.occ ? 'rgba(200,214,235,0.45)' : 'rgba(232,246,255,0.82)'));
+        g.fillStyle = b.vip ? '#fff2a6' : (isAlign || isParked ? '#4dff9e' : (b.occ ? 'rgba(200,214,235,0.45)' : 'rgba(232,246,255,0.82)'));
         g.fillText(b.vip ? '🅿 VVA' : b.id, t0[0], t0[1]);
         g.textAlign = 'left'; g.textBaseline = 'alphabetic';
       }
 
-      // Overhead Parking Availability LED Indicator (GREEN = Empty, RED = Occupied, GOLD = VVA VIP!)
-      const ledX = b.x - (hd - 0.4) * bs, ledZ = b.z - (hd - 0.4) * bc;
-      if (proj3D(ledX, 3.85, ledZ, t0) && t0[2] < 64) {
+      // Realistic Ceiling-Mounted Ultrasonic Parking Indicator Module (Conduit Stem + Aluminum Housing + Optical LED Dome + Halo!)
+      const ledX = b.x - (hd - 0.45) * bs, ledZ = b.z - (hd - 0.45) * bc;
+      if (proj3D(ledX, 3.88, ledZ, t0) && t0[2] < 64) {
         const sc = Cam.fov / t0[2];
-        const rad = Math.max(2.2, Math.min(6.2, sc * 0.13));
-        const ledCol = b.occ ? '#ff3548' : (b.vip ? '#ffd84d' : '#2cff88');
-        g.fillStyle = ledCol;
-        g.beginPath(); g.arc(t0[0], t0[1], rad, 0, Math.PI * 2); g.fill();
-        if (t0[2] < 42) {
-          g.globalAlpha = 0.42;
-          const gr = rad * 3.8;
-          g.drawImage(b.occ ? GlowCache.red : (b.vip ? GlowCache.amber : GlowCache.cyan), t0[0] - gr, t0[1] - gr, gr * 2, gr * 2);
+        const rad = Math.max(2.0, Math.min(6.4, sc * 0.14));
+        // Thin metallic suspension conduit from concrete ceiling down to sensor module
+        if (t0[2] < 40 && proj3D(ledX, C, ledZ, t1)) {
+          g.strokeStyle = '#475569'; g.lineWidth = Math.max(1.0, sc * 0.045);
+          g.beginPath(); g.moveTo(t1[0], t1[1]); g.lineTo(t0[0], t0[1] - rad * 0.7); g.stroke();
+        }
+        // Dark metallic sensor housing collar above the optical dome
+        const hwBox = Math.max(3.0, rad * 1.45), hhBox = Math.max(1.8, rad * 0.7);
+        g.fillStyle = '#1e293b';
+        g.fillRect(t0[0] - hwBox, t0[1] - rad - hhBox * 0.6, hwBox * 2, hhBox);
+        // Optical LED diffuser dome: realistic cool traffic-emerald green / crimson red / gold VIP
+        const rimCol = b.occ ? '#b91c1c' : (b.vip ? '#d97706' : '#059669');
+        const mainCol = b.occ ? '#ff2e44' : (b.vip ? '#ffd84d' : '#00e676');
+        const coreCol = b.occ ? '#ffd6dc' : (b.vip ? '#fff8cc' : '#dcfff0');
+        g.fillStyle = rimCol;
+        g.beginPath(); g.arc(t0[0], t0[1], rad * 1.12, 0, Math.PI * 2); g.fill();
+        g.fillStyle = mainCol;
+        g.beginPath(); g.arc(t0[0], t0[1], rad * 0.88, 0, Math.PI * 2); g.fill();
+        g.fillStyle = coreCol;
+        g.beginPath(); g.arc(t0[0], t0[1] - rad * 0.15, rad * 0.42, 0, Math.PI * 2); g.fill();
+        if (t0[2] < 46) {
+          g.globalCompositeOperation = 'lighter';
+          g.globalAlpha = b.occ ? 0.42 : 0.48;
+          const gr = rad * 4.4;
+          g.drawImage(b.occ ? GlowCache.red : (b.vip ? GlowCache.amber : GlowCache.green), t0[0] - gr, t0[1] - gr, gr * 2, gr * 2);
+          g.globalCompositeOperation = 'source-over';
           g.globalAlpha = 1;
         }
       }
     }
 
-    // 7. Player Headlight Beam Cone on Glossy Underground Floor
+    // 7. Player Headlight Beam Cone on Glossy Underground Floor / Sloped Ramp
     const ls = State.lightShow, lsStep = State.lightShowStep & 7;
     if (!isCockpit) {
       const highOn = State.highBeam || State.beamTimer > 0 || (ls && (lsStep === 0 || lsStep === 2 || lsStep === 5));
       const coneLen = highOn ? 18 : 12, coneW = highOn ? 3.4 : 2.3;
       const fx = State.gx + sy * 2.1, fz = State.gz + cy * 2.1;
+      const fy0 = ugRampY(fz) + 0.04, fy1 = ugRampY(fz + cy * coneLen) + 0.04;
       drawQuad3D(g,
-        fx - cy * 0.85, 0.04, fz + sy * 0.85,
-        fx + cy * 0.85, 0.04, fz - sy * 0.85,
-        fx + sy * coneLen + cy * coneW, 0.04, fz + cy * coneLen - sy * coneW,
-        fx + sy * coneLen - cy * coneW, 0.04, fz + cy * coneLen + sy * coneW,
+        fx - cy * 0.85, fy0, fz + sy * 0.85,
+        fx + cy * 0.85, fy0, fz - sy * 0.85,
+        fx + sy * coneLen + cy * coneW, fy1, fz + cy * coneLen - sy * coneW,
+        fx + sy * coneLen - cy * coneW, fy1, fz + cy * coneLen + sy * coneW,
         highOn ? 'rgba(210, 242, 255, 0.24)' : 'rgba(195, 232, 255, 0.14)'
       );
     }
@@ -4310,7 +4420,7 @@
         const showRev = ls ? (lsStep === 3 || lsStep === 7) : (State.gear === 'R');
         const showSigL = ls ? (lsStep === 1 || lsStep === 2 || lsStep === 6) : (State.sigL || State.hazard);
         const showSigR = ls ? (lsStep === 4 || lsStep === 5 || lsStep === 6) : (State.sigR || State.hazard);
-        drawPhotoTesla(g, State.gx, 0, State.gz, State.gYaw, State.roll, State.pitch, pCar, pPal, {
+        drawPhotoTesla(g, State.gx, carY, State.gz, State.gYaw, State.roll, State.pitch + slopePitch * 0.25, pCar, pPal, {
           isPlayer: true, lod: 0, brk: showBrk, rev: showRev, sigL: showSigL, sigR: showSigR,
           sigGlow: ls ? 1 : State.sigGlow, isHaz: ls || State.hazard, seq: State.sigStep,
           nitro: false, rain: false, night: true, steer: State.steer
@@ -4531,55 +4641,36 @@
       g.fillStyle = band ? wCfg.shA : wCfg.shB;
       g.beginPath(); g.moveTo(f.sx - fBarL, fy); g.lineTo(f.sx + fBarR, fy); g.lineTo(n.sx + nBarR, ny + 1); g.lineTo(n.sx - nBarL, ny + 1); g.closePath(); g.fill();
 
-      // 🅿️ Drive-In Roadside 3D Tesla Parking Plaza Concrete Apron + Painted Parking Bays + Personal VVA VIP Bay!
+      // 🅿️ Right-Hand Paved Highway Off-Ramp Slip Road descending to the B2 Underground Parking Garage (zero roadside parking bays!)
       if (exRF > 0.25 || exRN > 0.25) {
-        // Paved light-slate concrete parking plaza surface extending seamlessly to the right!
-        g.fillStyle = band ? '#3c4557' : '#363f4f';
+        const pSlotF = plazaSlotAt(f.s);
+        const pRel = pSlotF >= 0 ? (f.s - (PLAZA_OFF + pSlotF * PLAZA_STEP)) : -1;
+        // Paved asphalt off-ramp lane smoothly diverging to the right, darkening as it approaches the underground tunnel mouth (pRel 46..72m)
+        const inMouth = pRel >= 48 && pRel <= 74;
+        g.fillStyle = inMouth ? (band ? '#1b2230' : '#161c28') : (band ? '#2f3747' : '#293040');
         g.beginPath(); g.moveTo(f.sx + f.hw, fy); g.lineTo(f.sx + fBarR, fy); g.lineTo(n.sx + nBarR, ny + 1); g.lineTo(n.sx + n.hw, ny + 1); g.closePath(); g.fill();
 
-        const pSlotF = plazaSlotAt(f.s);
         if (pSlotF >= 0) {
-          const pRel = f.s - (PLAZA_OFF + pSlotF * PLAZA_STEP);
-          // 4 Painted Parking Bays along lat = 15.2 .. 20.4m (Bay #1: 50..62m, Bay #2 VVA VIP: 69..83m, Bay #3: 90..102m, Bay #4: 109..121m)
-          const inVvaZone = pRel >= VVA_BAY_REL - 7.5 && pRel <= VVA_BAY_REL + 7.5;
-          const inStdBay = (pRel >= 48 && pRel <= 61) || (pRel >= 91 && pRel <= 104) || (pRel >= 110 && pRel <= 122);
-          if (inVvaZone || inStdBay) {
-            const bInF = f.sc * 14.6, bOutF = f.sc * 20.6, bInN = n.sc * 14.6, bOutN = n.sc * 20.6;
-            if (inVvaZone) {
-              // Glowing Emerald-Cyan VIP Surface for Personal "VVA 专用车位"!
-              g.fillStyle = State.parkedInVva ? 'rgba(44, 255, 136, 0.42)' : 'rgba(18, 124, 148, 0.56)';
-              g.beginPath(); g.moveTo(f.sx + bInF, fy); g.lineTo(f.sx + bOutF, fy); g.lineTo(n.sx + bOutN, ny + 1); g.lineTo(n.sx + bInN, ny + 1); g.closePath(); g.fill();
-              // Glowing Gold/Cyan Side Border Stripes
-              const bwF = Math.max(1.4, f.sc * 0.24), bwN = Math.max(1.4, n.sc * 0.24);
-              g.fillStyle = State.parkedInVva ? '#2cff88' : '#ffd84d';
-              g.beginPath(); g.moveTo(f.sx + bInF, fy); g.lineTo(f.sx + bInF + bwF, fy); g.lineTo(n.sx + bInN + bwN, ny + 1); g.lineTo(n.sx + bInN, ny + 1); g.closePath(); g.fill();
-              g.beginPath(); g.moveTo(f.sx + bOutF - bwF, fy); g.lineTo(f.sx + bOutF, fy); g.lineTo(n.sx + bOutN, ny + 1); g.lineTo(n.sx + bOutN - bwN, ny + 1); g.closePath(); g.fill();
-              // Paint crisp "VVA 专用" ground lettering right on the VIP bay asphalt!
-              if (Math.abs(pRel - VVA_BAY_REL) < 2.2 && f.dz < 115 && f.sc > 4.5) {
-                const bx = (f.sx + bInF + f.sx + bOutF) * 0.5;
-                g.fillStyle = '#fff5ad';
-                g.font = `900 ${Math.min(18, Math.max(8, (f.sc * 0.85) | 0))}px "Segoe UI", "PingFang SC", sans-serif`;
-                g.textAlign = 'center'; g.fillText('🅿 VVA 专用', bx, (fy + ny) * 0.5 + 3); g.textAlign = 'left';
-              }
-            } else {
-              // Standard Parking Bay white paint lines
-              g.fillStyle = 'rgba(255, 255, 255, 0.08)';
-              g.beginPath(); g.moveTo(f.sx + bInF, fy); g.lineTo(f.sx + bOutF, fy); g.lineTo(n.sx + bOutN, ny + 1); g.lineTo(n.sx + bInN, ny + 1); g.closePath(); g.fill();
-              const bwF = Math.max(1.0, f.sc * 0.16), bwN = Math.max(1.0, n.sc * 0.16);
-              g.fillStyle = '#dbe6f5';
-              g.beginPath(); g.moveTo(f.sx + bInF, fy); g.lineTo(f.sx + bInF + bwF, fy); g.lineTo(n.sx + bInN + bwN, ny + 1); g.lineTo(n.sx + bInN, ny + 1); g.closePath(); g.fill();
-            }
+          // Crisp white/cyan exit gore chevrons separating main highway from off-ramp (pRel 8..44m)
+          if (pRel >= 8 && pRel <= 46 && band) {
+            const gInF = f.hw, gOutF = f.hw + Math.min(f.sc * 1.4, (fBarR - f.hw) * 0.28);
+            const gInN = n.hw, gOutN = n.hw + Math.min(n.sc * 1.4, (nBarR - n.hw) * 0.28);
+            g.fillStyle = 'rgba(224, 244, 255, 0.72)';
+            g.beginPath(); g.moveTo(f.sx + gInF, fy); g.lineTo(f.sx + gOutF, fy); g.lineTo(n.sx + gOutN, ny + 1); g.lineTo(n.sx + gInN, ny + 1); g.closePath(); g.fill();
           }
-          // Horizontal bay divider white bars + front wheel stop curb
-          const bayMarks = [48, 61, 68.5, 83.5, 91, 104, 110, 122];
-          const nRel = n.s - (PLAZA_OFF + pSlotF * PLAZA_STEP);
-          for (let bm = 0; bm < bayMarks.length; bm++) {
-            const mS = bayMarks[bm];
-            if (nRel <= mS && pRel > mS) {
-              const isVip = (mS === 68.5 || mS === 83.5);
-              g.fillStyle = isVip ? '#ffd84d' : '#e6eefc';
-              g.fillRect(f.sx + f.sc * 14.5, fy - 1.5, f.sc * 6.2, Math.max(2, f.sc * 0.24));
-            }
+          // Low concrete ramp divider island separating main highway from the descending underground tunnel ramp (pRel 44..72m)
+          if (pRel >= 44 && pRel <= 74) {
+            const cInF = f.hw + f.sc * 0.2, cOutF = f.hw + f.sc * 0.95;
+            const cInN = n.hw + n.sc * 0.2, cOutN = n.hw + n.sc * 0.95;
+            g.fillStyle = band ? '#eab308' : '#1e2636';
+            g.beginPath(); g.moveTo(f.sx + cInF, fy); g.lineTo(f.sx + cOutF, fy); g.lineTo(n.sx + cOutN, ny + 1); g.lineTo(n.sx + cInN, ny + 1); g.closePath(); g.fill();
+          }
+          // Painted off-ramp guide text on the asphalt road ("↘ B2 地下车库")
+          if (Math.abs(pRel - 30) < 2.2 && f.dz < 115 && f.sc > 4.2) {
+            const bx = f.sx + (f.hw + fBarR) * 0.52;
+            g.fillStyle = '#a8f8ff';
+            g.font = `900 ${Math.min(16, Math.max(8, (f.sc * 0.72) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
+            g.textAlign = 'center'; g.fillText('↘ B2 地下车库', bx, (fy + ny) * 0.5 + 3); g.textAlign = 'left';
           }
         }
       }
@@ -4847,24 +4938,54 @@
         }
       }
 
-      // 🅿️ 3D Underground Parking Garage Ramp Entrance Portal on Right Shoulder (zero roadside bays!)
+      // 🅿️ 3D Highway Off-Ramp Sign & Full-Width Concrete B2 Underground Garage Tunnel Portal Arch!
       const pSlotObj = plazaSlotAt(f.s);
       if (pSlotObj >= 0 && i > 1) {
         const pBaseS = PLAZA_OFF + pSlotObj * PLAZA_STEP;
         const pRelF = f.s - pBaseS, pRelN = n.s - pBaseS;
-        // 1. Underground Garage Ramp Overhead Portal Sign & Descending Tunnel Arch at pRel = 14m
-        if (pRelN <= 14 && pRelF > 14 && f.dz < 185) {
-          const rxP = f.wx + f.ct * 11.4, rzP = f.dz - f.st * 11.4;
-          // Dark concrete ramp tunnel portal box on right embankment + yellow-black clearance beam
-          draw3DPrism(g, rxP, f.wy, rzP, f.theta, 2.8, 3.2, 2.8, 3.2, 0, 4.4, '#242f42', '#101622', '#1b2434');
-          draw3DPrism(g, rxP, f.wy, rzP - 3.25, f.theta, 2.6, 0.25, 2.6, 0.25, 3.3, 3.85, '#eab308', '#facc15', '#b45309');
-          if (proj3D(rxP, f.wy + 4.95, rzP - 0.35, t0)) {
-            const sw = Math.max(30, f.sc * 6.2), sh = Math.max(13, f.sc * 2.05);
+        // 1. Advance Highway Exit Signpost at off-ramp divergence (pRel = 12m)
+        if (pRelN <= 12 && pRelF > 12 && f.dz < 190) {
+          const sxP = f.wx + f.ct * 10.6, szP = f.dz - f.st * 10.6;
+          draw3DPrism(g, sxP, f.wy, szP, f.theta, 0.20, 0.20, 0.20, 0.20, 0, 5.2, '#b8c7dc', '#6b7d99', '#455266');
+          if (proj3D(sxP, f.wy + 4.85, szP - 0.25, t0)) {
+            const sw = Math.max(30, f.sc * 5.8), sh = Math.max(12, f.sc * 1.9);
             g.fillStyle = '#0c4b8f'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
-            g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+            g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 44) {
-              g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.44) | 0))}px "PingFang SC", sans-serif`;
-              g.textAlign = 'center'; g.fillText('🅿️ B2 地下停车场入口 ↘', t0[0], t0[1] + sh * 0.16, Math.max(14, sw - 6)); g.textAlign = 'left';
+              g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.45) | 0))}px "PingFang SC", sans-serif`;
+              g.textAlign = 'center'; g.fillText('🅿️ 右侧下匝道 · B2 地库 ↘', t0[0], t0[1] + sh * 0.16, Math.max(14, sw - 6)); g.textAlign = 'left';
+            }
+          }
+        }
+        // 2. Full-Width Concrete Underground Garage Tunnel Portal Arch spanning the entire off-ramp road (lat = 8.4..14.8m, pRel = 54m)!
+        if (pRelN <= 54 && pRelF > 54 && f.dz < 195) {
+          const cLat = 11.6;
+          const lxP = f.wx + f.ct * 8.35,  lzP = f.dz - f.st * 8.35;
+          const rxP = f.wx + f.ct * 14.85, rzP = f.dz - f.st * 14.85;
+          const mxP = f.wx + f.ct * cLat,  mzP = f.dz - f.st * cLat;
+          // Dark recessed descending tunnel throat framed cleanly behind the concrete portal arch
+          if (proj3D(lxP, f.wy, lzP, t0) && proj3D(rxP, f.wy, rzP, t1) && proj3D(rxP, f.wy + 3.65, rzP, t2) && proj3D(lxP, f.wy + 3.65, lzP, t3)) {
+            drawQuad(g, t0, t1, t2, t3, '#0b101b');
+            // Subtle warm/cool interior tunnel lights descending into the basement throat
+            const midX = (t0[0] + t1[0]) * 0.5, topY = (t2[1] + t3[1]) * 0.5, botY = (t0[1] + t1[1]) * 0.5;
+            const tw = Math.abs(t1[0] - t0[0]);
+            g.fillStyle = '#d8f6ff';
+            g.fillRect(midX - tw * 0.24, topY + (botY - topY) * 0.14, tw * 0.48, Math.max(1.5, f.sc * 0.14));
+            g.fillRect(midX - tw * 0.16, topY + (botY - topY) * 0.32, tw * 0.32, Math.max(1.2, f.sc * 0.10));
+          }
+          // Left & Right Concrete Portal Retaining Walls + Overhanging Concrete Lintel Beam + Yellow-Black Clearance Bar
+          draw3DPrism(g, lxP, f.wy, lzP, f.theta, 0.48, 3.8, 0.48, 3.8, 0, 4.75, '#4b596e', '#2f3a4d', '#1e2636');
+          draw3DPrism(g, rxP, f.wy, rzP, f.theta, 0.48, 3.8, 0.48, 3.8, 0, 4.75, '#4b596e', '#2f3a4d', '#1e2636');
+          draw3DPrism(g, mxP, f.wy, mzP, f.theta, 3.72, 3.8, 3.72, 3.8, 3.65, 4.75, '#596880', '#38455a', '#242e40');
+          draw3DPrism(g, mxP, f.wy, mzP - 3.85, f.theta, 3.30, 0.16, 3.30, 0.16, 3.40, 3.72, '#eab308', '#facc15', '#b45309');
+          // Illuminated Overhead B2 Underground Carpark Gantry Sign + Live Green Open Bays Counter!
+          if (proj3D(mxP, f.wy + 4.35, mzP - 3.95, t0)) {
+            const sw = Math.max(36, f.sc * 6.8), sh = Math.max(14, f.sc * 1.95);
+            g.fillStyle = '#09396b'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+            g.strokeStyle = '#00e676'; g.lineWidth = 1.8; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
+            if (sw > 46) {
+              g.fillStyle = '#e8fff3'; g.font = `900 ${Math.min(13, Math.max(7, (sh * 0.46) | 0))}px "PingFang SC", sans-serif`;
+              g.textAlign = 'center'; g.fillText(`🅿️ B2 地下停车场 · 空位 ${countOpenUgBays()} ↘`, t0[0], t0[1] + sh * 0.16, Math.max(16, sw - 8)); g.textAlign = 'left';
             }
           }
         }
@@ -4948,7 +5069,7 @@
         }
       }
 
-      // 🚦 3D Overhead Real Road Traffic Light Gantry (红绿灯龙门架 + 红黄绿三色发光灯组 + 倒计时!)
+      // 🚦 Photorealistic 3D Overhead Hong Kong Traffic Light Gantry (反光背板 + 遮阳罩 + 菲涅尔光学LED灯组 + 路面反光 + 倒计时!)
       if (f.s > TL_OFF - 2 && Math.floor((f.s - TL_OFF) / TL_STEP) !== Math.floor((n.s - TL_OFF) / TL_STEP) && i > 1) {
         const tlSlot = Math.floor((f.s - TL_OFF) / TL_STEP);
         const tl = getTrafficLightAt(tlSlot, State.time);
@@ -4958,37 +5079,84 @@
         draw3DPrism(g, f.wx, f.wy, f.dz, f.theta, 10.1, 0.24, 10.1, 0.24, 6.45, 6.95, '#c4d2e6', '#7b8da8', '#48566b');
         if (f.dz < 195) {
           const pods = [-4.2, 0, 4.2];
+          const actIdx = tl.phase === 'R' ? 0 : (tl.phase === 'Y' ? 1 : 2);
+          // Realistic signal colors: crimson red, warm amber, authentic cool traffic-signal emerald green!
+          const rims  = ['#b91c1c', '#b45309', '#047857'];
+          const mains = ['#ff2438', '#ffb703', '#00e676'];
+          const cores = ['#ffd6db', '#fff3c4', '#d8fff0'];
+          const dims  = ['#24090d', '#241c06', '#072215'];
+          const glows = [GlowCache.red, GlowCache.amber, GlowCache.green];
           for (let pi = 0; pi < 3; pi++) {
             const pLat = pods[pi];
             if (proj3D(f.wx + f.ct * pLat, f.wy + 6.45, f.dz - f.st * pLat - 0.28, t0)) {
-              const bw = Math.max(12, f.sc * 2.1), bh = Math.max(5, f.sc * 0.85);
-              g.fillStyle = '#121620'; g.fillRect(t0[0] - bw * 0.5, t0[1] - bh * 0.5, bw, bh);
-              g.strokeStyle = '#536480'; g.lineWidth = 1.0; g.strokeRect(t0[0] - bw * 0.5, t0[1] - bh * 0.5, bw, bh);
-              const lr = Math.max(2.0, bh * 0.34);
-              const cols = ['#ff2b3d', '#ffbe1a', '#2cff75'];
-              const dims = ['#3d1218', '#3d2f0c', '#103b22'];
-              const glows = [GlowCache.red, GlowCache.amber, GlowCache.green];
-              const actIdx = tl.phase === 'R' ? 0 : (tl.phase === 'Y' ? 1 : 2);
+              const bw = Math.max(15, f.sc * 2.45), bh = Math.max(6.5, f.sc * 1.02);
+              const bx = t0[0] - bw * 0.5, by = t0[1] - bh * 0.5;
+              // Outer high-contrast white/silver reflective HK backing border plate (背板)
+              g.fillStyle = '#0c0f16'; g.fillRect(bx - 2, by - 2, bw + 4, bh + 4);
+              g.strokeStyle = 'rgba(232, 240, 252, 0.85)'; g.lineWidth = Math.max(1.0, Math.min(2.0, bh * 0.08));
+              g.strokeRect(bx - 1.5, by - 1.5, bw + 3, bh + 3);
+              // Matte dark anodized signal pod housing
+              g.fillStyle = '#141923'; g.fillRect(bx, by, bw, bh);
+              const lr = Math.max(2.2, bh * 0.35);
               for (let li = 0; li < 3; li++) {
-                const lx = t0[0] + (li - 1) * (bw * 0.30), ly = t0[1];
-                g.fillStyle = li === actIdx ? cols[li] : dims[li];
-                g.beginPath(); g.arc(lx, ly, lr, 0, Math.PI * 2); g.fill();
+                const lx = t0[0] + (li - 1) * (bw * 0.305), ly = t0[1] + bh * 0.03;
+                // Curved black metal sun visor / hood shading top half of each lens (遮阳罩)
+                g.fillStyle = '#07090e';
+                g.beginPath(); g.arc(lx, ly - lr * 0.18, lr * 1.18, Math.PI, Math.PI * 2); g.fill();
+                // Dark bezel recess ring
+                g.fillStyle = '#0a0d14';
+                g.beginPath(); g.arc(lx, ly, lr * 1.05, 0, Math.PI * 2); g.fill();
                 if (li === actIdx) {
-                  const gr = Math.max(10, lr * 4.2);
-                  g.globalCompositeOperation = 'lighter'; g.globalAlpha = 0.85;
+                  // Multi-layered realistic optical Fresnel LED traffic signal lens
+                  g.fillStyle = rims[li];
+                  g.beginPath(); g.arc(lx, ly, lr, 0, Math.PI * 2); g.fill();
+                  g.fillStyle = mains[li];
+                  g.beginPath(); g.arc(lx, ly, lr * 0.84, 0, Math.PI * 2); g.fill();
+                  // Micro-LED diode texture speckles when close
+                  if (lr >= 4.2) {
+                    g.fillStyle = 'rgba(0, 0, 0, 0.16)';
+                    g.fillRect(lx - lr * 0.55, ly - 0.6, lr * 1.1, 1.0);
+                    g.fillRect(lx - 0.5, ly - lr * 0.55, 1.0, lr * 1.1);
+                  }
+                  // Luminous white-tinted optical hot center
+                  g.fillStyle = cores[li];
+                  g.beginPath(); g.arc(lx, ly - lr * 0.10, lr * 0.42, 0, Math.PI * 2); g.fill();
+                  // Layered optical bloom halo (green uses emerald + whisper of cool cyan for authentic real-world traffic LED color!)
+                  const gr = Math.max(11, lr * 4.6);
+                  g.globalCompositeOperation = 'lighter';
+                  g.globalAlpha = wCfg.glow === 2 ? 0.92 : 0.72;
                   g.drawImage(glows[li], lx - gr, ly - gr, gr * 2, gr * 2);
+                  if (li === 2) {
+                    g.globalAlpha = 0.28;
+                    g.drawImage(GlowCache.cyan, lx - gr * 0.75, ly - gr * 0.75, gr * 1.5, gr * 1.5);
+                  }
                   g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+                } else {
+                  // Smoked unlit glass lens + subtle curved rim reflection
+                  g.fillStyle = dims[li];
+                  g.beginPath(); g.arc(lx, ly, lr * 0.92, 0, Math.PI * 2); g.fill();
+                  g.strokeStyle = 'rgba(255, 255, 255, 0.14)'; g.lineWidth = 0.8;
+                  g.beginPath(); g.arc(lx, ly, lr * 0.62, -2.5, -0.8); g.stroke();
                 }
               }
             }
           }
-          // Digital countdown LED timer right next to center traffic light pod
-          if (f.dz < 130 && proj3D(f.wx + f.ct * 2.1, f.wy + 6.45, f.dz - f.st * 2.1 - 0.30, t0)) {
-            const cw = Math.max(12, f.sc * 0.95), ch = Math.max(10, f.sc * 0.85);
-            g.fillStyle = '#0c1018'; g.fillRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
-            g.fillStyle = tl.phase === 'R' ? '#ff4055' : (tl.phase === 'Y' ? '#ffcf38' : '#2cff88');
-            g.font = `900 ${Math.min(13, Math.max(7, (ch * 0.78) | 0))}px "Courier New", monospace`;
-            g.textAlign = 'center'; g.fillText(String(tl.rem), t0[0], t0[1] + ch * 0.28); g.textAlign = 'left';
+          // Subtle realistic green/red/amber light reflection pool cast onto road asphalt beneath the gantry!
+          if (i < 38 && proj3D(f.wx, f.wy + 0.05, f.dz, t0)) {
+            const pr = Math.max(24, f.sc * 5.2);
+            g.globalCompositeOperation = 'lighter';
+            g.globalAlpha = wCfg.rain ? 0.34 : (wCfg.glow === 2 ? 0.24 : 0.11);
+            g.drawImage(glows[actIdx], t0[0] - pr, t0[1] - pr * 0.20, pr * 2, pr * 0.40);
+            g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
+          }
+          // Framed 2-digit digital LED countdown timer box beside center signal pod
+          if (f.dz < 135 && proj3D(f.wx + f.ct * 2.15, f.wy + 6.45, f.dz - f.st * 2.15 - 0.30, t0)) {
+            const cw = Math.max(14, f.sc * 1.15), ch = Math.max(11, f.sc * 0.98);
+            g.fillStyle = '#090c12'; g.fillRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
+            g.strokeStyle = '#3c4a62'; g.lineWidth = 1.1; g.strokeRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
+            g.fillStyle = tl.phase === 'R' ? '#ff3b4f' : (tl.phase === 'Y' ? '#ffcf38' : '#00e676');
+            g.font = `900 ${Math.min(14, Math.max(7, (ch * 0.76) | 0))}px "Courier New", monospace`;
+            g.textAlign = 'center'; g.fillText(String(tl.rem).padStart(2, '0'), t0[0], t0[1] + ch * 0.27); g.textAlign = 'left';
           }
         }
       }
@@ -6228,11 +6396,11 @@
     Audio8.lastJoint = -1; resetTraffic(); updateModeVis(); syncBtns();
     Audio8.beep([440, 554, 659, 880], 0.055, 'square', 0.08);
     if (State.mode === 'kids') {
-      addPopup('🧸 小朋友模式 · 前方有红绿灯与 VVA 专用停车场，下方可挂 P/R/N/D 挡！', '#ffe866', 66);
+      addPopup('🧸 小朋友模式 · 右侧可挂 P/R/N/D 挡，前方可下匝道进 B2 地下车库！', '#ffe866', 66);
     } else if (State.throttleMode === 'auto') {
-      addPopup('🚦 前方有红绿灯与右侧「VVA 专用停车场」，下方支持 P·R·N·D 挂挡！', '#2cff88', 68);
+      addPopup('🚦 前方有红绿灯与右侧「B2 地下停车场」匝道，右侧支持 P·R·N·D 挂挡！', '#2cff88', 68);
     } else {
-      addPopup('🚦 注意路口红绿灯，右侧可进停车场停入 VVA 专用车位！', '#2cff88', 68);
+      addPopup('🚦 注意路口红绿灯，右侧下匝道可进入 B2 地下停车场自由停车！', '#2cff88', 68);
     }
   }
   function showGameOver(title) {
