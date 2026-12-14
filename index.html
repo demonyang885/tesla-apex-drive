@@ -90,6 +90,36 @@
   #eventBanner { display: none; background: rgba(46, 20, 8, 0.92); border: 1.5px solid #ff9922; border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #ffe4a8; align-items: center; gap: 6px; }
   #eventBanner.emerg { background: rgba(48, 10, 26, 0.92); border-color: #ff3b6b; color: #ffd4e2; }
   #eventBanner.tunnel { background: rgba(10, 24, 48, 0.90); border-color: #3cf2ff; color: #bdf6ff; }
+  #eventBanner.speedcam { background: rgba(54, 24, 6, 0.92); border-color: #ff8c1a; color: #ffe4b5; }
+  #eventBanner.speedcam-ok { background: rgba(8, 42, 24, 0.90); border-color: #2cff88; color: #c4ffe0; }
+  #policeBanner {
+    display: none; flex-direction: column; align-items: center; gap: 3px;
+    background: rgba(34, 8, 24, 0.94); border: 2px solid #ff2e44; border-radius: 8px;
+    padding: 3px 12px; font-size: 11.5px; font-weight: 900; color: #ffe0e6; min-width: 280px;
+  }
+  #policeBanner.blue { border-color: #38b6ff; background: rgba(8, 22, 52, 0.94); }
+  .pol-bar { width: 100%; height: 5px; background: #141926; border: 1px solid rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
+  #policeBarFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffbe1a, #ff2e44); }
+  /* Authentic Hong Kong Circular Red-Rim Speed Limit Sign tucked neatly left of #segLabel */
+  #speedLimitSign {
+    display: none; position: fixed; top: 86px; left: 8px; z-index: 23; pointer-events: none;
+    width: 34px; height: 34px; border-radius: 50%; background: #f8fbff; border: 4px solid #e11d38;
+    box-shadow: 2px 2px 0 rgba(0,0,0,0.7); color: #0f172a; font-family: "Segoe UI", Arial, sans-serif;
+    font-size: 12.5px; font-weight: 900; align-items: center; justify-content: center;
+  }
+  #speedLimitSign.over { background: #ffe5e8; border-color: #ff243c; color: #b80c20; }
+  /* Realistic HK Police Speed Camera Flash Snapshot Citation Card (auto-fades after 3.4s, zero car occlusion!) */
+  #ticketCard {
+    display: none; position: fixed; top: 126px; left: 8px; z-index: 26; pointer-events: none;
+    width: 204px; background: #f4f7fc; color: #0f172a; border: 2px solid #e11d38; border-radius: 6px;
+    box-shadow: 4px 4px 0 rgba(0,0,0,0.75); padding: 6px 8px; font-family: "Courier New", monospace;
+    flex-direction: column; gap: 3px;
+  }
+  .tk-hd { display: flex; justify-content: space-between; align-items: center; font-size: 9px; font-weight: 900; color: #b91c1c; border-bottom: 1px dashed #94a3b8; padding-bottom: 2px; }
+  .tk-stamp { background: #e11d38; color: #fff; padding: 0 4px; border-radius: 2px; font-size: 8px; }
+  .tk-row { display: flex; justify-content: space-between; font-size: 10px; font-weight: 800; }
+  .tk-plate { background: #dcfce7; border: 1px solid #16a34a; color: #052e16; padding: 0 5px; font-weight: 900; border-radius: 2px; }
+  .tk-fine { font-size: 10.5px; font-weight: 900; color: #b91c1c; text-align: right; border-top: 1px dashed #94a3b8; padding-top: 2px; }
   #vvaServiceBar {
     display: none; pointer-events: auto; align-items: center; gap: 5px;
     background: rgba(8, 34, 28, 0.92); border: 1.5px solid #2cff88; border-radius: 8px; padding: 3px 7px;
@@ -298,7 +328,7 @@
   #badgeDrawer.open { display: flex; }
   .career-line { display: flex; justify-content: space-between; font-size: 10px; color: #a7c0e3; border-bottom: 1px solid #24324d; padding-bottom: 4px; }
   .career-line b { color: #3cf2ff; }
-  .badge-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+  .badge-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px; }
   .bdg-item {
     background: #141c2f; border: 1px solid #2f3e5e; border-radius: 5px; padding: 4px 3px; text-align: center;
     font-size: 9px; font-weight: 800; color: #677a9e;
@@ -410,6 +440,14 @@
     <div class="ms-desc" id="missionDesc">准备发车</div>
     <div class="ms-bar"><div id="missionBarFill"></div></div>
   </div>
+  <div id="speedLimitSign" title="香港当前干线法定限速">80</div>
+  <div id="ticketCard">
+    <div class="tk-hd"><span>📸 香港警务处 · 测速抓拍</span><span class="tk-stamp">OVER SPEED</span></div>
+    <div class="tk-row"><span>车牌号</span><span class="tk-plate">VVA</span></div>
+    <div class="tk-row"><span>实测 / 限速</span><span id="tkSpd" style="color:#dc2626">142 / 80</span></div>
+    <div class="tk-row"><span>路段</span><span id="tkLoc">4号干线</span></div>
+    <div class="tk-fine" id="tkFine">罚款 HK$600 · 记违章</div>
+  </div>
 
   <div class="hud-mid-top">
     <div id="autoGasBar">
@@ -430,6 +468,10 @@
     <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
     <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · 西九龙 VVA 超充站 ↗</span></div>
     <div id="eventBanner"><span id="eventText">🚧 前方施工路段 · 请提前变道绕行</span></div>
+    <div id="policeBanner">
+      <div id="policeText">🚨 香港交通警追捕中！挂 [P] 接受罚单 或 加速 &gt;215km/h 甩脱！</div>
+      <div class="pol-bar"><div id="policeBarFill"></div></div>
+    </div>
     <div id="vvaServiceBar">
       <button id="btnBayPaint" class="vva-svc-btn">🎨 现场换漆</button>
       <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
@@ -528,7 +570,7 @@
         <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
         <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
       </div>
-      <div class="badge-8bit">HK · v1.6</div>
+      <div class="badge-8bit">HK · v1.7</div>
     </div>
     <div class="best-strip">
       <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
@@ -657,6 +699,7 @@
       <div class="go-cell"><div class="l">最高连击 / 完美过弯</div><div class="v" id="goCombo">x0 / 0</div></div>
       <div class="go-cell"><div class="l">🎯 完成驾驶任务</div><div class="v" id="goMissions">0 项</div></div>
       <div class="go-cell"><div class="l">🚦 红灯礼让 / 违章</div><div class="v" id="goTraffic">0 / 0</div></div>
+      <div class="go-cell" style="grid-column: span 2;"><div class="l">📸 超速拍照 / 香港交通罚款</div><div class="v" id="goTickets">0 次 · HK$0</div></div>
     </div>
     <div class="go-actions">
       <button id="btnGoGarage" class="go-btn">返回车库</button>
@@ -736,6 +779,20 @@
     return _wzOut;
   }
 
+  // Hong Kong Roadside Speed Enforcement Cameras ("白鸽笼" 测速相机)
+  const SPEEDCAM_STEP = 760.0, SPEEDCAM_OFF = 300.0;
+  const _scOut = { slot: -1, s: 0, limit: 80 };
+  function speedCamAt(s) {
+    if (s < SPEEDCAM_OFF - 220) return null;
+    const slot = Math.max(0, Math.floor((s - SPEEDCAM_OFF + 220) / SPEEDCAM_STEP));
+    const camS = SPEEDCAM_OFF + slot * SPEEDCAM_STEP;
+    if (plazaExtraRight(camS) > 0) return null;
+    const tlNear = Math.abs(((camS - TL_OFF) % TL_STEP + TL_STEP) % TL_STEP);
+    if (tlNear < 52 || tlNear > TL_STEP - 52) return null;
+    _scOut.slot = slot; _scOut.s = camS; _scOut.limit = (Road.getSegment(camS).limit || 80);
+    return _scOut;
+  }
+
   const CARS = [
     { id: 0, name: 'Model 3',    topSpeed: 274/3.6, accel: 12.4, brake: 26.5, grip: 1.26, dmgMult: 1.0,  L: 4.72, W: 1.94, H: 1.38, roofH: 0.47, domeArc: 0.16, yoke: false, style: 0 },
     { id: 1, name: 'Model S',    topSpeed: 328/3.6, accel: 15.2, brake: 27.8, grip: 1.30, dmgMult: 1.05, L: 5.04, W: 2.04, H: 1.34, roofH: 0.44, domeArc: 0.14, yoke: true,  style: 1 },
@@ -768,12 +825,12 @@
 
   // Authentic Hong Kong Major Trunk Routes & Iconic Landmarks (香港主要干线与维港地标环线)
   const ROAD_SEGMENTS = [
-    { start: 0,    end: 750,  short: '中环IFC',  rt: 'RT 4', name: '4号干线 · 中环湾仔绕道',   theme: 'city',   overpass: 560,  sign: '4号干线 · 中环 / IFC ▲',     spawnS: 0    },
-    { start: 750,  end: 1700, short: '东区走廊', rt: 'RT 4', name: '4号干线 · 东区走廊海滨',   theme: 'coast',  overpass: 1480, sign: '东区走廊 · 维港 / 太古 ▲',   spawnS: 820  },
-    { start: 1700, end: 2850, short: '西区海隧', rt: 'RT 3', name: '3号干线 · 西区海底隧道',   theme: 'canyon', overpass: 2560, sign: '3号干线 · 西隧 / 西九龙 ▲',  spawnS: 2050 },
-    { start: 2850, end: 3850, short: '吐露港',   rt: 'RT 9', name: '9号干线 · 吐露港大埔山弯', theme: 'canyon', overpass: 3620, sign: '9号干线 · 沙田 / 吐露港 ▲',  spawnS: 2920 },
-    { start: 3850, end: 4950, short: '昂船洲',   rt: 'RT 8', name: '8号干线 · 昂船洲高架双弯', theme: 'hills',  overpass: 4680, sign: '8号干线 · 昂船洲大桥 ▲',     spawnS: 3920 },
-    { start: 4950, end: 6200, short: '青马大桥', rt: 'RT 8', name: '8号干线 · 青马大桥跨海段', theme: 'bridge', overpass: 5900, sign: '8号干线 · 青马大桥 / 机场 ✈', spawnS: 5020 }
+    { start: 0,    end: 750,  short: '中环IFC',  rt: 'RT 4', limit: 80,  name: '4号干线 · 中环湾仔绕道',   theme: 'city',   overpass: 560,  sign: '4号干线 · 中环 / IFC ▲',     spawnS: 0    },
+    { start: 750,  end: 1700, short: '东区走廊', rt: 'RT 4', limit: 80,  name: '4号干线 · 东区走廊海滨',   theme: 'coast',  overpass: 1480, sign: '东区走廊 · 维港 / 太古 ▲',   spawnS: 820  },
+    { start: 1700, end: 2850, short: '西区海隧', rt: 'RT 3', limit: 70,  name: '3号干线 · 西区海底隧道',   theme: 'canyon', overpass: 2560, sign: '3号干线 · 西隧 / 西九龙 ▲',  spawnS: 2050 },
+    { start: 2850, end: 3850, short: '吐露港',   rt: 'RT 9', limit: 100, name: '9号干线 · 吐露港大埔山弯', theme: 'canyon', overpass: 3620, sign: '9号干线 · 沙田 / 吐露港 ▲',  spawnS: 2920 },
+    { start: 3850, end: 4950, short: '昂船洲',   rt: 'RT 8', limit: 80,  name: '8号干线 · 昂船洲高架双弯', theme: 'hills',  overpass: 4680, sign: '8号干线 · 昂船洲大桥 ▲',     spawnS: 3920 },
+    { start: 4950, end: 6200, short: '青马大桥', rt: 'RT 8', limit: 80,  name: '8号干线 · 青马大桥跨海段', theme: 'bridge', overpass: 5900, sign: '8号干线 · 青马大桥 / 机场 ✈', spawnS: 5020 }
   ];
   const TUNNELS = [
     { start: 2120, end: 2360, name: '🌊 3号干线 · 西区海底隧道' },
@@ -1124,6 +1181,8 @@
     gear: 'D', inPlaza: false, parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
     waitingTlSlot: -1, launchReadyT: 0, launchBoostT: 0, redCourtesyCnt: 0, redViolationCnt: 0,
     lastWeatherStep: 0, lastWzPassSlot: -1, lastWzHitSlot: -1, sirenCd: 0, nearEmergDist: 999,
+    speedTickets: 0, fineHKD: 0, camFlashT: 0, ticketTimer: 0, lastSpeedCamSlot: -1,
+    policeActive: false, policeS: 0, policeLat: 0, policeV: 0, policePsi: 0, arrestProg: 0, policeCd: 0, pullOverT: 0, escapedCnt: 0,
     demoBrk: false, demoRev: false, demoBeam: false, showroomBounce: 0,
     missionIdx: 0, missionProg: 0, missionDoneCnt: 0, missionFlashT: 0, honkYieldCd: 0,
     stars: 0, lastStarSlot: -1, wheelActive: false, wheelPtrId: null, wheelSteer: 0,
@@ -1180,7 +1239,9 @@
     { id: 'work',    ico: '🚧', name: '走线达人' },
     { id: 'show',    ico: '🎇', name: '灯光秀王' },
     { id: 'cyber',   ico: '📐', name: '赛博皮卡' },
-    { id: 'mission', ico: '🎯', name: '任务全能' }
+    { id: 'mission', ico: '🎯', name: '任务全能' },
+    { id: 'camok',   ico: '📷', name: '守法车神' },
+    { id: 'escape',  ico: '🚓', name: '甩脱警车' }
   ];
   const Career = { distM: 0, parks: 0, redStops: 0, missions: 0, emergYields: 0, workPass: 0, lightShows: 0, badges: {} };
   try {
@@ -1569,6 +1630,9 @@
     if (State.launchReadyT > 0) State.launchReadyT = Math.max(0, State.launchReadyT - dt);
     if (State.launchBoostT > 0) State.launchBoostT = Math.max(0, State.launchBoostT - dt);
     if (State.sirenCd > 0) State.sirenCd = Math.max(0, State.sirenCd - dt);
+    if (State.camFlashT > 0) State.camFlashT = Math.max(0, State.camFlashT - dt);
+    if (State.ticketTimer > 0) State.ticketTimer = Math.max(0, State.ticketTimer - dt);
+    if (State.policeCd > 0) State.policeCd = Math.max(0, State.policeCd - dt);
     State.showroomBounce *= Math.exp(-9 * dt);
     State.shake = Math.max(0, State.shake - dt * 14);
     State.jointBump *= Math.exp(-16 * dt);
@@ -1974,6 +2038,109 @@
     if (State.sigL && cl < State.sigLane && State.sigCancel < 0) State.sigCancel = 1.5;
     else if (State.sigR && cl > State.sigLane && State.sigCancel < 0) State.sigCancel = 1.5;
     if (State.sigCancel >= 0) { State.sigCancel -= dt; if (State.sigCancel <= 0) { State.sigL = false; State.sigR = false; State.sigCancel = -1; } }
+
+    // Hong Kong Roadside Speed Enforcement Camera ("白鸽笼" 超速拍照 + 香港警务处电子告票!)
+    const scObj = speedCamAt(State.s);
+    if (scObj && !State.inPlaza && prevS < scObj.s && State.s >= scObj.s && State.lastSpeedCamSlot !== scObj.slot) {
+      State.lastSpeedCamSlot = scObj.slot;
+      const kmhNow = Math.round(absV * 3.6);
+      const lim = scObj.limit || 80;
+      if (kmhNow <= lim + 8) {
+        State.score += 250;
+        Audio8.beep([587, 880], 0.045, 'triangle', 0.08);
+        addPopup(`✅ 守法通过香港测速「白鸽笼」(${kmhNow}/${lim}) +250分`, '#2cff88', 58);
+        unlockBadge('camok');
+      } else {
+        // Realistic double white speed camera flash strobe!
+        State.camFlashT = 0.54;
+        Audio8.beep([1950, 920], 0.025, 'square', 0.11);
+        const excess = kmhNow - lim;
+        const fine = excess > 45 ? 1000 : (excess > 25 ? 600 : 450);
+        if (State.mode === 'kids') {
+          addPopup(`📸 咔嚓！测速相机拍到 ${kmhNow} km/h 啦，记得减速哦！`, '#ffe866', 58);
+          Voice8.speak('测速相机拍照啦，开慢一点哦');
+        } else {
+          State.speedTickets++;
+          State.fineHKD += fine;
+          State.ticketTimer = 3.8;
+          State.score = Math.max(0, State.score - (excess > 45 ? 500 : 300));
+          const segLoc = Road.getSegment(State.s);
+          if ($('tkSpd')) $('tkSpd').textContent = `${kmhNow} / ${lim} km/h`;
+          if ($('tkLoc')) $('tkLoc').textContent = segLoc.short || '香港干线';
+          if ($('tkFine')) $('tkFine').textContent = `罚款 HK$${fine} · 第 ${State.speedTickets} 张告票`;
+          addPopup(`📸 咔嚓！超速抓拍 ${kmhNow}/${lim} km/h · 罚款 HK$${fine}`, '#ff3b4f', 58);
+          Voice8.speak(`超速被测速相机拍到，实测时速${kmhNow}公里，罚款${fine}港币`);
+          if (!State.policeActive && State.policeCd <= 0 && (excess > 45 || State.speedTickets + State.redViolationCnt >= 2)) {
+            State.policeActive = true;
+            State.policeS = Math.max(0, State.s - 34);
+            State.policeLat = Math.max(-5.6, Math.min(5.6, State.lat + (State.lat > 0 ? -3.4 : 3.4)));
+            State.policeV = Math.max(State.speed + 12, 34);
+            State.policePsi = 0; State.arrestProg = 0; State.pullOverT = 0;
+            Audio8.beep([880, 620, 880, 620], 0.09, 'sawtooth', 0.10);
+            addPopup('🚨 警告！香港交通警拦截车已出动追捕！挂 P 接受罚单或加速甩脱！', '#ff2e44', 50);
+            Voice8.speak('警告，香港交通警已锁定超速车辆，请减速靠边挂P档受检', true);
+          }
+        }
+      }
+    }
+
+    // Hong Kong Traffic Police Interceptor Pursuit, Pull-Over Citation & Arrest (BUSTED) / Escape!
+    if (State.policeActive) {
+      const gap = State.s - State.policeS;
+      const targetPolS = State.s + (State.gear === 'P' ? 2.5 : 5.5);
+      const maxPolV = 226 / 3.6; // ~226 km/h HK Police BMW/Volvo Traffic Interceptor
+      const desPolV = State.gear === 'P' && absV < 1.0
+        ? Math.max(0, Math.min(18, (targetPolS - State.policeS) * 1.2))
+        : Math.min(maxPolV, Math.max(24, State.speed + (gap > 6 ? 13.5 : (gap < -6 ? -8 : 2.5))));
+      State.policeV += (desPolV - State.policeV) * Math.min(1, dt * 3.8);
+      State.policeS += State.policeV * dt;
+      const sideOff = State.lat > 1.5 ? -3.4 : 3.4;
+      const tgtLat = Math.max(minLat + 0.6, Math.min(maxLat - 0.6, State.lat + sideOff));
+      const dLatP = tgtLat - State.policeLat;
+      State.policeLat += dLatP * Math.min(1, dt * 3.2);
+      State.policePsi = Math.max(-0.18, Math.min(0.18, dLatP * 0.06));
+
+      // Authentic Hong Kong two-tone traffic police siren pulse
+      if (State.sirenCd <= 0 && !Audio8.muted && !State.lightShow) {
+        State.sirenCd = 0.72;
+        Audio8.beep([840, 630], 0.17, 'triangle', 0.065);
+      }
+
+      // 1. Cooperate & Pull Over in P gear -> Pay fine & resume driving cleanly!
+      if (State.gear === 'P' && absV < 0.8) {
+        State.pullOverT += dt;
+        if (State.pullOverT >= 1.1) {
+          State.policeActive = false; State.policeCd = 16; State.arrestProg = 0; State.pullOverT = 0;
+          State.fineHKD += 1000; State.score = Math.max(0, State.score - 400);
+          Audio8.beep([523, 440, 392], 0.065, 'triangle', 0.09);
+          addPopup('🚔 已配合香港交通警停车受检！缴交告票 HK$1,000 后放行', '#3cf2ff', 54);
+          Voice8.speak('已配合交通警受检，缴交罚款后请安全驾驶', true);
+        }
+      } else {
+        State.pullOverT = 0;
+        // 2. Full-Throttle Escape (> 115m lead ahead of Police Interceptor!)
+        if (gap > 115) {
+          State.policeActive = false; State.policeCd = 18; State.arrestProg = 0; State.escapedCnt++;
+          State.score += 600;
+          Audio8.beep([659, 880, 1175, 1568], 0.055, 'triangle', 0.10);
+          addPopup('⚡ 成功甩脱香港交通警追捕！+600分', '#2cff88', 54);
+          unlockBadge('escape');
+          Voice8.speak('成功甩脱交通警追捕');
+        } else if (Math.abs(gap) < 18 && absV * 3.6 < 185) {
+          // 3. Police boxing player in while refusing to stop -> Arrest Progress fills to 100% -> BUSTED!
+          State.arrestProg = Math.min(100, State.arrestProg + 14.5 * dt);
+          if (State.arrestProg >= 100) {
+            State.policeActive = false; State.fineHKD += 2000;
+            State.gameOver = true; saveBest();
+            Audio8.beep([440, 330, 220, 165], 0.09, 'sawtooth', 0.12);
+            Voice8.speak('已被香港交通警截停抓捕', true);
+            showGameOver('🚔 BUSTED · 涉嫌超速拒捕被香港警方截停');
+          }
+        } else {
+          State.arrestProg = Math.max(0, State.arrestProg - 7.5 * dt);
+        }
+      }
+    }
 
     // Construction Work Zone Detour Detection (🚧 施工锥筒绕行奖励 / 撞锥筒提醒)
     const wz = workZoneAt(State.s);
@@ -2999,6 +3166,20 @@
         g.drawImage(flashA ? GlowCache.red : GlowCache.cyan, t0[0] + (flashA ? -bw * 0.25 : bw * 0.25) - gr, t0[1] - gr * 0.7, gr * 2, gr * 1.4);
         g.globalCompositeOperation = 'source-over'; g.globalAlpha = 1;
       }
+      // Hong Kong Traffic Police Battenburg Red/Blue checkered stripe + LED "POLICE 停车" rear board
+      if (opts.isPolice && lod === 0 && xformLocal(-hw * 0.82, 0.72, rz - 0.02, t1) && xformLocal(hw * 0.82, 0.72, rz - 0.02, t2)) {
+        const pw = t2[0] - t1[0];
+        for (let bi = 0; bi < 6; bi++) {
+          g.fillStyle = (bi & 1) ? '#e11d38' : '#0284c7';
+          g.fillRect(t1[0] + (pw * bi) / 6, t1[1] - 2.5, pw / 6 + 0.5, 4.5);
+        }
+        if (xformLocal(0, spec.H - 0.16, rz - 0.02, t3) && pw > 28) {
+          g.fillStyle = '#090e1a'; g.fillRect(t3[0] - 22, t3[1] - 5, 44, 10);
+          g.fillStyle = flashA ? '#ffbe1a' : '#ff4055';
+          g.font = '900 7px "Courier New", monospace'; g.textAlign = 'center';
+          g.fillText(flashA ? 'POLICE' : 'STOP 停车', t3[0], t3[1] + 2.5); g.textAlign = 'left';
+        }
+      }
     }
   }
 
@@ -3106,6 +3287,25 @@
       g.fillRect(rx + rw - 13, Math.max(ry + 4, pyP - 12), 9, 24);
       g.fillStyle = '#ffd84d';
       g.fillRect(rx + rw - 11, Math.max(ry + 5, pyP - 3), 6, 6);
+    }
+    // Hong Kong Roadside Speed Camera marker & Police Pursuit Interceptor blip on Mini-Radar
+    const scRad = speedCamAt(State.s);
+    if (scRad) {
+      const scDz = scRad.s - State.s;
+      if (scDz > -6 && scDz < 195) {
+        const scY = ry + rh - 8 - ((scDz + 12) / 207) * (rh - 16);
+        g.fillStyle = '#ff8c1a'; g.fillRect(rx + rw - 11, scY - 3, 6, 6);
+        g.fillStyle = '#ffffff'; g.fillRect(rx + rw - 9, scY - 1, 2, 2);
+      }
+    }
+    if (State.policeActive) {
+      const pDz = State.policeS - State.s;
+      if (pDz > -45 && pDz < 195) {
+        const pY = Math.max(ry + 14, Math.min(ry + rh - 6, ry + rh - 8 - ((pDz + 12) / 207) * (rh - 16)));
+        const pX = Math.max(rx + 6, Math.min(rx + rw - 6, cx + (State.policeLat / ROAD_HALF_W) * 9.0));
+        g.fillStyle = (((State.time * 12) | 0) & 1) ? '#ff243c' : '#38b6ff';
+        g.beginPath(); g.arc(pX, pY, 4.0, 0, Math.PI * 2); g.fill();
+      }
     }
     const plx = Math.max(rx + 5, Math.min(rx + rw - 5, cx + (State.lat / ROAD_HALF_W) * 9.0));
     g.fillStyle = '#2cff88';
@@ -3637,6 +3837,42 @@
         if (band && i < 32 && wCfg.glow > 0 && !(side > 0 && exRF > 0.5)) { g.fillStyle = side < 0 ? '#ffbe1a' : '#3cf2ff'; g.fillRect(f.sx + side * (f.hw + f.sc * 0.22) - 2, fy - 1.5, 4, 2); }
       }
 
+      // 📷 3D Hong Kong Iconic Orange-White "白鸽笼" Speed Enforcement Camera + 150m Warning Sign!
+      const sc3 = speedCamAt(f.s);
+      if (sc3 && i > 1 && exRF < 0.5) {
+        // 1. Roadside warning sign 140m before camera
+        const warnS = sc3.s - 140;
+        if (n.s <= warnS && f.s > warnS && f.dz < 170) {
+          const sxW = f.wx + f.ct * 10.6, szW = f.dz - f.st * 10.6;
+          draw3DPrism(g, sxW, f.wy, szW, f.theta, 0.14, 0.14, 0.14, 0.14, 0, 4.2, '#b8c7dc', '#6b7d99', '#455266');
+          if (proj3D(sxW, f.wy + 3.8, szW - 0.18, t0)) {
+            const sr = Math.max(7, f.sc * 1.15);
+            g.fillStyle = '#ffffff'; g.beginPath(); g.arc(t0[0], t0[1], sr, 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#e11d38'; g.lineWidth = Math.max(2, sr * 0.24); g.stroke();
+            if (sr >= 8) {
+              g.fillStyle = '#0f172a'; g.font = `900 ${Math.min(13, Math.max(7, (sr * 0.95) | 0))}px Arial, sans-serif`;
+              g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(String(sc3.limit), t0[0], t0[1] + 0.5);
+              g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+            }
+          }
+        }
+        // 2. Iconic Hong Kong Orange-Yellow & White "白鸽笼" Speed Camera Box on tall roadside pole!
+        if (n.s <= sc3.s && f.s > sc3.s && f.dz < 175) {
+          const cxC = f.wx + f.ct * 10.2, czC = f.dz - f.st * 10.2;
+          draw3DPrism(g, cxC, f.wy, czC, f.theta, 0.16, 0.16, 0.16, 0.16, 0, 3.6, '#cbd5e1', '#94a3b8', '#475569');
+          draw3DPrism(g, cxC, f.wy, czC, f.theta, 0.52, 0.44, 0.52, 0.44, 3.6, 5.2, '#ff8c1a', '#ff7700', '#cc5500');
+          if (proj3D(cxC, f.wy + 4.55, czC - 0.48, t0)) {
+            const bw = Math.max(8, f.sc * 0.95), bh = Math.max(10, f.sc * 1.35);
+            // White reflective warning stripe & dual dark speed radar camera lenses
+            g.fillStyle = '#ffffff'; g.fillRect(t0[0] - bw * 0.48, t0[1] + bh * 0.16, bw * 0.96, Math.max(2, bh * 0.22));
+            g.fillStyle = '#0b101b';
+            g.beginPath(); g.arc(t0[0], t0[1] - bh * 0.18, Math.max(2, bw * 0.22), 0, Math.PI * 2); g.fill();
+            g.beginPath(); g.arc(t0[0], t0[1] + bh * 0.03, Math.max(1.6, bw * 0.16), 0, Math.PI * 2); g.fill();
+            g.strokeStyle = '#ffdf73'; g.lineWidth = 1.0; g.stroke();
+          }
+        }
+      }
+
       // 🚧 3D Construction Work Zone Orange Reflective Cones + Flashing Amber Detour Sign!
       const wzRoad = workZoneAt(f.s);
       if (wzRoad && f.s >= wzRoad.s0 - 4 && f.s <= wzRoad.s1 + 2 && i > 1) {
@@ -3986,6 +4222,15 @@
           isPlayer: false, lod, brk: c.brk, emerg: c.isEmergency, sigL: c.sigDir < 0 && State.sigBlinkOn, sigR: c.sigDir > 0 && State.sigBlinkOn, seq: State.sigStep, rain: wCfg.rain, night: wCfg.glow === 2
         });
       }
+      // 🚓 3D Hong Kong Traffic Police Interceptor actively chasing/boxing the player!
+      if (State.policeActive) {
+        const pDz = State.policeS - State.s;
+        if (pDz >= n.dz && pDz < f.dz && pDz > -3.5 && pDz < 180 && sampleSpineInto(pDz, sampleOut)) {
+          drawNonTeslaAICar(g, sampleOut.wx + sampleOut.ct * State.policeLat, sampleOut.wy, pDz - sampleOut.st * State.policeLat, sampleOut.theta + State.policePsi, State.policePsi * 0.3, 0, AI_TYPES[2], AI_PALETTES[0], {
+            isPlayer: false, lod: pDz > 85 ? 1 : 0, brk: State.gear === 'P', emerg: true, isPolice: true, sigL: false, sigR: false, seq: State.sigStep, rain: wCfg.rain, night: wCfg.glow === 2
+          });
+        }
+      }
     }
 
     // 3D Slipstream Draft Aero Ribbons
@@ -4106,6 +4351,18 @@
     }
     if (State.chargeFlash > 0.02) { g.strokeStyle = `rgba(60, 242, 255, ${(State.chargeFlash * 0.60).toFixed(2)})`; g.lineWidth = 7; g.strokeRect(3.5, 3.5, PW - 7, PH - 7); }
     if (State.cpFlash > 0.02) { g.strokeStyle = `rgba(255, 190, 26, ${(State.cpFlash * 0.55).toFixed(2)})`; g.lineWidth = 8; g.strokeRect(4, 4, PW - 8, PH - 8); }
+    // Authentic Double-Strobe White Speed Camera Flash (超速拍照双闪白光!)
+    if (State.camFlashT > 0.01) {
+      const fAlpha = (State.camFlashT > 0.40 || (State.camFlashT > 0.16 && State.camFlashT < 0.30)) ? 0.72 : (State.camFlashT * 0.35);
+      g.fillStyle = `rgba(245, 252, 255, ${Math.min(0.75, fAlpha).toFixed(2)})`;
+      g.fillRect(0, 0, PW, PH);
+    }
+    // Subtle red/blue edge siren border pulse during active Hong Kong Traffic Police Pursuit!
+    if (State.policeActive && State.started && !State.gameOver) {
+      const pFlash = ((State.time * 10) | 0) & 1;
+      g.strokeStyle = pFlash ? 'rgba(255, 36, 62, 0.52)' : 'rgba(42, 180, 255, 0.52)';
+      g.lineWidth = 6; g.strokeRect(3, 3, PW - 6, PH - 6);
+    }
     if (State.started && !isCockpit) {
       if (State.gear === 'R' || State.inPlaza) drawParkAssistHUD(g);
       else if (State.radarOn) drawMiniRadar(g);
@@ -4212,6 +4469,21 @@
         g.fillStyle = '#e8f7ff';
         g.beginPath(); g.arc(rx - 4.5 * sc, ry, Math.max(1.2, 2.2 * sc), 0, Math.PI * 2);
         g.arc(rx + 4.5 * sc, ry, Math.max(1.2, 2.2 * sc), 0, Math.PI * 2); g.fill();
+      }
+    }
+    // Live Hong Kong Traffic Police Interceptor flashing in Cockpit Rearview Mirror!
+    if (State.policeActive) {
+      const bdP = State.s - State.policeS;
+      if (bdP > 1 && bdP < 95) {
+        const sc = Math.max(0.25, 1 - bdP / 98);
+        const rx = mx + mw * 0.5 - (State.policeLat - State.lat) * 6.2 * sc;
+        const ry = my + mh * 0.50 + sc * mh * 0.36;
+        const pFl = ((State.time * 12) | 0) & 1;
+        g.fillStyle = '#e8f1fc'; g.fillRect(rx - 8 * sc, ry - 4.5 * sc, 16 * sc, 6 * sc);
+        g.fillStyle = pFl ? '#ff243c' : '#24c8ff';
+        g.beginPath(); g.arc(rx - 3.5 * sc, ry - 5 * sc, Math.max(1.8, 3.2 * sc), 0, Math.PI * 2); g.fill();
+        g.fillStyle = !pFl ? '#ff243c' : '#24c8ff';
+        g.beginPath(); g.arc(rx + 3.5 * sc, ry - 5 * sc, Math.max(1.8, 3.2 * sc), 0, Math.PI * 2); g.fill();
       }
     }
     // Subtle anti-glare glass reflection sheen
@@ -4687,6 +4959,7 @@
     State.lat = 1.875; State.deltaPsi = 0; State.yawRate = 0; State.steer = 0;
     State.inPlaza = false; State.parkedInVva = false;
     State.inTunnel = Road.isInTunnel(State.s);
+    State.lastSpeedCamSlot = -1; State.policeActive = false; State.arrestProg = 0;
     resetTraffic();
     syncHKMapUI(); syncBtns(); savePrefs();
     if (announce) {
@@ -5022,6 +5295,8 @@
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
     State.waitingTlSlot = -1; State.launchReadyT = 0; State.launchBoostT = 0; State.redCourtesyCnt = 0; State.redViolationCnt = 0;
+    State.speedTickets = 0; State.fineHKD = 0; State.camFlashT = 0; State.ticketTimer = 0; State.lastSpeedCamSlot = -1;
+    State.policeActive = false; State.arrestProg = 0; State.policeCd = 0; State.pullOverT = 0; State.escapedCnt = 0;
     State.lightShow = false; State.inTunnel = false; State.lastWeatherStep = 0; State.lastWzPassSlot = -1; State.lastWzHitSlot = -1; State.nearEmergDist = 999;
     State.demoBrk = false; State.demoRev = false; State.demoBeam = false;
     resetMissions(); State.honkYieldCd = 0;
@@ -5048,7 +5323,9 @@
     clearSwipe();
     $('goTitle').textContent = title; $('goScore').textContent = State.score.toLocaleString();
     $('goDist').textContent = `${(State.dist / 1000).toFixed(2)}km`; $('goTopSpd').textContent = `${Math.round(State.topKmh)} km/h`;
-    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('goTraffic').textContent = `${State.redCourtesyCnt} / ${State.redViolationCnt}`; $('gameOverOverlay').style.display = 'flex';
+    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('goTraffic').textContent = `${State.redCourtesyCnt} / ${State.redViolationCnt}`;
+    if ($('goTickets')) $('goTickets').textContent = `${State.speedTickets} 次 · HK$${State.fineHKD.toLocaleString()}`;
+    $('gameOverOverlay').style.display = 'flex';
   }
   $('btnLaunch').addEventListener('click', startGame);
   $('btnGoRetry').addEventListener('click', startGame);
@@ -5256,13 +5533,50 @@
     const vvaSvc = $('vvaServiceBar');
     if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
 
-    // Dynamic Event Banner (#eventBanner): Emergency Vehicle / Work Zone / Cross-Harbour Tunnel
+    // Hong Kong Live Speed Limit Sign (#speedLimitSign) & Speed Camera Flash Citation Card (#ticketCard)
+    const sls = $('speedLimitSign');
+    if (sls) {
+      if (State.started && !State.gameOver && !$('moreMenu').classList.contains('open')) {
+        const limNow = Road.getSegment(State.s).limit || 80;
+        const kmhHud = Math.round(Math.abs(State.speed) * 3.6);
+        sls.style.display = 'flex';
+        sls.textContent = String(limNow);
+        sls.classList.toggle('over', kmhHud > limNow + 8);
+      } else sls.style.display = 'none';
+    }
+    const tkc = $('ticketCard');
+    if (tkc) tkc.style.display = (State.started && State.ticketTimer > 0 && !$('moreMenu').classList.contains('open')) ? 'flex' : 'none';
+
+    // Hong Kong Traffic Police Pursuit Banner (#policeBanner)
+    const polBan = $('policeBanner');
+    if (polBan) {
+      if (State.started && !State.gameOver && State.policeActive) {
+        const gapP = Math.round(Math.abs(State.s - State.policeS));
+        polBan.style.display = 'flex';
+        polBan.classList.toggle('blue', (((State.time * 6) | 0) & 1) === 1);
+        $('policeText').textContent = State.gear === 'P'
+          ? '🚔 配合香港交通警受检中……请保持 P 档'
+          : `🚨 香港交通警追捕中（距 ${gapP}m · 抓捕 ${Math.round(State.arrestProg)}%）· 挂 [P] 受检或加速甩脱！`;
+        $('policeBarFill').style.width = `${Math.round(State.arrestProg)}%`;
+      } else polBan.style.display = 'none';
+    }
+
+    // Dynamic Event Banner (#eventBanner): Speed Camera / Emergency Vehicle / Work Zone / Cross-Harbour Tunnel
     const evBan = $('eventBanner');
     if (evBan) {
       if (State.started && !State.gameOver && !State.inPlaza) {
+        const scHud = speedCamAt(State.s);
         const wzHud = workZoneAt(State.s);
         const tunHud = Road.getTunnel(State.s);
-        if (State.nearEmergDist < 85) {
+        const kmhNow = Math.round(Math.abs(State.speed) * 3.6);
+        if (scHud && scHud.s - State.s > 0 && scHud.s - State.s < 185) {
+          const dSc = Math.round(scHud.s - State.s);
+          const over = kmhNow > scHud.limit + 8;
+          evBan.style.display = 'flex'; evBan.className = over ? 'speedcam' : 'speedcam-ok';
+          $('eventText').textContent = over
+            ? `📷 前方 ${dSc}m 香港「白鸽笼」测速！限速 ${scHud.limit} · 当前 ${kmhNow} 请减速！`
+            : `📷 前方 ${dSc}m 测速点（限速 ${scHud.limit} km/h）· 车速安全 ✓`;
+        } else if (State.nearEmergDist < 85) {
           evBan.style.display = 'flex'; evBan.className = 'emerg';
           $('eventText').textContent = `🚑 紧急救援车辆靠近 (${Math.round(State.nearEmergDist)}m) · 主动变道礼让得 +500分！`;
         } else if (wzHud && wzHud.s0 - State.s < 145 && State.s <= wzHud.s1) {
