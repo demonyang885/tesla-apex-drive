@@ -21,6 +21,8 @@ check('Zero Canvas 2D .shadowBlur', sbCount === 0, `found ${sbCount}`);
 check('VVA green EV plate present', html.includes('VVA'));
 check('P·R·N·D gear shifter present', html.includes('gearShifter') && html.includes('setGearPRND'));
 check('Traffic lights & VVA parking plaza present', html.includes('getTrafficLightAt') && html.includes('VVA_BAY_LAT'));
+check('Tesla Vision 360° Park Assist present', html.includes('drawParkAssistHUD'));
+check('Dynamic driving missions system present', html.includes('progressMission') && html.includes('missionChip'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);

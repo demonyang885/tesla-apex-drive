@@ -61,8 +61,22 @@
   /* Ultra-clean top-center HUD: docked flush at top so 90%+ of sky & road stay wide open! */
   .hud-mid-top { position: fixed; top: 36px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; z-index: 24; }
   body.cockpit-on .hud-mid-top { top: 14.5vh; }
-  body.cockpit-on .px-dash { opacity: 0; pointer-events: none; }
+  body.cockpit-on .px-dash { display: none; }
   #segLabel { position: fixed; top: 34px; right: 8px; background: rgba(10, 14, 26, 0.65); border: 1px solid rgba(70, 96, 138, 0.55); border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: 700; color: #b7c9e6; pointer-events: none; z-index: 22; }
+  #missionChip {
+    display: none; position: fixed; top: 36px; left: 8px; z-index: 22; pointer-events: none;
+    background: rgba(10, 16, 30, 0.80); border: 1.5px solid rgba(60, 242, 255, 0.62); border-radius: 7px;
+    padding: 3px 8px; max-width: 236px; flex-direction: column; gap: 2px;
+  }
+  #missionChip.done { border-color: var(--px-green); background: rgba(8, 46, 26, 0.90); }
+  #missionChip.kids { border-color: #ffd84d; }
+  .ms-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 10px; font-weight: 900; color: #e8f5ff; white-space: nowrap; }
+  .ms-rew { color: #ffdf73; font-size: 9px; font-weight: 900; }
+  .ms-desc { font-size: 9.5px; font-weight: 700; color: #a7c0e3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ms-bar { width: 100%; height: 3px; background: #142033; border-radius: 2px; overflow: hidden; }
+  #missionBarFill { height: 100%; width: 0%; background: var(--px-cyan); }
+  #missionChip.done #missionBarFill { background: var(--px-green); }
+  #missionChip.kids #missionBarFill { background: #ffd84d; }
   #curveBanner { display: none; background: rgba(36, 22, 4, 0.86); border: 1.5px solid var(--px-amber); border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #ffe484; align-items: center; gap: 6px; }
   #curveBanner .rec { background: #4f2f00; border: 1px solid var(--px-amber); padding: 0px 5px; color: #fff; font-size: 10px; border-radius: 4px; }
   #tlBanner { display: none; background: rgba(14, 18, 30, 0.90); border: 1.5px solid #4a5a7a; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #fff; align-items: center; gap: 7px; }
@@ -269,6 +283,16 @@
   .go-btn { flex: 1; cursor: pointer; padding: 10px; font-family: inherit; font-size: 13px; font-weight: 900; border: 2px solid var(--px-border); box-shadow: 3px 3px 0 #000; background: #1a2338; color: #fff; }
   .go-btn.primary { background: var(--px-red); border-color: #ff8c98; }
   .go-btn.cyan { background: #12405e; border-color: var(--px-cyan); }
+  @media (max-width: 1020px) {
+    .hud-bottom { gap: 4px; }
+    .px-dash { width: 214px; padding: 4px 7px; }
+    .g-hint { display: none; }
+    .steer-key { width: 66px; height: 60px; font-size: 19px; }
+    #pedalBrake { width: 58px; height: 74px; }
+    #pedalGas { width: 54px; height: 98px; }
+    #btnNitro { width: 50px; height: 50px; }
+    .n-meter, .ped-bar { width: 50px; }
+  }
   @media (max-width: 780px) {
     #hudLayer { padding: 6px; }
     .px-btn { padding: 3px 5px; font-size: 10px; }
@@ -281,6 +305,7 @@
     #autoGasBar { gap: 5px; padding: 5px 7px; }
     .ag-btn { min-width: 76px; height: 46px; padding: 4px 8px; font-size: 15px; }
     .ag-btn small { font-size: 9px; }
+    #missionChip { top: 96px; max-width: 185px; }
     #startOverlay { justify-content: center; padding: 10px; }
   }
 </style>
@@ -325,6 +350,11 @@
     <button id="btnPad" class="px-btn on" title="显隐屏幕踏板">🎮 踏板</button>
   </div>
   <div id="segLabel">STAGE 1 · 起步直道</div>
+  <div id="missionChip">
+    <div class="ms-top"><span id="missionTitle">🎯 任务</span><span class="ms-rew" id="missionRew">+500</span></div>
+    <div class="ms-desc" id="missionDesc">准备发车</div>
+    <div class="ms-bar"><div id="missionBarFill"></div></div>
+  </div>
 
   <div class="hud-mid-top">
     <div id="autoGasBar">
@@ -515,6 +545,7 @@
       <div class="go-cell"><div class="l">行驶里程</div><div class="v" id="goDist">0.00km</div></div>
       <div class="go-cell"><div class="l">最高时速</div><div class="v" id="goTopSpd">0 km/h</div></div>
       <div class="go-cell"><div class="l">最高连击 / 完美过弯</div><div class="v" id="goCombo">x0 / 0</div></div>
+      <div class="go-cell" style="grid-column: span 2;"><div class="l">🎯 完成驾驶任务</div><div class="v" id="goMissions">0 项</div></div>
     </div>
     <div class="go-actions">
       <button id="btnGoGarage" class="go-btn">返回车库</button>
@@ -891,10 +922,12 @@
       this.lastThr = st.thr;
       if (this.mode === 'ev') {
         const reg = (st.thr < 0.05 && v > 8) ? 1 : 0;
-        n.evMain.frequency.setTargetAtTime(82 + v * 5.2 + (st.nitroOn ? 46 : 0) + st.slip * 22, t, 0.03);
-        n.evG.gain.setTargetAtTime(v > 1 ? (0.03 + st.thr * 0.045 + reg * 0.02) : 0, t, 0.04);
-        n.evSic.frequency.setTargetAtTime(1500 + v * 46 + st.thr * 500 - reg * 280, t, 0.03);
-        n.sicG.gain.setTargetAtTime(v > 2 ? (0.008 + st.thr * 0.012 + reg * 0.008) : 0, t, 0.04);
+        const isRev = st.gear === 'R' && v > 0.3;
+        const revMod = isRev ? (260 + Math.sin(st.time * 7.5) * 28) : 0;
+        n.evMain.frequency.setTargetAtTime(isRev ? revMod : (82 + v * 5.2 + (st.nitroOn ? 46 : 0) + st.slip * 22), t, 0.03);
+        n.evG.gain.setTargetAtTime(isRev ? 0.048 : (v > 1 ? (0.03 + st.thr * 0.045 + reg * 0.02) : 0), t, 0.04);
+        n.evSic.frequency.setTargetAtTime(isRev ? (740 + Math.sin(st.time * 7.5) * 45) : (1500 + v * 46 + st.thr * 500 - reg * 280), t, 0.03);
+        n.sicG.gain.setTargetAtTime(isRev ? 0.014 : (v > 2 ? (0.008 + st.thr * 0.012 + reg * 0.008) : 0), t, 0.04);
         n.v8G.gain.setTargetAtTime(0, t, 0.04);
       } else {
         const hz = 46 + rpm * 155;
@@ -923,6 +956,7 @@
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
     gear: 'D', inPlaza: false, parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
+    missionIdx: 0, missionProg: 0, missionDoneCnt: 0, missionFlashT: 0, honkYieldCd: 0,
     stars: 0, lastStarSlot: -1, wheelActive: false, wheelPtrId: null, wheelSteer: 0,
     inpL: false, inpR: false, inpG: false, inpB: false, inpN: false, inpH: false,
     dragActive: false, dragPtrId: null, dragStartX: 0, dragCurrX: 0, dragY: 0, dragSteer: 0,
@@ -934,6 +968,44 @@
     popups: [], sparks: [], smoke: [], traffic: [], wiperPhase: 0, fps: 60, time: 0
   };
   try { State.bestScore = Number(localStorage.getItem('tesla8_bestScore') || 0); State.bestDist = Number(localStorage.getItem('tesla8_bestDist') || 0); } catch (_) {}
+
+  // Dynamic Tesla Driving Missions (Standard & Kids Mode)
+  const MISSIONS_STD = [
+    { kind: 'nearmiss', target: 3, title: '🔥 近身超车', desc: '高速近身超车 3 辆车', pts: 700, nitro: 25 },
+    { kind: 'redstop',  target: 1, title: '🚦 文明礼让', desc: '红灯路口稳停等待 1 次', pts: 500, nitro: 25 },
+    { kind: 'boost',    target: 1, title: '⚡ 满能冲刺', desc: '充能满 100% 触发超级冲刺', pts: 600, nitro: 0 },
+    { kind: 'parkvva',  target: 1, title: '🅿️ VVA 入库', desc: '停入右侧 VVA 车位并挂 P 档', pts: 1000, nitro: 100 },
+    { kind: 'apex',     target: 2, title: '🌀 弯道大师', desc: '完成 2 次 APEX 完美过弯', pts: 800, nitro: 30 }
+  ];
+  const MISSIONS_KIDS = [
+    { kind: 'star',     target: 3, title: '⭐ 星星车手', desc: '收集 3 颗道路金色星星', pts: 400, nitro: 25 },
+    { kind: 'honk',     target: 2, title: '📯 礼貌嘟嘟', desc: '按喇叭让前车让道 2 次', pts: 300, nitro: 20 },
+    { kind: 'redstop',  target: 1, title: '🚦 红灯停稳', desc: '红灯路口稳稳停下 1 次', pts: 400, nitro: 25 },
+    { kind: 'parkvva',  target: 1, title: '🅿️ 停进 VVA', desc: '停进 VVA 专用车位挂 P 档', pts: 600, nitro: 100 }
+  ];
+  function getCurMission() {
+    const list = State.mode === 'kids' ? MISSIONS_KIDS : MISSIONS_STD;
+    return list[State.missionIdx % list.length];
+  }
+  function resetMissions() {
+    State.missionIdx = 0; State.missionProg = 0; State.missionDoneCnt = 0; State.missionFlashT = 0;
+  }
+  function progressMission(kind, amt = 1) {
+    if (!State.started || State.gameOver) return;
+    const m = getCurMission();
+    if (!m || m.kind !== kind) return;
+    State.missionProg = Math.min(m.target, State.missionProg + amt);
+    if (State.missionProg >= m.target) {
+      State.missionDoneCnt++;
+      State.score += m.pts;
+      if (m.nitro > 0 && !State.superBurst) State.nitro = Math.min(100, State.nitro + m.nitro);
+      State.missionFlashT = 1.6;
+      Audio8.beep([659, 880, 1046, 1319], 0.052, 'triangle', 0.10);
+      addPopup(`🎯 任务完成「${m.title}」！+${m.pts}分`, '#2cff88', 54);
+      State.missionIdx++;
+      State.missionProg = 0;
+    }
+  }
 
   function setGearPRND(g, silent) {
     if (!['P', 'R', 'N', 'D'].includes(g)) return;
@@ -1000,6 +1072,7 @@
       }
       Audio8.beep([659, 880, 1319], 0.058, 'square', 0.095);
       addPopup(isK ? '🚀 满能超级冲刺！！' : `⚡ 满能超级加速爆发！${mx} KM/H!`, '#ff5cc8', 62);
+      progressMission('boost', 1);
       if (typeof syncAutoGasBtns === 'function') syncAutoGasBtns();
       return true;
     }
@@ -1125,14 +1198,19 @@
     return true;
   }
   function yieldAheadTraffic() {
+    let yielded = 0;
     for (let i = 0; i < TRAFFIC_N; i++) {
       const c = State.traffic[i]; if (!c.active || c.sigDir !== 0 || c.lcP < 1) continue;
       const ds = c.s - State.s;
       if (ds > 10 && ds < 98 && Math.abs(c.lat - State.lat) < 2.2) {
         const l1 = c.lane + 1, l2 = c.lane - 1;
-        if (l1 < LANE_COUNT && isLaneClear(c, l1)) { c.tgtLane = l1; c.sigDir = 1; c.sigDelay = 0.65; }
-        else if (l2 >= 0 && isLaneClear(c, l2)) { c.tgtLane = l2; c.sigDir = -1; c.sigDelay = 0.65; }
+        if (l1 < LANE_COUNT && isLaneClear(c, l1)) { c.tgtLane = l1; c.sigDir = 1; c.sigDelay = 0.65; yielded++; }
+        else if (l2 >= 0 && isLaneClear(c, l2)) { c.tgtLane = l2; c.sigDir = -1; c.sigDelay = 0.65; yielded++; }
       }
+    }
+    if (yielded > 0 && State.honkYieldCd <= 0) {
+      State.honkYieldCd = 1.6;
+      progressMission('honk', 1);
     }
   }
   function toggleSignal(w) {
@@ -1223,6 +1301,8 @@
     if (State.autoNitroT > 0) State.autoNitroT = Math.max(0, State.autoNitroT - dt);
     if (State.nitroRejectCd > 0) State.nitroRejectCd = Math.max(0, State.nitroRejectCd - dt);
     if (State.gearWarnCd > 0) State.gearWarnCd = Math.max(0, State.gearWarnCd - dt);
+    if (State.missionFlashT > 0) State.missionFlashT = Math.max(0, State.missionFlashT - dt);
+    if (State.honkYieldCd > 0) State.honkYieldCd = Math.max(0, State.honkYieldCd - dt);
     State.shake = Math.max(0, State.shake - dt * 14);
     State.jointBump *= Math.exp(-16 * dt);
     for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; p.life -= dt; p.y -= dt * 28; if (p.life <= 0) p.active = false; }
@@ -1473,6 +1553,7 @@
         State.score += 300;
         Audio8.beep([587, 880, 1175], 0.05, 'triangle', 0.09);
         addPopup('🚦 文明礼让红灯稳停！+300分', '#2cff88', 60);
+        progressMission('redstop', 1);
       }
       if (tl.phase === 'R' && prevS < tl.s && State.s >= tl.s && State.speed > 3.5 && State.lastTlWarnSlot !== tlSlot) {
         State.lastTlWarnSlot = tlSlot;
@@ -1498,6 +1579,7 @@
           autoHazard(2.4, false);
           Audio8.beep([523, 659, 784, 1046], 0.06, 'triangle', 0.10);
           addPopup('🅿️ 完美停入「VVA 专用车位」！超充自动满能 100% ⚡ +800分！', '#2cff88', 58);
+          progressMission('parkvva', 1);
         }
       } else if (!inVvaBay) {
         State.parkedInVva = false;
@@ -1519,6 +1601,7 @@
           emitSparks(0, 5);
           Audio8.beep([659, 988, 1319], 0.05, 'triangle', 0.09);
           addPopup(`⭐ 吃到星星 x${State.stars}! +100`, '#ffe866', 62);
+          progressMission('star', 1);
         }
       }
     }
@@ -1543,6 +1626,7 @@
         State.score += pts; State.nitro = Math.min(100, State.nitro + 20);
         Audio8.beep([587, 784, 1046], 0.055, 'square', 0.085);
         addPopup(State.mode === 'kids' ? `🌟 完美过弯! +${pts}` : `APEX PERFECT x${State.combo}! +${pts}`, '#2cff88', 64);
+        progressMission('apex', 1);
       }
       State.inCorner = false;
     }
@@ -1588,7 +1672,7 @@
         if (State.mode === 'kids') {
           // Kids Mode friendly cushion: zero damage, gentle nudge, AI hops politely ahead!
           c.s += 5.5;
-          State.lat = Math.max(-maxLat, Math.min(maxLat, State.lat + push * 0.65));
+          State.lat = Math.max(minLat, Math.min(maxLat, State.lat + push * 0.65));
           State.shake = Math.max(State.shake, 0.55);
           emitSparks(-push, 4);
           Audio8.beep([440, 587], 0.045, 'triangle', 0.08);
@@ -1596,7 +1680,7 @@
         } else {
           const relV = Math.max(4, Math.abs(State.speed - c.v));
           if (dz > 0) { State.speed = Math.max(8, c.v * 0.72); c.s += 3.5; } else State.speed = Math.max(10, State.speed * 0.85);
-          State.lat = Math.max(-maxLat, Math.min(maxLat, State.lat + push * 0.9));
+          State.lat = Math.max(minLat, Math.min(maxLat, State.lat + push * 0.9));
           State.deltaPsi += push * 0.06; State.scraping = 0.28; State.shake = 3.0; State.cornerClean = false;
           emitSparks(-push, 7); autoHazard(3.0, true); State.combo = 0; State.comboT = 0;
           Audio8.beep([150, 95, 65], 0.05, 'sawtooth', 0.14);
@@ -1613,6 +1697,7 @@
             State.comboT = 4.5; const pts = 160 * State.combo; State.score += pts; State.nitro = Math.min(100, State.nitro + 15);
             Audio8.beep([523 + State.combo * 55, 784 + State.combo * 70], 0.045, 'square', 0.08);
             addPopup(`NEAR MISS x${State.combo}! +${pts}`, State.combo >= 5 ? '#ffbe1a' : '#3cf2ff', 78);
+            progressMission('nearmiss', 1);
           }
         }
       }
@@ -3085,6 +3170,143 @@
     g.beginPath(); g.moveTo(plx, ry + rh - 17); g.lineTo(plx - 4.5, ry + rh - 9); g.lineTo(plx + 4.5, ry + rh - 9); g.closePath(); g.fill();
   }
 
+  // Tesla Vision 360° Park Assist & Dynamic Reverse Steering Trajectory HUD (top-right radar slot, zero car occlusion!)
+  function drawParkAssistHUD(g) {
+    const rx = PW - 122, ry = 46, rw = 112, rh = 136;
+    const isRev = State.gear === 'R';
+    const pSlot = plazaSlotAt(State.s);
+    const inSlot = pSlot >= 0;
+    const bayS = inSlot ? (PLAZA_OFF + pSlot * PLAZA_STEP + VVA_BAY_REL) : State.s;
+    const dsBay = bayS - State.s, dLat = VVA_BAY_LAT - State.lat;
+    const inBay = inSlot && Math.abs(dsBay) < 5.2 && Math.abs(dLat) < 2.2;
+
+    g.save();
+    g.fillStyle = 'rgba(8, 13, 24, 0.88)';
+    g.beginPath(); g.roundRect ? g.roundRect(rx, ry, rw, rh, 7) : g.rect(rx, ry, rw, rh); g.fill();
+    g.strokeStyle = State.parkedInVva ? '#2cff88' : (inBay ? '#ffd84d' : (isRev ? '#ffbe1a' : '#3cf2ff'));
+    g.lineWidth = 1.6;
+    g.stroke();
+
+    // Header badge
+    g.fillStyle = isRev ? 'rgba(92, 54, 6, 0.85)' : 'rgba(12, 42, 64, 0.85)';
+    g.fillRect(rx + 2, ry + 2, rw - 4, 16);
+    g.font = '900 8.5px "PingFang SC", "Segoe UI", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillStyle = isRev ? '#ffe588' : '#8ef7ff';
+    g.fillText(isRev ? '📷 R 倒车泊车雷达' : '🅿️ VVA 360° 泊车辅助', rx + rw * 0.5, ry + 10);
+
+    // Clipped top-down 360° radar viewport
+    const vx = rx + 4, vy = ry + 20, vw = rw - 8, vh = 94;
+    g.save();
+    g.beginPath(); g.rect(vx, vy, vw, vh); g.clip();
+    g.fillStyle = '#111827'; g.fillRect(vx, vy, vw, vh);
+
+    const cx = vx + vw * 0.5, cy = vy + vh * 0.54;
+    const pxPerM = 3.2; // 1 meter = 3.2 px top-down scale
+
+    // Highway right edge & Parking Plaza concrete apron
+    const hwyEdgeX = cx + (ROAD_HALF_W - State.lat) * pxPerM;
+    g.fillStyle = '#1c2434'; g.fillRect(vx, vy, Math.max(0, hwyEdgeX - vx), vh);
+    if (inSlot) {
+      const outerEdgeX = cx + (BARRIER_HALF_W + PLAZA_EXTRA_W - State.lat) * pxPerM;
+      g.fillStyle = '#283347'; g.fillRect(hwyEdgeX, vy, Math.max(0, outerEdgeX - hwyEdgeX), vh);
+      g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.1; g.setLineDash([4, 3]);
+      g.beginPath(); g.moveTo(hwyEdgeX, vy); g.lineTo(hwyEdgeX, vy + vh); g.stroke();
+      g.setLineDash([]);
+
+      // Draw neighbor bays (#1 & #3) and glowing golden VVA VIP Bay (#2)
+      const pBase = PLAZA_OFF + pSlot * PLAZA_STEP;
+      const bays = [
+        { s: pBase + 54.5, vip: false, occ: true },
+        { s: bayS,         vip: true,  occ: false },
+        { s: pBase + 97.5, vip: false, occ: true },
+        { s: pBase + 116,  vip: false, occ: false }
+      ];
+      for (let bi = 0; bi < bays.length; bi++) {
+        const b = bays[bi];
+        const bx = cx + (VVA_BAY_LAT - State.lat) * pxPerM;
+        const by = cy - (b.s - State.s) * pxPerM;
+        const bw = 6.0 * pxPerM, bh = 13.0 * pxPerM;
+        g.fillStyle = b.vip ? (State.parkedInVva ? 'rgba(44,255,136,0.34)' : 'rgba(255,216,77,0.22)') : 'rgba(255,255,255,0.06)';
+        g.fillRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
+        g.strokeStyle = b.vip ? (State.parkedInVva ? '#2cff88' : '#ffd84d') : 'rgba(200,218,242,0.5)';
+        g.lineWidth = b.vip ? 1.5 : 1;
+        g.strokeRect(bx - bw * 0.5, by - bh * 0.5, bw, bh);
+        if (b.vip) {
+          g.fillStyle = '#fff0a8'; g.font = '900 7.5px "Segoe UI", sans-serif';
+          g.fillText('VVA', bx, by);
+        } else if (b.occ) {
+          g.fillStyle = '#637594';
+          g.fillRect(bx - 3.2, by - 7.5, 6.4, 15);
+        }
+      }
+    } else {
+      // Highway lanes when reversing on main road
+      g.strokeStyle = 'rgba(205,222,245,0.28)'; g.lineWidth = 1; g.setLineDash([4, 4]);
+      for (let l = -1; l <= 1; l++) {
+        const lx = cx + (l * LANE_WIDTH - State.lat) * pxPerM;
+        g.beginPath(); g.moveTo(lx, vy); g.lineTo(lx, vy + vh); g.stroke();
+      }
+      g.setLineDash([]);
+    }
+
+    // Dynamic curving steering trajectory rails (rearward in R gear, forward in D/N when parking)
+    const dirSign = isRev ? 1 : -1; // screen +Y is rearward, -Y is forward
+    const bend = State.steer * (isRev ? -24 : 22);
+    g.strokeStyle = isRev ? 'rgba(255, 206, 64, 0.85)' : 'rgba(60, 242, 255, 0.72)';
+    g.lineWidth = 1.6;
+    for (let s = -1; s <= 1; s += 2) {
+      const sx0 = cx + s * 4.5, sy0 = cy + dirSign * 9;
+      g.beginPath();
+      g.moveTo(sx0, sy0);
+      g.quadraticCurveTo(sx0 + bend * 0.45, sy0 + dirSign * 16, sx0 + bend, sy0 + dirSign * 30);
+      g.stroke();
+    }
+    // Distance tick crossbars along reverse trajectory
+    if (isRev) {
+      g.strokeStyle = 'rgba(44, 255, 136, 0.72)'; g.lineWidth = 1.1;
+      g.beginPath(); g.moveTo(cx - 4.5 + bend * 0.35, cy + 20); g.lineTo(cx + 4.5 + bend * 0.35, cy + 20); g.stroke();
+      g.strokeStyle = 'rgba(255, 68, 88, 0.80)';
+      g.beginPath(); g.moveTo(cx - 4.5 + bend * 0.12, cy + 13); g.lineTo(cx + 4.5 + bend * 0.12, cy + 13); g.stroke();
+    }
+
+    // Ultrasonic proximity arcs (front/rear/right curb clearance)
+    const wallGapR = Math.max(0, (BARRIER_HALF_W + plazaExtraRight(State.s) - CAR_HALF_W) - State.lat);
+    if (wallGapR < 3.5) {
+      g.strokeStyle = wallGapR < 1.2 ? '#ff3b4f' : '#ffbe1a';
+      g.lineWidth = 1.6;
+      g.beginPath(); g.arc(cx, cy, 11, -0.55, 0.55); g.stroke();
+    }
+
+    // Ego Tesla top-down silhouette (in actual selected paint!)
+    const pPal = PAINTS[State.paintId];
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(State.deltaPsi);
+    g.fillStyle = pPal.top;
+    g.beginPath(); g.roundRect ? g.roundRect(-4.2, -8.5, 8.4, 17, 3) : g.rect(-4.2, -8.5, 8.4, 17); g.fill();
+    g.fillStyle = '#182436';
+    g.fillRect(-3.0, -4.0, 6.0, 7.5);
+    // Bright white reverse lights or red brake lights on top-down icon
+    g.fillStyle = isRev ? '#ffffff' : (State.brk > 0.08 ? '#ff2b3d' : '#aa1a29');
+    g.fillRect(-3.6, 7.2, 2.4, 1.5); g.fillRect(1.2, 7.2, 2.4, 1.5);
+    g.restore();
+    g.restore();
+
+    // Footer status readout
+    g.font = '900 8px "PingFang SC", "Segoe UI", sans-serif';
+    g.textAlign = 'center'; g.textBaseline = 'middle';
+    let foot = isRev ? '倒车中 · 随动引导线' : '靠右对齐 VVA 车位';
+    let fCol = '#a8e8ff';
+    if (State.parkedInVva) { foot = '✅ 已驻车 · 满能100%'; fCol = '#2cff88'; }
+    else if (inBay) { foot = '🎯 已入位 · 请挂 [P]'; fCol = '#ffd84d'; }
+    else if (inSlot) { foot = `距车位 ${dsBay >= 0 ? '前' : '后'}${Math.abs(dsBay).toFixed(1)}m`; fCol = '#ffe588'; }
+    g.fillStyle = fCol;
+    g.fillText(foot, rx + rw * 0.5, ry + rh - 10);
+    g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.restore();
+  }
+
   // Floating On-Screen Finger/Mouse Swipe Steering Indicator!
   function drawSwipeGuide(g) {
     if (!State.dragActive) return;
@@ -3816,7 +4038,10 @@
     }
     if (State.chargeFlash > 0.02) { g.strokeStyle = `rgba(60, 242, 255, ${(State.chargeFlash * 0.60).toFixed(2)})`; g.lineWidth = 7; g.strokeRect(3.5, 3.5, PW - 7, PH - 7); }
     if (State.cpFlash > 0.02) { g.strokeStyle = `rgba(255, 190, 26, ${(State.cpFlash * 0.55).toFixed(2)})`; g.lineWidth = 8; g.strokeRect(4, 4, PW - 8, PH - 8); }
-    if (State.started && State.radarOn && !isCockpit) drawMiniRadar(g);
+    if (State.started && !isCockpit) {
+      if (State.gear === 'R' || State.inPlaza) drawParkAssistHUD(g);
+      else if (State.radarOn) drawMiniRadar(g);
+    }
     drawSwipeGuide(g);
 
     g.font = 'bold 17px "Courier New", Consolas, "PingFang SC", "Microsoft YaHei", monospace'; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.85)';
@@ -3878,12 +4103,16 @@
     g.beginPath(); g.roundRect(344, -4, 112, 26, [0, 0, 10, 10]); g.fill();
     g.strokeStyle = '#2a3345'; g.lineWidth = 1;
     g.beginPath(); g.roundRect(344, -4, 112, 26, [0, 0, 10, 10]); g.stroke();
-    // Overhead cabin camera dot + P R N D indicator + Tesla ceiling hazard button
+    // Overhead cabin camera dot + live P R N D indicator + Tesla ceiling hazard button
     g.fillStyle = '#06080d'; g.beginPath(); g.arc(360, 10, 3.2, 0, Math.PI * 2); g.fill();
     g.fillStyle = '#25324a'; g.beginPath(); g.arc(360, 10, 1.4, 0, Math.PI * 2); g.fill();
     g.font = 'bold 7.5px "Segoe UI", Arial, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillStyle = '#53627a'; g.fillText('P  R  N', 392, 10);
-    g.fillStyle = '#dce8ff'; g.fillText('D', 416, 10);
+    const ohGears = ['P', 'R', 'N', 'D'];
+    for (let oi = 0; oi < 4; oi++) {
+      const og = ohGears[oi], act = State.gear === og;
+      g.fillStyle = act ? (og === 'P' ? '#ff5c6c' : (og === 'R' ? '#ffbe1a' : (og === 'N' ? '#3cf2ff' : '#dce8ff'))) : '#53627a';
+      g.fillText(og, 380 + oi * 12, 10);
+    }
     // Overhead red hazard triangle button
     g.fillStyle = hazOn ? '#ff2b44' : '#5e1a24';
     g.beginPath(); g.moveTo(436, 5); g.lineTo(442, 15); g.lineTo(430, 15); g.closePath(); g.fill();
@@ -4134,47 +4363,82 @@
     g.font = '700 6.5px "Segoe UI", Arial, sans-serif'; g.fillStyle = '#6f85a6'; g.textAlign = 'center';
     g.fillText('VVA', ex, fsdBot - 1);
 
-    // --- RIGHT 59%: DARK-MODE TESLA VECTOR NAVIGATION MAP ---
+    // --- RIGHT 59%: AUTO-SWITCH BETWEEN LIVE BACKUP/PARK ASSIST CAMERA (R / PLAZA) & VECTOR NAV MAP ---
     const mapX = sx + fsdW + 1, mapW = sw - fsdW - 1;
-    g.fillStyle = '#0e131d'; g.fillRect(mapX, sy, mapW, visH);
-    // Subtle dark-mode city blocks & coastal water tint
-    g.fillStyle = '#141c2b';
-    for (let gx = 0; gx < 5; gx++) {
-      for (let gy = 0; gy < 4; gy++) {
-        g.fillRect(mapX + 10 + gx * 30, sy + 12 + gy * 32, 22, 22);
+    if (State.gear === 'R' || State.inPlaza) {
+      // Live Tesla Rear Backup Camera Feed + Dynamic Steering Trajectory Lines!
+      const cSky = g.createLinearGradient(mapX, sy, mapX, sy + visH * 0.42);
+      cSky.addColorStop(0, wCfg.sky[1]); cSky.addColorStop(1, wCfg.sky[3] || wCfg.sky[2]);
+      g.fillStyle = cSky; g.fillRect(mapX, sy, mapW, visH * 0.42);
+      g.fillStyle = '#252c3b'; g.fillRect(mapX, sy + visH * 0.42, mapW, visH * 0.58);
+      // Perspective asphalt stripes behind the car
+      const camCx = mapX + mapW * 0.5, camHor = sy + visH * 0.42, camBot = sy + visH;
+      g.strokeStyle = 'rgba(220, 234, 250, 0.35)'; g.lineWidth = 1.1;
+      g.beginPath();
+      g.moveTo(camCx - 16, camHor); g.lineTo(mapX + 6, camBot);
+      g.moveTo(camCx + 16, camHor); g.lineTo(mapX + mapW - 6, camBot);
+      g.stroke();
+      // Dynamic curving reverse guidelines synced to State.steer
+      const bend = State.steer * 34;
+      g.strokeStyle = State.gear === 'R' ? '#ffcf38' : '#3cf2ff'; g.lineWidth = 2.0;
+      g.beginPath();
+      g.moveTo(camCx - 36, camBot); g.quadraticCurveTo(camCx - 24 + bend * 0.45, camHor + 36, camCx - 14 + bend, camHor + 14);
+      g.moveTo(camCx + 36, camBot); g.quadraticCurveTo(camCx + 24 + bend * 0.45, camHor + 36, camCx + 14 + bend, camHor + 14);
+      g.stroke();
+      // Red/Amber/Green distance bars
+      g.strokeStyle = '#ff3b4f'; g.lineWidth = 1.4;
+      g.beginPath(); g.moveTo(camCx - 30 + bend * 0.18, camBot - 14); g.lineTo(camCx + 30 + bend * 0.18, camBot - 14); g.stroke();
+      g.strokeStyle = '#2cff88';
+      g.beginPath(); g.moveTo(camCx - 22 + bend * 0.55, camHor + 34); g.lineTo(camCx + 22 + bend * 0.55, camHor + 34); g.stroke();
+      // Header pill on touchscreen backup feed
+      g.fillStyle = 'rgba(12, 18, 30, 0.88)';
+      g.beginPath(); g.roundRect(mapX + 6, sy + 6, mapW - 12, 20, 4); g.fill();
+      g.font = '700 7.5px "PingFang SC", "Microsoft YaHei", sans-serif';
+      g.fillStyle = State.parkedInVva ? '#2cff88' : (State.gear === 'R' ? '#ffe066' : '#8ef7ff');
+      g.textAlign = 'left'; g.textBaseline = 'middle';
+      const camLabel = State.parkedInVva ? '🅿️ VVA 车位已驻车 · ⚡100%' : (State.gear === 'R' ? '📷 倒车影像 · 随动轨迹线' : '🅿️ 特斯拉泊车影像 · VVA 车位');
+      g.fillText(camLabel, mapX + 11, sy + 16);
+    } else {
+      g.fillStyle = '#0e131d'; g.fillRect(mapX, sy, mapW, visH);
+      // Subtle dark-mode city blocks & coastal water tint
+      g.fillStyle = '#141c2b';
+      for (let gx = 0; gx < 5; gx++) {
+        for (let gy = 0; gy < 4; gy++) {
+          g.fillRect(mapX + 10 + gx * 30, sy + 12 + gy * 32, 22, 22);
+        }
       }
+      g.fillStyle = '#0c1c30'; g.fillRect(mapX + mapW - 36, sy, 36, visH);
+      // Glowing Tesla Blue Navigation Route Spline (pre-drawing real upcoming highway curves!)
+      let nx = mapX + mapW * 0.48, ny = sy + visH - 18, ang = 0;
+      g.strokeStyle = 'rgba(47, 128, 255, 0.45)'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); g.moveTo(nx, ny);
+      for (let d = 22; d <= 440; d += 22) {
+        ang += Road.getKappa(State.s + d) * 22 * 1.45;
+        nx += Math.sin(ang) * 6.2; ny -= Math.cos(ang) * 6.2;
+        g.lineTo(nx, ny);
+      }
+      g.stroke();
+      nx = mapX + mapW * 0.48; ny = sy + visH - 18; ang = 0;
+      g.strokeStyle = '#68b5ff'; g.lineWidth = 3.2;
+      g.beginPath(); g.moveTo(nx, ny);
+      for (let d = 22; d <= 440; d += 22) {
+        ang += Road.getKappa(State.s + d) * 22 * 1.45;
+        nx += Math.sin(ang) * 6.2; ny -= Math.cos(ang) * 6.2;
+        g.lineTo(nx, ny);
+      }
+      g.stroke();
+      // Crisp Tesla White Navigation Arrowhead
+      const pxN = mapX + mapW * 0.48, pyN = sy + visH - 18;
+      g.fillStyle = '#ffffff';
+      g.beginPath(); g.moveTo(pxN, pyN - 7); g.lineTo(pxN + 5.5, pyN + 5); g.lineTo(pxN, pyN + 2.5); g.lineTo(pxN - 5.5, pyN + 5); g.closePath(); g.fill();
+      // Floating Dark-Glass Nav Banner Card (top-left of map)
+      g.fillStyle = 'rgba(18, 25, 38, 0.90)';
+      g.beginPath(); g.roundRect(mapX + 7, sy + 7, mapW - 14, 24, 5); g.fill();
+      g.strokeStyle = 'rgba(90, 125, 175, 0.35)'; g.lineWidth = 0.8;
+      g.beginPath(); g.roundRect(mapX + 7, sy + 7, mapW - 14, 24, 5); g.stroke();
+      g.font = '700 8px "PingFang SC", "Microsoft YaHei", sans-serif'; g.fillStyle = '#e8f1ff'; g.textAlign = 'left'; g.textBaseline = 'middle';
+      g.fillText(`➤ ${Road.getSegment(State.s).name}`, mapX + 13, sy + 19);
     }
-    g.fillStyle = '#0c1c30'; g.fillRect(mapX + mapW - 36, sy, 36, visH);
-    // Glowing Tesla Blue Navigation Route Spline (pre-drawing real upcoming highway curves!)
-    let nx = mapX + mapW * 0.48, ny = sy + visH - 18, ang = 0;
-    g.strokeStyle = 'rgba(47, 128, 255, 0.45)'; g.lineWidth = 8; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(nx, ny);
-    for (let d = 22; d <= 440; d += 22) {
-      ang += Road.getKappa(State.s + d) * 22 * 1.45;
-      nx += Math.sin(ang) * 6.2; ny -= Math.cos(ang) * 6.2;
-      g.lineTo(nx, ny);
-    }
-    g.stroke();
-    nx = mapX + mapW * 0.48; ny = sy + visH - 18; ang = 0;
-    g.strokeStyle = '#68b5ff'; g.lineWidth = 3.2;
-    g.beginPath(); g.moveTo(nx, ny);
-    for (let d = 22; d <= 440; d += 22) {
-      ang += Road.getKappa(State.s + d) * 22 * 1.45;
-      nx += Math.sin(ang) * 6.2; ny -= Math.cos(ang) * 6.2;
-      g.lineTo(nx, ny);
-    }
-    g.stroke();
-    // Crisp Tesla White Navigation Arrowhead
-    const pxN = mapX + mapW * 0.48, pyN = sy + visH - 18;
-    g.fillStyle = '#ffffff';
-    g.beginPath(); g.moveTo(pxN, pyN - 7); g.lineTo(pxN + 5.5, pyN + 5); g.lineTo(pxN, pyN + 2.5); g.lineTo(pxN - 5.5, pyN + 5); g.closePath(); g.fill();
-    // Floating Dark-Glass Nav Banner Card (top-left of map)
-    g.fillStyle = 'rgba(18, 25, 38, 0.90)';
-    g.beginPath(); g.roundRect(mapX + 7, sy + 7, mapW - 14, 24, 5); g.fill();
-    g.strokeStyle = 'rgba(90, 125, 175, 0.35)'; g.lineWidth = 0.8;
-    g.beginPath(); g.roundRect(mapX + 7, sy + 7, mapW - 14, 24, 5); g.stroke();
-    g.font = '700 8px "PingFang SC", "Microsoft YaHei", sans-serif'; g.fillStyle = '#e8f1ff'; g.textAlign = 'left'; g.textBaseline = 'middle';
-    g.fillText(`➤ ${Road.getSegment(State.s).name}`, mapX + 13, sy + 19);
 
     // --- BOTTOM TESLA v12 DOCK BAR ---
     g.fillStyle = '#090c13'; g.fillRect(sx, sy + visH, sw, dockH);
@@ -4403,6 +4667,7 @@
       AutoGas.setGear('normal', true);
       addPopup('🧸 小朋友模式已开启 · 拖转左下角方向盘 + 上方调速!', '#ffe866', 64);
     }
+    State.missionProg = 0;
     updateModeVis(); syncBtns();
   }
   function toggleThrottleMode() {
@@ -4517,6 +4782,7 @@
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
+    resetMissions(); State.honkYieldCd = 0;
     State.autoNitroT = 0; State.jointBump = 0; State.lastJointVis = -1;
     State.spoilerLift = 0; State.brakeHeat = 0; State.chargeFlash = 0; State.lastChargeSlot = -1;
     State.stars = 0; State.lastStarSlot = -1;
@@ -4540,7 +4806,7 @@
     clearSwipe();
     $('goTitle').textContent = title; $('goScore').textContent = State.score.toLocaleString();
     $('goDist').textContent = `${(State.dist / 1000).toFixed(2)}km`; $('goTopSpd').textContent = `${Math.round(State.topKmh)} km/h`;
-    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('gameOverOverlay').style.display = 'flex';
+    $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('gameOverOverlay').style.display = 'flex';
   }
   $('btnLaunch').addEventListener('click', startGame);
   $('btnGoRetry').addEventListener('click', startGame);
@@ -4679,6 +4945,23 @@
     $('segLabel').textContent = `${State.inPlaza ? '🅿️ 特斯拉超级充电停车场' : Road.getSegment(State.s).name}${State.parkedInVva ? ' · VVA 车位驻车中' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : '')))}`;
     $('autoGasBar').style.display = (State.started && !State.gameOver && State.throttleMode === 'auto') ? 'flex' : 'none';
     $('kidsSpeedRow').style.display = (State.started && !State.gameOver && State.mode === 'kids') ? 'flex' : 'none';
+
+    // Dynamic Tesla Driving Mission Chip (#missionChip, top-left, auto-hides when More Menu is open)
+    const mc = $('missionChip');
+    if (mc) {
+      const moreOpen = $('moreMenu').classList.contains('open');
+      if (State.started && !State.gameOver && !moreOpen) {
+        const m = getCurMission();
+        mc.style.display = 'flex';
+        mc.className = (State.missionFlashT > 0 ? 'done' : '') + (State.mode === 'kids' ? ' kids' : '');
+        $('missionTitle').textContent = `${m.title} (${State.missionProg}/${m.target})`;
+        $('missionRew').textContent = `+${m.pts}`;
+        $('missionDesc').textContent = m.desc;
+        $('missionBarFill').style.width = `${Math.round((State.missionProg / Math.max(1, m.target)) * 100)}%`;
+      } else {
+        mc.style.display = 'none';
+      }
+    }
 
     // Live Traffic Light Status Banner (#tlBanner) when approaching an intersection within 165m
     const tlBan = $('tlBanner');
