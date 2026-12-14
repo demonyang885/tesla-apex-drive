@@ -32,6 +32,7 @@ check('Cybertruck 3D, Light Show & Voice narrator present', html.includes('drawC
 check('Achievement badge wall & career stats present', html.includes('badgeDrawer') && html.includes('tesla8_career_v1'));
 check('HK speed camera flash & Traffic Police pursuit present', html.includes('speedCamAt') && html.includes('ticketCard') && html.includes('policeActive'));
 check('Per-lane HK speed limits & gantry signs present', html.includes('getLaneSpeedLimit') && html.includes('slLane'));
+check('v1.9 responsive HUD stack, sticky launch & idle paint baking present', html.includes('leftHudStack') && html.includes('arcade-foot') && html.includes('ensureTeslaPaint') && html.includes('scheduleIdleBake'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);

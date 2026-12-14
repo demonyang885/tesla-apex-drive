@@ -32,11 +32,13 @@
   }
   body.no-crt #crtOverlay { display: none; }
 
+  body.in-garage #hudLayer { display: none; }
   #hudLayer { position: fixed; inset: 0; z-index: 20; pointer-events: none; display: flex; flex-direction: column; justify-content: space-between; padding: 6px 8px; }
-  .hud-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; pointer-events: none; position: relative; }
-  .btn-bar { display: flex; align-items: center; gap: 4px; flex-wrap: nowrap; pointer-events: none; }
+  .hud-upper { display: flex; flex-direction: column; gap: 4px; pointer-events: none; position: relative; }
+  .hud-top { display: flex; align-items: center; justify-content: space-between; gap: 5px; pointer-events: none; position: relative; flex-wrap: wrap; }
+  .btn-bar { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; pointer-events: none; }
   .px-btn {
-    pointer-events: auto; cursor: pointer; background: rgba(14, 20, 36, 0.78); color: var(--px-text);
+    pointer-events: auto; cursor: pointer; background: rgba(14, 20, 36, 0.80); color: var(--px-text);
     border: 1.5px solid rgba(90, 118, 160, 0.65); box-shadow: 1px 1px 0 #000; padding: 3px 6px; border-radius: 6px;
     font-family: inherit; font-size: 11px; font-weight: 700; letter-spacing: 0.2px;
     display: inline-flex; align-items: center; gap: 3px; white-space: nowrap;
@@ -44,29 +46,32 @@
   .px-btn:hover { background: rgba(26, 38, 66, 0.92); border-color: var(--px-cyan); }
   .px-btn:active { transform: translate(1px, 1px); box-shadow: none; }
   .px-btn.on { background: rgba(16, 54, 82, 0.88); border-color: var(--px-cyan); color: #bdfaff; }
-  .fps-tag { background: rgba(10, 16, 28, 0.78); border: 1.5px solid #2a6e4b; border-radius: 6px; padding: 3px 6px; font-size: 11px; font-weight: 900; color: var(--px-green); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .fps-tag { background: rgba(10, 16, 28, 0.80); border: 1.5px solid #2a6e4b; border-radius: 6px; padding: 3px 6px; font-size: 11px; font-weight: 900; color: var(--px-green); font-variant-numeric: tabular-nums; white-space: nowrap; }
   #moreMenu {
-    display: none; position: fixed; top: 38px; left: 8px; z-index: 40; pointer-events: auto;
-    background: rgba(10, 15, 28, 0.94); border: 2px solid var(--px-cyan); border-radius: 10px; box-shadow: 4px 4px 0 #000;
-    padding: 8px; width: 256px; flex-wrap: wrap; gap: 5px;
+    display: none; position: fixed; top: 42px; left: 8px; z-index: 40; pointer-events: auto;
+    background: rgba(10, 15, 28, 0.95); border: 2px solid var(--px-cyan); border-radius: 10px; box-shadow: 4px 4px 0 #000;
+    padding: 8px; width: min(264px, calc(100vw - 16px)); flex-wrap: wrap; gap: 5px;
   }
   #moreMenu.open { display: flex; }
-  .stats-row { display: flex; gap: 4px; flex-wrap: nowrap; pointer-events: none; align-items: center; }
-  .px-stat { background: rgba(11, 15, 28, 0.76); border: 1.5px solid rgba(82, 106, 146, 0.6); border-radius: 6px; padding: 2px 6px; font-size: 11px; display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .stats-row { display: flex; gap: 4px; flex-wrap: wrap; pointer-events: none; align-items: center; }
+  .px-stat { background: rgba(11, 15, 28, 0.78); border: 1.5px solid rgba(82, 106, 146, 0.6); border-radius: 6px; padding: 2px 6px; font-size: 11px; display: flex; align-items: center; gap: 4px; font-variant-numeric: tabular-nums; white-space: nowrap; }
   .px-stat .l { color: var(--px-dim); font-size: 9px; }
   .px-stat .v { color: #fff; font-weight: 900; }
   .px-stat.danger { border-color: var(--px-red); }
   .px-stat.danger .v { color: #ff5266; }
 
-  /* Ultra-clean top-center HUD: docked flush at top so 90%+ of sky & road stay wide open! */
-  .hud-mid-top { position: fixed; top: 36px; left: 50%; transform: translateX(-50%); display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; z-index: 24; }
-  body.cockpit-on .hud-mid-top { top: 14.5vh; }
+  /* Zero-overlap 3-column upper HUD grid: left mission/speed-limit stack | center throttle & alerts | right route chip */
+  .hud-subrow { display: grid; grid-template-columns: minmax(140px, 1fr) auto minmax(140px, 1fr); align-items: start; gap: 6px; pointer-events: none; }
+  #leftHudStack { display: flex; flex-direction: column; align-items: flex-start; gap: 5px; pointer-events: none; justify-self: start; min-width: 0; }
+  .hud-mid-top { display: flex; flex-direction: column; align-items: center; gap: 3px; pointer-events: none; justify-self: center; max-width: min(94vw, 560px); }
+  #rightHudMeta { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; pointer-events: none; justify-self: end; min-width: 0; }
+  body.cockpit-on .hud-mid-top { margin-top: 12vh; }
   body.cockpit-on .px-dash { display: none; }
-  #segLabel { position: fixed; top: 34px; right: 8px; background: rgba(10, 14, 26, 0.65); border: 1px solid rgba(70, 96, 138, 0.55); border-radius: 6px; padding: 1px 7px; font-size: 10px; font-weight: 700; color: #b7c9e6; pointer-events: none; z-index: 22; }
+  #segLabel { background: rgba(10, 14, 26, 0.72); border: 1px solid rgba(70, 96, 138, 0.55); border-radius: 6px; padding: 2px 7px; font-size: 10px; font-weight: 700; color: #b7c9e6; pointer-events: none; max-width: 240px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   #missionChip {
-    display: none; position: fixed; top: 36px; left: 8px; z-index: 22; pointer-events: none;
-    background: rgba(10, 16, 30, 0.80); border: 1.5px solid rgba(60, 242, 255, 0.62); border-radius: 7px;
-    padding: 3px 8px; max-width: 236px; flex-direction: column; gap: 2px;
+    display: none; pointer-events: none;
+    background: rgba(10, 16, 30, 0.82); border: 1.5px solid rgba(60, 242, 255, 0.62); border-radius: 7px;
+    padding: 3px 8px; max-width: 224px; flex-direction: column; gap: 2px;
   }
   #missionChip.done { border-color: var(--px-green); background: rgba(8, 46, 26, 0.90); }
   #missionChip.kids { border-color: #ffd84d; }
@@ -77,17 +82,18 @@
   #missionBarFill { height: 100%; width: 0%; background: var(--px-cyan); }
   #missionChip.done #missionBarFill { background: var(--px-green); }
   #missionChip.kids #missionBarFill { background: #ffd84d; }
-  #curveBanner { display: none; background: rgba(36, 22, 4, 0.86); border: 1.5px solid var(--px-amber); border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #ffe484; align-items: center; gap: 6px; }
+  #curveBanner, #tlBanner, #parkBanner, #eventBanner { max-width: 100%; text-align: center; }
+  #curveBanner { display: none; background: rgba(36, 22, 4, 0.86); border: 1.5px solid var(--px-amber); border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #ffe484; align-items: center; gap: 6px; }
   #curveBanner .rec { background: #4f2f00; border: 1px solid var(--px-amber); padding: 0px 5px; color: #fff; font-size: 10px; border-radius: 4px; }
-  #tlBanner { display: none; background: rgba(14, 18, 30, 0.90); border: 1.5px solid #4a5a7a; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #fff; align-items: center; gap: 7px; }
+  #tlBanner { display: none; background: rgba(14, 18, 30, 0.90); border: 1.5px solid #4a5a7a; border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #fff; align-items: center; gap: 7px; }
   #tlBanner.tl-r { border-color: #ff334b; background: rgba(54, 10, 18, 0.90); color: #ffb3bc; }
   #tlBanner.tl-y { border-color: #ffbe1a; background: rgba(50, 34, 4, 0.90); color: #ffe88a; }
   #tlBanner.tl-g { border-color: #2cff88; background: rgba(8, 44, 24, 0.88); color: #b8ffda; }
-  .tl-dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1.5px solid rgba(255,255,255,0.65); }
-  #parkBanner { display: none; background: rgba(8, 30, 48, 0.90); border: 1.5px solid #3cf2ff; border-radius: 8px; padding: 2px 10px; font-size: 12px; font-weight: 900; color: #b5f8ff; align-items: center; gap: 6px; }
+  .tl-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; flex-shrink: 0; border: 1.5px solid rgba(255,255,255,0.65); }
+  #parkBanner { display: none; background: rgba(8, 30, 48, 0.90); border: 1.5px solid #3cf2ff; border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #b5f8ff; align-items: center; gap: 6px; }
   #parkBanner.parked { border-color: #2cff88; background: rgba(8, 48, 28, 0.92); color: #c4ffe0; }
   #parkBanner.aligned { border-color: #ffd84d; background: rgba(52, 38, 6, 0.92); color: #fff0a8; }
-  #eventBanner { display: none; background: rgba(46, 20, 8, 0.92); border: 1.5px solid #ff9922; border-radius: 8px; padding: 2px 10px; font-size: 11.5px; font-weight: 900; color: #ffe4a8; align-items: center; gap: 6px; }
+  #eventBanner { display: none; background: rgba(46, 20, 8, 0.92); border: 1.5px solid #ff9922; border-radius: 8px; padding: 2px 10px; font-size: 11px; font-weight: 900; color: #ffe4a8; align-items: center; gap: 6px; }
   #eventBanner.emerg { background: rgba(48, 10, 26, 0.92); border-color: #ff3b6b; color: #ffd4e2; }
   #eventBanner.tunnel { background: rgba(10, 24, 48, 0.90); border-color: #3cf2ff; color: #bdf6ff; }
   #eventBanner.speedcam { background: rgba(54, 24, 6, 0.92); border-color: #ff8c1a; color: #ffe4b5; }
@@ -95,24 +101,24 @@
   #policeBanner {
     display: none; flex-direction: column; align-items: center; gap: 3px;
     background: rgba(34, 8, 24, 0.94); border: 2px solid #ff2e44; border-radius: 8px;
-    padding: 3px 12px; font-size: 11.5px; font-weight: 900; color: #ffe0e6; min-width: 280px;
+    padding: 3px 10px; font-size: 11px; font-weight: 900; color: #ffe0e6; width: min(360px, 92vw); text-align: center;
   }
   #policeBanner.blue { border-color: #38b6ff; background: rgba(8, 22, 52, 0.94); }
   .pol-bar { width: 100%; height: 5px; background: #141926; border: 1px solid rgba(255,255,255,0.3); border-radius: 3px; overflow: hidden; }
   #policeBarFill { height: 100%; width: 0%; background: linear-gradient(90deg, #ffbe1a, #ff2e44); }
-  /* Authentic Hong Kong Circular Red-Rim Speed Limit Sign tucked neatly left of #segLabel */
+  /* Authentic Hong Kong Circular Red-Rim Speed Limit Sign stacked cleanly inside #leftHudStack */
   #speedLimitSign {
-    display: none; position: fixed; top: 86px; left: 8px; z-index: 23; pointer-events: none;
+    display: none; pointer-events: none;
     width: 38px; height: 38px; border-radius: 50%; background: #f8fbff; border: 4px solid #e11d38;
     box-shadow: 2px 2px 0 rgba(0,0,0,0.7); color: #0f172a; font-family: "Segoe UI", Arial, sans-serif;
     font-size: 13px; font-weight: 900; flex-direction: column; align-items: center; justify-content: center; line-height: 0.95;
   }
   #speedLimitSign small { font-size: 7.5px; font-weight: 900; color: #475569; margin-top: 1px; }
   #speedLimitSign.over { background: #ffe5e8; border-color: #ff243c; color: #b80c20; }
-  /* Realistic HK Police Speed Camera Flash Snapshot Citation Card (auto-fades after 3.4s, zero car occlusion!) */
+  /* Realistic HK Police Speed Camera Flash Snapshot Citation Card (stacked cleanly inside #leftHudStack) */
   #ticketCard {
-    display: none; position: fixed; top: 126px; left: 8px; z-index: 26; pointer-events: none;
-    width: 204px; background: #f4f7fc; color: #0f172a; border: 2px solid #e11d38; border-radius: 6px;
+    display: none; pointer-events: none;
+    width: min(204px, 52vw); background: #f4f7fc; color: #0f172a; border: 2px solid #e11d38; border-radius: 6px;
     box-shadow: 4px 4px 0 rgba(0,0,0,0.75); padding: 6px 8px; font-family: "Courier New", monospace;
     flex-direction: column; gap: 3px;
   }
@@ -122,7 +128,7 @@
   .tk-plate { background: #dcfce7; border: 1px solid #16a34a; color: #052e16; padding: 0 5px; font-weight: 900; border-radius: 2px; }
   .tk-fine { font-size: 10.5px; font-weight: 900; color: #b91c1c; text-align: right; border-top: 1px dashed #94a3b8; padding-top: 2px; }
   #vvaServiceBar {
-    display: none; pointer-events: auto; align-items: center; gap: 5px;
+    display: none; pointer-events: auto; align-items: center; flex-wrap: wrap; justify-content: center; gap: 5px;
     background: rgba(8, 34, 28, 0.92); border: 1.5px solid #2cff88; border-radius: 8px; padding: 3px 7px;
   }
   .vva-svc-btn {
@@ -149,8 +155,8 @@
 
   #autoGasBar {
     display: none; pointer-events: auto; align-items: center; gap: 5px;
-    background: rgba(10, 16, 30, 0.78); border: 1.5px solid rgba(60, 242, 255, 0.75); box-shadow: 2px 2px 0 rgba(0,0,0,0.7);
-    padding: 4px 8px; border-radius: 10px;
+    background: rgba(10, 16, 30, 0.80); border: 1.5px solid rgba(60, 242, 255, 0.75); box-shadow: 2px 2px 0 rgba(0,0,0,0.7);
+    padding: 4px 8px; border-radius: 10px; max-width: 100%;
   }
   .ag-lbl { font-size: 12px; font-weight: 900; color: #9cf2ff; margin-right: 2px; white-space: nowrap; font-variant-numeric: tabular-nums; }
   .ag-btn {
@@ -180,16 +186,16 @@
   #kidsSpeedRow {
     display: none; pointer-events: auto; align-items: center; gap: 6px;
     background: rgba(14, 24, 46, 0.80); border: 1.5px solid #ffd84d; box-shadow: 2px 2px 0 rgba(0,0,0,0.7);
-    padding: 3px 9px; border-radius: 9px;
+    padding: 3px 9px; border-radius: 9px; max-width: 100%;
   }
   .ks-btn {
-    cursor: pointer; width: 32px; height: 26px; border-radius: 6px; border: 1.5px solid #ffd84d;
-    background: #2b2208; color: #fff4b8; font-family: inherit; font-size: 15px; font-weight: 900;
-    display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; width: 30px; height: 26px; border-radius: 6px; border: 1.5px solid #ffd84d;
+    background: #2b2208; color: #fff4b8; font-family: inherit; font-size: 14px; font-weight: 900;
+    display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
   }
   .ks-btn:active { transform: translate(1px, 1px); }
-  #kidsSpeedSlider { width: 145px; height: 8px; accent-color: #ffd84d; cursor: pointer; }
-  #kidsSpeedReadout { font-size: 12px; font-weight: 900; color: #ffe87a; min-width: 64px; text-align: center; font-variant-numeric: tabular-nums; }
+  #kidsSpeedSlider { width: min(145px, 34vw); height: 8px; accent-color: #ffd84d; cursor: pointer; }
+  #kidsSpeedReadout { font-size: 12px; font-weight: 900; color: #ffe87a; min-width: 60px; text-align: center; font-variant-numeric: tabular-nums; }
   #chipStars { display: none; border-color: #ffd84d; }
   #chipStars .v { color: #ffe87a; }
 
@@ -213,7 +219,7 @@
   body.kids-mode .steer-pair { display: none; }
   #kidsWheel {
     pointer-events: auto; cursor: grab; touch-action: none;
-    width: 136px; height: 136px; border-radius: 50%;
+    width: 136px; height: 136px; border-radius: 50%; margin-bottom: 14px;
     background: radial-gradient(circle, rgba(16, 28, 52, 0.92) 55%, rgba(60, 242, 255, 0.25) 100%);
     border: 3px solid #ffd84d; box-shadow: 4px 4px 0 #000;
     display: flex; align-items: center; justify-content: center; position: relative;
@@ -221,7 +227,7 @@
   #kidsWheel.active { cursor: grabbing; border-color: #3cf2ff; }
   #kidsWheelSvg { width: 120px; height: 120px; pointer-events: none; will-change: transform; }
   .kw-hint {
-    position: absolute; bottom: -2px; left: 50%; transform: translateX(-50%);
+    position: absolute; bottom: -16px; left: 50%; transform: translateX(-50%);
     background: #141c30; border: 1px solid #ffd84d; color: #ffe87a;
     font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px; white-space: nowrap;
   }
@@ -301,13 +307,15 @@
   #pedalGas { width: 62px; height: 108px; background: repeating-linear-gradient(90deg, #1b202e 0px, #1b202e 4px, #8b99b0 4px, #8b99b0 10px); }
   #pedalGas.pressed { transform: translate(3px, 4px); box-shadow: 1px 1px 0 #000; border-color: var(--px-green); }
 
-  #startOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: flex-end; padding: 16px 3vw; background: linear-gradient(90deg, rgba(6,8,16,0.06) 0%, rgba(6,8,16,0.42) 54%, rgba(6,8,16,0.88) 100%); pointer-events: auto; }
-  .arcade-card { width: min(448px, 94vw); max-height: 94vh; overflow-y: auto; background: #0d111f; border: 3px solid var(--px-cyan); box-shadow: 8px 8px 0 #000; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; }
+  #startOverlay { position: fixed; inset: 0; z-index: 9999; display: flex; align-items: center; justify-content: flex-end; padding: 14px 3vw; background: linear-gradient(90deg, rgba(6,8,16,0.06) 0%, rgba(6,8,16,0.42) 54%, rgba(6,8,16,0.88) 100%); pointer-events: auto; }
+  .arcade-card { width: min(448px, 94vw); max-height: 94vh; overflow: hidden; background: #0d111f; border: 3px solid var(--px-cyan); box-shadow: 8px 8px 0 #000; display: flex; flex-direction: column; }
+  .arcade-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 12px 15px 8px; display: flex; flex-direction: column; gap: 8px; }
+  .arcade-foot { flex-shrink: 0; padding: 8px 15px 12px; border-top: 2px solid #22304d; background: #0b0f1c; }
   .title-bar { display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #293654; padding-bottom: 7px; }
   .t-main { font-size: 19px; font-weight: 900; letter-spacing: 1px; color: #fff; }
   .t-main b { color: var(--px-red); }
   .t-sub { font-size: 11px; color: var(--px-cyan); margin-top: 2px; }
-  .badge-8bit { background: #30144a; border: 2px solid #c95eff; color: #f3c4ff; font-size: 10px; font-weight: 900; padding: 3px 7px; }
+  .badge-8bit { background: #30144a; border: 2px solid #c95eff; color: #f3c4ff; font-size: 10px; font-weight: 900; padding: 3px 7px; white-space: nowrap; }
   .sec-lbl { font-size: 11px; font-weight: 900; color: var(--px-amber); letter-spacing: 0.6px; margin-bottom: 3px; }
   .opt-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; }
   .opt-grid.c2 { grid-template-columns: repeat(2, 1fr); }
@@ -347,7 +355,7 @@
   .swatches { display: flex; align-items: center; gap: 8px; }
   .sw { cursor: pointer; width: 26px; height: 26px; border: 2px solid #6b7d9e; box-shadow: 2px 2px 0 #000; border-radius: 50%; }
   .sw.sel { border-color: #fff; outline: 2px solid var(--px-cyan); transform: scale(1.1); }
-  .best-strip { display: flex; justify-content: space-between; background: #13192b; border: 2px solid #2b3854; padding: 4px 9px; font-size: 11px; color: #b7cae8; }
+  .best-strip { display: flex; justify-content: space-between; align-items: center; gap: 6px; flex-wrap: wrap; background: #13192b; border: 2px solid #2b3854; padding: 4px 9px; font-size: 11px; color: #b7cae8; }
   .best-strip b { color: var(--px-green); }
   .help-box { font-size: 11px; line-height: 1.45; color: #9eb2cf; background: #111626; border: 1px solid #283550; padding: 6px 8px; }
   .help-box b { color: #fff; }
@@ -367,126 +375,173 @@
   .go-btn.cyan { background: #12405e; border-color: var(--px-cyan); }
   @media (max-width: 1020px) {
     .hud-bottom { gap: 4px; }
-    .px-dash { width: 214px; padding: 4px 7px; }
-    .g-hint { display: none; }
-    .steer-key { width: 66px; height: 60px; font-size: 19px; }
-    #pedalBrake { width: 58px; height: 74px; }
-    #pedalGas { width: 54px; height: 98px; }
-    #btnNitro { width: 50px; height: 50px; }
-    .n-meter, .ped-bar { width: 50px; }
-  }
-  @media (max-width: 780px) {
-    #hudLayer { padding: 6px; }
-    .px-btn { padding: 3px 5px; font-size: 10px; }
-    .px-dash { min-width: 170px; padding: 3px 7px; }
+    #gearShifter { height: 38px; padding: 3px 4px; gap: 2px; }
+    .g-btn { min-width: 28px; height: 28px; padding: 0 4px; font-size: 11px; }
+    .g-btn small, .g-hint { display: none; }
+    .px-dash { width: 186px; padding: 3px 6px; }
     #hudSpd { font-size: 20px; }
-    .steer-key { width: 62px; height: 58px; font-size: 18px; }
-    #pedalBrake { width: 54px; height: 68px; }
-    #pedalGas { width: 50px; height: 90px; }
-    #btnNitro { width: 48px; height: 48px; font-size: 11px; }
-    #autoGasBar { gap: 5px; padding: 5px 7px; }
-    .ag-btn { min-width: 76px; height: 46px; padding: 4px 8px; font-size: 15px; }
-    .ag-btn small { font-size: 9px; }
-    #missionChip { top: 96px; max-width: 185px; }
-    #startOverlay { justify-content: center; padding: 10px; }
+    .aux-key { min-width: 30px; height: 28px; padding: 0 4px; font-size: 10px; }
+    .steer-key { width: 58px; height: 54px; font-size: 18px; }
+    #rightControls { gap: 5px; }
+    #pedalBrake { width: 50px; height: 68px; }
+    #pedalGas { width: 48px; height: 90px; }
+    #btnNitro { width: 46px; height: 46px; font-size: 11px; }
+    .n-meter, .ped-bar { width: 46px; }
+  }
+  @media (max-width: 860px) {
+    .hud-subrow { grid-template-columns: 1fr auto; row-gap: 4px; }
+    .hud-mid-top { grid-column: 1 / -1; width: 100%; max-width: 100%; order: -1; }
+    body.cockpit-on .hud-mid-top { margin-top: 8vh; }
+    #autoGasBar { width: min(100%, 460px); justify-content: space-between; padding: 4px 6px; gap: 4px; }
+    .ag-btn { flex: 1 1 0; min-width: 0; height: 36px; padding: 2px 3px; font-size: 11px; }
+    .ag-btn small { font-size: 8.5px; }
+    #startOverlay { justify-content: center; padding: 10px; background: rgba(6, 8, 16, 0.72); }
+  }
+  @media (max-width: 680px) {
+    #hudLayer { padding: 4px 5px; }
+    .hud-top { gap: 3px; }
+    .btn-bar { gap: 3px; }
+    .px-btn, .fps-tag { padding: 2px 5px; font-size: 10px; }
+    .px-stat { padding: 2px 4px; font-size: 10px; gap: 3px; }
+    #autoGasBar { padding: 3px 4px; gap: 3px; }
+    .ag-lbl { display: none; }
+    .ag-btn { height: 34px; font-size: 10.5px; padding: 2px; }
+    .ag-btn small { font-size: 8px; }
+    #missionChip { max-width: 178px; padding: 2px 6px; }
+    #speedLimitSign { width: 32px; height: 32px; border-width: 3px; font-size: 11px; }
+    #segLabel { max-width: 168px; font-size: 9px; }
+    .hud-bottom { flex-wrap: wrap; row-gap: 4px; column-gap: 4px; align-items: flex-end; justify-content: space-between; }
+    #leftControls { order: 1; gap: 4px; }
+    #rightControls { order: 1; gap: 5px; }
+    .dash-stack { order: 2; width: 100%; justify-content: center; gap: 4px; }
+    #gearShifter { height: 34px; padding: 2px 4px; }
+    .g-btn { min-width: 26px; height: 26px; font-size: 11px; }
+    .px-dash { width: auto; flex: 1 1 auto; max-width: 224px; min-width: 0; padding: 2px 6px; }
+    #hudSpd { font-size: 18px; }
+    .aux-strip { gap: 3px; }
+    .aux-key { min-width: 26px; height: 24px; padding: 0 3px; font-size: 9px; border-width: 1.5px; }
+    .steer-pair { gap: 5px; }
+    .steer-key { width: 52px; height: 48px; font-size: 16px; border-width: 2px; }
+    .steer-key small { font-size: 8px; }
+    #kidsWheel { width: 104px; height: 104px; margin-bottom: 12px; }
+    #kidsWheelSvg { width: 92px; height: 92px; }
+    #kidsHonkBtn { width: 48px; height: 48px; font-size: 10px; }
+    #btnNitro { width: 42px; height: 42px; font-size: 10px; border-width: 2px; }
+    #pedalBrake { width: 44px; height: 56px; font-size: 10px; border-width: 2px; }
+    #pedalGas { width: 42px; height: 72px; font-size: 10px; border-width: 2px; }
+    .n-meter, .ped-bar { width: 42px; height: 5px; }
+    .arcade-card { width: min(448px, 96vw); max-height: 92vh; }
+    .arcade-scroll { padding: 10px 11px 6px; gap: 7px; }
+    .arcade-foot { padding: 7px 11px 10px; }
+    .opt-grid.c5 { grid-template-columns: repeat(3, 1fr); }
   }
 </style>
 </head>
-<body>
+<body class="in-garage">
 
-<!-- ===== PHOTOREALISTIC HD 3D ROUNDED ENGINE (800x450 HD / OPTIONAL 384x216 PIXEL -> ZERO GC, 60 FPS!) ===== -->
+<!-- ===== PHOTOREALISTIC HD 3D ROUNDED ENGINE (ASPECT-ADAPTIVE HD / PIXEL -> ZERO GC, 60 FPS!) ===== -->
 <canvas id="gameCanvas" width="800" height="450"></canvas>
 <div id="crtOverlay"></div>
 
 <div id="hudLayer">
-  <div class="hud-top">
-    <div class="btn-bar">
-      <div id="fpsTag" class="fps-tag">60 FPS</div>
-      <button id="btnKids" class="px-btn" title="一键开关小朋友模式">🧸 小朋友</button>
-      <button id="btnCar" class="px-btn" title="V键切换车型">🚘 Model 3</button>
-      <button id="btnRoute" class="px-btn" title="一键切换香港主要干线地标">🗺️ 中环IFC</button>
-      <button id="btnCam" class="px-btn" title="C键切换车内/车外视角">🎥 追尾</button>
-      <button id="btnParkLot" class="px-btn" title="快速导航前往右侧特斯拉停车场与 VVA 专用车位">🅿️ 停车场</button>
-      <button id="btnWeather" class="px-btn" title="T键切换天气">🌅 落日</button>
-      <button id="btnMore" class="px-btn" title="展开/收起更多设置">⚙️ 更多</button>
-      <button id="btnPause" class="px-btn" title="暂停 P / Esc">II</button>
-      <button id="btnGarage" class="px-btn" title="返回车库">🏠</button>
+  <div class="hud-upper">
+    <div class="hud-top">
+      <div class="btn-bar">
+        <div id="fpsTag" class="fps-tag">60 FPS</div>
+        <button id="btnKids" class="px-btn" title="一键开关小朋友模式">🧸 小朋友</button>
+        <button id="btnCar" class="px-btn" title="V键切换车型">🚘 Model 3</button>
+        <button id="btnRoute" class="px-btn" title="一键切换香港主要干线地标">🗺️ 中环IFC</button>
+        <button id="btnCam" class="px-btn" title="C键切换车内/车外视角">🎥 追尾</button>
+        <button id="btnParkLot" class="px-btn" title="快速导航前往右侧特斯拉停车场与 VVA 专用车位">🅿️ 停车场</button>
+        <button id="btnWeather" class="px-btn" title="T键切换天气">🌅 落日</button>
+        <button id="btnMore" class="px-btn" title="展开/收起更多设置">⚙️ 更多</button>
+        <button id="btnPause" class="px-btn" title="暂停 Esc">II</button>
+        <button id="btnGarage" class="px-btn" title="返回车库">🏠</button>
+      </div>
+      <div class="stats-row">
+        <div class="px-stat" id="chipStars"><span class="l">⭐</span><span class="v" id="hudStars">0</span></div>
+        <div class="px-stat" id="chipTimer"><span class="l">TIME</span><span class="v" id="hudTime">45.0s</span></div>
+        <div class="px-stat"><span class="l">DIST</span><span class="v" id="hudDist">0.00km</span></div>
+        <div class="px-stat"><span class="l">SCORE</span><span class="v" id="hudScore">0</span></div>
+        <div class="px-stat" id="chipHp"><span class="l">HP</span><span class="v" id="hudHp">100%</span></div>
+      </div>
     </div>
-    <div class="stats-row">
-      <div class="px-stat" id="chipStars"><span class="l">⭐</span><span class="v" id="hudStars">0</span></div>
-      <div class="px-stat" id="chipTimer"><span class="l">TIME</span><span class="v" id="hudTime">45.0s</span></div>
-      <div class="px-stat"><span class="l">DIST</span><span class="v" id="hudDist">0.00km</span></div>
-      <div class="px-stat"><span class="l">SCORE</span><span class="v" id="hudScore">0</span></div>
-      <div class="px-stat" id="chipHp"><span class="l">HP</span><span class="v" id="hudHp">100%</span></div>
+    <div id="moreMenu">
+      <button id="btnAutoGas" class="px-btn on" title="切换自动油门 / 手动踏板油门">⚡ 自动油门</button>
+      <button id="btnSteer" class="px-btn on" title="N键切换转向手感">🎯 灵动</button>
+      <button id="btnSound" class="px-btn" title="B键切换声浪">⚡ 纯电</button>
+      <button id="btnBgm" class="px-btn" title="M键开关配乐">🎵 BGM</button>
+      <button id="btnMute" class="px-btn" title="静音">🔊</button>
+      <button id="btnVoice" class="px-btn" title="离线中文语音播报">🗣️ 语音:关</button>
+      <button id="btnAutoWeather" class="px-btn" title="每1.5km自动日夜天气循环">🔄 自动天气</button>
+      <button id="btnLightShow" class="px-btn" title="P档开启特斯拉灯光秀">🎇 灯光秀</button>
+      <button id="btnCruise" class="px-btn" title="R键定速巡航（保持当前车速）">⏱ 定速</button>
+      <button id="btnRadar" class="px-btn on" title="弯道雷达小地图">🗺 雷达</button>
+      <button id="btnRes" class="px-btn on" title="切换高清拟真与复古像素">✨ 拟真</button>
+      <button id="btnCrt" class="px-btn" title="扫描线滤镜">📺 CRT</button>
+      <button id="btnPad" class="px-btn on" title="显隐屏幕踏板">🎮 踏板</button>
     </div>
-  </div>
-  <div id="moreMenu">
-    <button id="btnAutoGas" class="px-btn on" title="切换自动油门 / 手动踏板油门">⚡ 自动油门</button>
-    <button id="btnSteer" class="px-btn on" title="N键切换转向手感">🎯 灵动</button>
-    <button id="btnSound" class="px-btn" title="B键切换声浪">⚡ 纯电</button>
-    <button id="btnBgm" class="px-btn" title="M键开关配乐">🎵 BGM</button>
-    <button id="btnMute" class="px-btn" title="静音">🔊</button>
-    <button id="btnVoice" class="px-btn" title="离线中文语音播报">🗣️ 语音:关</button>
-    <button id="btnAutoWeather" class="px-btn" title="每1.5km自动日夜天气循环">🔄 自动天气</button>
-    <button id="btnLightShow" class="px-btn" title="P档开启特斯拉灯光秀">🎇 灯光秀</button>
-    <button id="btnCruise" class="px-btn" title="R键纯定速巡航">⏱ 巡航</button>
-    <button id="btnRadar" class="px-btn on" title="弯道雷达小地图">🗺 雷达</button>
-    <button id="btnRes" class="px-btn on" title="切换高清拟真与复古像素">✨ 拟真</button>
-    <button id="btnCrt" class="px-btn" title="扫描线滤镜">📺 CRT</button>
-    <button id="btnPad" class="px-btn on" title="显隐屏幕踏板">🎮 踏板</button>
-  </div>
-  <div id="segLabel">STAGE 1 · 起步直道</div>
-  <div id="missionChip">
-    <div class="ms-top"><span id="missionTitle">🎯 任务</span><span class="ms-rew" id="missionRew">+500</span></div>
-    <div class="ms-desc" id="missionDesc">准备发车</div>
-    <div class="ms-bar"><div id="missionBarFill"></div></div>
-  </div>
-  <div id="speedLimitSign" title="香港当前车道法定限速"><span id="slNum">80</span><small id="slLane">1道</small></div>
-  <div id="ticketCard">
-    <div class="tk-hd"><span>📸 香港警务处 · 测速抓拍</span><span class="tk-stamp">OVER SPEED</span></div>
-    <div class="tk-row"><span>车牌号</span><span class="tk-plate">VVA</span></div>
-    <div class="tk-row"><span>实测 / 限速</span><span id="tkSpd" style="color:#dc2626">142 / 80</span></div>
-    <div class="tk-row"><span>路段</span><span id="tkLoc">4号干线</span></div>
-    <div class="tk-fine" id="tkFine">罚款 HK$600 · 记违章</div>
-  </div>
 
-  <div class="hud-mid-top">
-    <div id="autoGasBar">
-      <span id="agLabel" class="ag-lbl">⚡ 80</span>
-      <button id="btnAgStop" class="ag-btn" title="停车等红灯/入库 (快捷键 0)">🛑 停<small>0 km/h</small></button>
-      <button id="btnAgSlow" class="ag-btn" title="慢速过弯/慢线 (快捷键 1)">🐢 慢<small>55 km/h</small></button>
-      <button id="btnAgNorm" class="ag-btn on-norm" title="香港干线标准限速巡航 (快捷键 2)">🚗 正常<small>80 km/h</small></button>
-      <button id="btnAgFast" class="ag-btn" title="快线超车 (快捷键 3)">🔥 快<small>115 km/h</small></button>
-      <button id="btnAgBoost" class="ag-btn" title="极速氮气冲刺 (快捷键 4)">⚡ 冲<small>满能爆发</small></button>
-    </div>
-    <div id="kidsSpeedRow">
-      <span style="font-size:13px;font-weight:900;color:#ffe87a;">🧸 调速</span>
-      <button id="btnKidSlowDown" class="ks-btn" title="减慢 15 km/h">➖</button>
-      <input id="kidsSpeedSlider" type="range" min="40" max="180" step="5" value="85" />
-      <button id="btnKidSpeedUp" class="ks-btn" title="加快 15 km/h">➕</button>
-      <span id="kidsSpeedReadout">85 km/h</span>
-    </div>
-    <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
-    <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · 西九龙 VVA 超充站 ↗</span></div>
-    <div id="eventBanner"><span id="eventText">🚧 前方施工路段 · 请提前变道绕行</span></div>
-    <div id="policeBanner">
-      <div id="policeText">🚨 香港交通警追捕中！挂 [P] 接受罚单 或 加速 &gt;215km/h 甩脱！</div>
-      <div class="pol-bar"><div id="policeBarFill"></div></div>
-    </div>
-    <div id="vvaServiceBar">
-      <button id="btnBayPaint" class="vva-svc-btn">🎨 现场换漆</button>
-      <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
-      <button id="btnBayShow" class="vva-svc-btn">🎇 灯光秀</button>
-      <button id="btnBayLaunch" class="vva-svc-btn go">🟢 挂 D 出发</button>
-    </div>
-    <div id="curveBanner">
-      <span id="cwArrow">▶▶</span>
-      <span id="cwText">前方 150m 右急弯</span>
-      <span class="rec" id="cwRec">建议 140</span>
-    </div>
-    <div id="comboPill">
-      <span id="comboTxt">FLOW x2</span>
-      <div id="comboBar"><div id="comboBarFill"></div></div>
+    <div class="hud-subrow">
+      <div id="leftHudStack">
+        <div id="missionChip">
+          <div class="ms-top"><span id="missionTitle">🎯 任务</span><span class="ms-rew" id="missionRew">+500</span></div>
+          <div class="ms-desc" id="missionDesc">准备发车</div>
+          <div class="ms-bar"><div id="missionBarFill"></div></div>
+        </div>
+        <div id="speedLimitSign" title="香港当前车道法定限速"><span id="slNum">80</span><small id="slLane">2道</small></div>
+        <div id="ticketCard">
+          <div class="tk-hd"><span>📸 香港警务处 · 测速抓拍</span><span class="tk-stamp">OVER SPEED</span></div>
+          <div class="tk-row"><span>车牌号</span><span class="tk-plate">VVA</span></div>
+          <div class="tk-row"><span>实测 / 限速</span><span id="tkSpd" style="color:#dc2626">142 / 80</span></div>
+          <div class="tk-row"><span>路段</span><span id="tkLoc">4号干线</span></div>
+          <div class="tk-fine" id="tkFine">罚款 HK$600 · 记违章</div>
+        </div>
+      </div>
+
+      <div class="hud-mid-top">
+        <div id="autoGasBar">
+          <span id="agLabel" class="ag-lbl">⚡ 80</span>
+          <button id="btnAgStop" class="ag-btn" title="停车等红灯/入库 (快捷键 0)">🛑 停<small>0 km/h</small></button>
+          <button id="btnAgSlow" class="ag-btn" title="慢速过弯/慢线 (快捷键 1)">🐢 慢<small>55 km/h</small></button>
+          <button id="btnAgNorm" class="ag-btn on-norm" title="香港干线标准限速巡航 (快捷键 2)">🚗 正常<small>80 km/h</small></button>
+          <button id="btnAgFast" class="ag-btn" title="快线超车 (快捷键 3)">🔥 快<small>115 km/h</small></button>
+          <button id="btnAgBoost" class="ag-btn" title="极速氮气冲刺 (快捷键 4)">⚡ 冲<small>满能爆发</small></button>
+        </div>
+        <div id="kidsSpeedRow">
+          <span style="font-size:13px;font-weight:900;color:#ffe87a;">🧸 调速</span>
+          <button id="btnKidSlowDown" class="ks-btn" title="减慢 15 km/h">➖</button>
+          <input id="kidsSpeedSlider" type="range" min="40" max="180" step="5" value="85" />
+          <button id="btnKidSpeedUp" class="ks-btn" title="加快 15 km/h">➕</button>
+          <span id="kidsSpeedReadout">85 km/h</span>
+        </div>
+        <div id="tlBanner"><span class="tl-dot" id="tlDot"></span><span id="tlText">🚦 前方 100m 绿灯 8s</span></div>
+        <div id="parkBanner"><span id="parkText">🅿️ 前方右侧 120m · 西九龙 VVA 超充站 ↗</span></div>
+        <div id="eventBanner"><span id="eventText">🚧 前方施工路段 · 请提前变道绕行</span></div>
+        <div id="policeBanner">
+          <div id="policeText">🚨 香港交通警追捕中！按 [P] 挂驻车受检 或 加速甩脱！</div>
+          <div class="pol-bar"><div id="policeBarFill"></div></div>
+        </div>
+        <div id="vvaServiceBar">
+          <button id="btnBayPaint" class="vva-svc-btn">🎨 现场换漆</button>
+          <button id="btnBayCar" class="vva-svc-btn">🚘 现场换车</button>
+          <button id="btnBayShow" class="vva-svc-btn">🎇 灯光秀</button>
+          <button id="btnBayLaunch" class="vva-svc-btn go">🟢 挂 D 出发</button>
+        </div>
+        <div id="curveBanner">
+          <span id="cwArrow">▶▶</span>
+          <span id="cwText">前方 150m 右急弯</span>
+          <span class="rec" id="cwRec">建议 80</span>
+        </div>
+        <div id="comboPill">
+          <span id="comboTxt">FLOW x2</span>
+          <div id="comboBar"><div id="comboBarFill"></div></div>
+        </div>
+      </div>
+
+      <div id="rightHudMeta">
+        <div id="segLabel">STAGE 1 · 起步直道</div>
+      </div>
     </div>
   </div>
 
@@ -566,122 +621,126 @@
 
 <div id="startOverlay">
   <div class="arcade-card">
-    <div class="title-bar">
+    <div class="arcade-scroll" id="garageScroll">
+      <div class="title-bar">
+        <div>
+          <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
+          <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
+        </div>
+        <div class="badge-8bit">HK · v1.9</div>
+      </div>
+      <div class="best-strip">
+        <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
+        <span>🛣️ 最远: <b id="bestDistLbl">0.00km</b></span>
+        <button id="btnToggleBadges" class="mini-pill-btn">🏅 成就墙 <b id="badgeCntLbl">0/10</b></button>
+      </div>
+      <div id="badgeDrawer">
+        <div class="career-line">
+          <span>累计 <b id="crDist">0km</b></span>
+          <span>入库 <b id="crPark">0次</b></span>
+          <span>礼让 <b id="crRed">0次</b></span>
+          <span>任务 <b id="crMis">0项</b></span>
+        </div>
+        <div class="badge-grid" id="badgeGrid"></div>
+      </div>
       <div>
-        <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
-        <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
+        <div class="sec-lbl">选择特斯拉 S·3·X·Y + Cybertruck 全系座驾 (V键切换)</div>
+        <div class="opt-grid c5" id="selCar">
+          <button class="opt-btn sel" data-v="0">Model 3<small>焕新版</small></button>
+          <button class="opt-btn" data-v="1">Model S<small>Plaid</small></button>
+          <button class="opt-btn" data-v="2">Model Y<small>Juniper</small></button>
+          <button class="opt-btn" data-v="3">Model X<small>鹰翼SUV</small></button>
+          <button class="opt-btn" data-v="4">Cybertruck<small>赛博装甲</small></button>
+        </div>
       </div>
-      <div class="badge-8bit">HK · v1.8</div>
-    </div>
-    <div class="best-strip">
-      <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
-      <span>🛣️ 最远: <b id="bestDistLbl">0.00km</b></span>
-      <button id="btnToggleBadges" class="mini-pill-btn">🏅 成就墙 <b id="badgeCntLbl">0/8</b></button>
-    </div>
-    <div id="badgeDrawer">
-      <div class="career-line">
-        <span>累计 <b id="crDist">0km</b></span>
-        <span>入库 <b id="crPark">0次</b></span>
-        <span>礼让 <b id="crRed">0次</b></span>
-        <span>任务 <b id="crMis">0项</b></span>
+      <div>
+        <div class="sec-lbl">原厂金属车漆 · <span id="paintLbl" style="color:#fff">烈焰红</span></div>
+        <div class="swatches" id="selPaint"></div>
+        <div class="demo-lights" id="showroomLights">
+          <button id="btnDemoHaz" class="demo-btn">⚠️ 试双闪</button>
+          <button id="btnDemoBrk" class="demo-btn">🛑 刹车灯</button>
+          <button id="btnDemoRev" class="demo-btn">⚪ 倒车灯</button>
+          <button id="btnDemoBeam" class="demo-btn">💡 远光灯</button>
+        </div>
       </div>
-      <div class="badge-grid" id="badgeGrid"></div>
-    </div>
-    <div>
-      <div class="sec-lbl">选择特斯拉 S·3·X·Y + Cybertruck 全系座驾 (V键切换)</div>
-      <div class="opt-grid c5" id="selCar">
-        <button class="opt-btn sel" data-v="0">Model 3<small>焕新版</small></button>
-        <button class="opt-btn" data-v="1">Model S<small>Plaid</small></button>
-        <button class="opt-btn" data-v="2">Model Y<small>Juniper</small></button>
-        <button class="opt-btn" data-v="3">Model X<small>鹰翼SUV</small></button>
-        <button class="opt-btn" data-v="4">Cybertruck<small>赛博装甲</small></button>
+      <div>
+        <div class="sec-lbl">🗺️ 香港干线地图 · 点击地标实时切换实景与起点</div>
+        <div id="hkMapWrap">
+          <svg id="hkRouteSvg" viewBox="0 0 360 92" xmlns="http://www.w3.org/2000/svg">
+            <rect x="0" y="0" width="360" height="92" rx="4" fill="#081629"/>
+            <!-- Victoria Harbour & Lantau / Kowloon / HK Island stylized coastline -->
+            <path d="M0,0 L360,0 L360,40 Q290,46 235,38 Q185,48 130,36 Q75,42 0,32 Z" fill="#132640"/>
+            <path d="M125,62 Q185,54 250,60 Q310,56 360,68 L360,92 L115,92 Z" fill="#152b47"/>
+            <path d="M0,56 Q48,50 86,62 L74,92 L0,92 Z" fill="#132842"/>
+            <text x="195" y="53" fill="#2c608f" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="2">VICTORIA HARBOUR 维多利亚港</text>
+            <!-- Trunk Route Loop Path -->
+            <path d="M52,60 C72,42 108,34 134,36 C168,38 190,66 220,66 C258,66 296,68 318,62 C310,40 288,20 264,18 C215,15 162,22 134,36 C100,40 72,50 52,60" fill="none" stroke="#1f5a8a" stroke-width="3.2" stroke-dasharray="5 3"/>
+            <path id="hkActivePath" d="M204,66 L266,66" fill="none" stroke="#3cf2ff" stroke-width="3.5" stroke-linecap="round"/>
+            <!-- 6 Clickable Hong Kong Trunk Route Nodes -->
+            <g class="hk-pin sel" data-r="0"><circle cx="212" cy="66" r="8" fill="rgba(60,242,255,0.22)"/><circle class="core" cx="212" cy="66" r="4.5" fill="#3cf2ff"/><text x="212" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 中环IFC</text></g>
+            <g class="hk-pin" data-r="1"><circle cx="308" cy="66" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="308" cy="66" r="4.5" fill="#3cf2ff"/><text x="308" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 东区走廊</text></g>
+            <g class="hk-pin" data-r="2"><circle cx="176" cy="48" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="176" cy="48" r="4.5" fill="#ffbe1a"/><text x="176" y="38" fill="#ffe6a0" font-size="8" font-weight="700" text-anchor="middle">3 西区海隧</text></g>
+            <g class="hk-pin" data-r="3"><circle cx="272" cy="18" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="272" cy="18" r="4.5" fill="#3cf2ff"/><text x="272" y="10" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">9 吐露港</text></g>
+            <g class="hk-pin" data-r="4"><circle cx="122" cy="30" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="122" cy="30" r="4.5" fill="#3cf2ff"/><text x="122" y="18" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">8 昂船洲</text></g>
+            <g class="hk-pin" data-r="5"><circle cx="52" cy="60" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="52" cy="60" r="4.5" fill="#ff5c6c"/><text x="52" y="77" fill="#ffd2d8" font-size="8" font-weight="700" text-anchor="middle">8 青马大桥</text></g>
+          </svg>
+        </div>
+        <div class="opt-grid" id="selRoute">
+          <button class="opt-btn sel" data-v="0">4号·中环IFC<small>维港绕道</small></button>
+          <button class="opt-btn" data-v="1">4号·东区走廊<small>海滨大右弯</small></button>
+          <button class="opt-btn" data-v="2">3号·西区海隧<small>3D海底隧道</small></button>
+          <button class="opt-btn" data-v="3">9号·吐露港<small>大埔盘山弯</small></button>
+          <button class="opt-btn" data-v="4">8号·昂船洲<small>高架双弯心</small></button>
+          <button class="opt-btn" data-v="5">8号·青马大桥<small>跨海吊桥</small></button>
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="sec-lbl">原厂金属车漆 · <span id="paintLbl" style="color:#fff">烈焰红</span></div>
-      <div class="swatches" id="selPaint"></div>
-      <div class="demo-lights" id="showroomLights">
-        <button id="btnDemoHaz" class="demo-btn">⚠️ 试双闪</button>
-        <button id="btnDemoBrk" class="demo-btn">🛑 刹车灯</button>
-        <button id="btnDemoRev" class="demo-btn">⚪ 倒车灯</button>
-        <button id="btnDemoBeam" class="demo-btn">💡 远光灯</button>
+      <div>
+        <div class="sec-lbl">油门控制方式（可随时切换）</div>
+        <div class="opt-grid c2" id="selThrottle">
+          <button class="opt-btn sel" data-v="auto">⚡ 自动油门档位<small>自动给油 · 慢/正常/快 · 满能100%可冲</small></button>
+          <button class="opt-btn" data-v="manual">🦶 手动踏板油门<small>W/S 或右下角实体踏板控制</small></button>
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="sec-lbl">🗺️ 香港干线地图 · 点击地标实时切换实景与起点</div>
-      <div id="hkMapWrap">
-        <svg id="hkRouteSvg" viewBox="0 0 360 92" xmlns="http://www.w3.org/2000/svg">
-          <rect x="0" y="0" width="360" height="92" rx="4" fill="#081629"/>
-          <!-- Victoria Harbour & Lantau / Kowloon / HK Island stylized coastline -->
-          <path d="M0,0 L360,0 L360,40 Q290,46 235,38 Q185,48 130,36 Q75,42 0,32 Z" fill="#132640"/>
-          <path d="M125,62 Q185,54 250,60 Q310,56 360,68 L360,92 L115,92 Z" fill="#152b47"/>
-          <path d="M0,56 Q48,50 86,62 L74,92 L0,92 Z" fill="#132842"/>
-          <text x="195" y="53" fill="#2c608f" font-size="7.5" font-weight="700" text-anchor="middle" letter-spacing="2">VICTORIA HARBOUR 维多利亚港</text>
-          <!-- Trunk Route Loop Path -->
-          <path d="M52,60 C72,42 108,34 134,36 C168,38 190,66 220,66 C258,66 296,68 318,62 C310,40 288,20 264,18 C215,15 162,22 134,36 C100,40 72,50 52,60" fill="none" stroke="#1f5a8a" stroke-width="3.2" stroke-dasharray="5 3"/>
-          <path id="hkActivePath" d="M204,66 L266,66" fill="none" stroke="#3cf2ff" stroke-width="3.5" stroke-linecap="round"/>
-          <!-- 6 Clickable Hong Kong Trunk Route Nodes -->
-          <g class="hk-pin sel" data-r="0"><circle cx="212" cy="66" r="8" fill="rgba(60,242,255,0.22)"/><circle class="core" cx="212" cy="66" r="4.5" fill="#3cf2ff"/><text x="212" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 中环IFC</text></g>
-          <g class="hk-pin" data-r="1"><circle cx="308" cy="66" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="308" cy="66" r="4.5" fill="#3cf2ff"/><text x="308" y="83" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">4 东区走廊</text></g>
-          <g class="hk-pin" data-r="2"><circle cx="176" cy="48" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="176" cy="48" r="4.5" fill="#ffbe1a"/><text x="176" y="38" fill="#ffe6a0" font-size="8" font-weight="700" text-anchor="middle">3 西区海隧</text></g>
-          <g class="hk-pin" data-r="3"><circle cx="272" cy="18" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="272" cy="18" r="4.5" fill="#3cf2ff"/><text x="272" y="10" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">9 吐露港</text></g>
-          <g class="hk-pin" data-r="4"><circle cx="122" cy="30" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="122" cy="30" r="4.5" fill="#3cf2ff"/><text x="122" y="18" fill="#cfe9ff" font-size="8" font-weight="700" text-anchor="middle">8 昂船洲</text></g>
-          <g class="hk-pin" data-r="5"><circle cx="52" cy="60" r="8" fill="rgba(60,242,255,0.16)"/><circle class="core" cx="52" cy="60" r="4.5" fill="#ff5c6c"/><text x="52" y="77" fill="#ffd2d8" font-size="8" font-weight="700" text-anchor="middle">8 青马大桥</text></g>
-        </svg>
+      <div>
+        <div class="sec-lbl">玩法模式（含小朋友专属模式）</div>
+        <div class="opt-grid" id="selMode">
+          <button class="opt-btn sel" data-v="time">🏁 极速计时<small>检查点 + 擦身连击</small></button>
+          <button class="opt-btn" data-v="cruise">🛣️ 自由巡航<small>无时限 · 纯手动体验</small></button>
+          <button class="opt-btn" data-v="kids">🧸 小朋友模式<small>专属调速+大方向盘+吃星星</small></button>
+        </div>
       </div>
-      <div class="opt-grid" id="selRoute">
-        <button class="opt-btn sel" data-v="0">4号·中环IFC<small>维港绕道</small></button>
-        <button class="opt-btn" data-v="1">4号·东区走廊<small>海滨大右弯</small></button>
-        <button class="opt-btn" data-v="2">3号·西区海隧<small>3D海底隧道</small></button>
-        <button class="opt-btn" data-v="3">9号·吐露港<small>大埔盘山弯</small></button>
-        <button class="opt-btn" data-v="4">8号·昂船洲<small>高架双弯心</small></button>
-        <button class="opt-btn" data-v="5">8号·青马大桥<small>跨海吊桥</small></button>
+      <div>
+        <div class="sec-lbl">超灵动手动转向 (N键切换 · 松手秒回直不撞墙)</div>
+        <div class="opt-grid" id="selSteer">
+          <button class="opt-btn sel" data-v="0">🎯 灵动转向<small>2.25x 反打 · 松手即直</small></button>
+          <button class="opt-btn" data-v="1">⚡ 竞技转向<small>极致指哪打哪</small></button>
+          <button class="opt-btn" data-v="2">🛞 标准转向<small>沉稳高速手感</small></button>
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="sec-lbl">油门控制方式（可随时切换）</div>
-      <div class="opt-grid c2" id="selThrottle">
-        <button class="opt-btn sel" data-v="auto">⚡ 自动油门档位<small>自动给油 · 慢/正常/快 · 满能100%可冲</small></button>
-        <button class="opt-btn" data-v="manual">🦶 手动踏板油门<small>W/S 或右下角实体踏板控制</small></button>
+      <div>
+        <div class="sec-lbl">拟真 3D 天气 (T键切换)</div>
+        <div class="opt-grid c4" id="selWeather">
+          <button class="opt-btn sel" data-v="0">🌅 落日</button>
+          <button class="opt-btn" data-v="1">☀️ 海岸</button>
+          <button class="opt-btn" data-v="2">🌃 夜幕</button>
+          <button class="opt-btn" data-v="3">🌧️ 暴雨</button>
+        </div>
       </div>
-    </div>
-    <div>
-      <div class="sec-lbl">玩法模式（含小朋友专属模式）</div>
-      <div class="opt-grid" id="selMode">
-        <button class="opt-btn sel" data-v="time">🏁 极速计时<small>检查点 + 擦身连击</small></button>
-        <button class="opt-btn" data-v="cruise">🛣️ 自由巡航<small>无时限 · 纯手动体验</small></button>
-        <button class="opt-btn" data-v="kids">🧸 小朋友模式<small>专属调速+大方向盘+吃星星</small></button>
-      </div>
-    </div>
-    <div>
-      <div class="sec-lbl">超灵动手动转向 (N键切换 · 松手秒回直不撞墙)</div>
-      <div class="opt-grid" id="selSteer">
-        <button class="opt-btn sel" data-v="0">🎯 灵动转向<small>2.25x 反打 · 松手即直</small></button>
-        <button class="opt-btn" data-v="1">⚡ 竞技转向<small>极致指哪打哪</small></button>
-        <button class="opt-btn" data-v="2">🛞 标准转向<small>沉稳高速手感</small></button>
+      <div class="help-box">
+        <b>👆 手指/鼠标左右滑动屏幕精准转向</b> · <b>⚡ 压地面青色充能带攒满 100% 能量后按「冲」/空格爆发！</b><br>
+        <b>W/S</b> 油门/刹车 · <b>0/1/2/3/4</b> 切速 · <b>P/G</b> 驻车/换挡 · <b>Q/E/X</b> 转向/双闪 · <b>F/H</b> 喇叭/远光 · <b>C</b> 视角 · <b>V</b> 换车 · <b>Esc</b> 暂停
       </div>
     </div>
-    <div>
-      <div class="sec-lbl">拟真 3D 天气 (T键切换)</div>
-      <div class="opt-grid c4" id="selWeather">
-        <button class="opt-btn sel" data-v="0">🌅 落日</button>
-        <button class="opt-btn" data-v="1">☀️ 海岸</button>
-        <button class="opt-btn" data-v="2">🌃 夜幕</button>
-        <button class="opt-btn" data-v="3">🌧️ 暴雨</button>
-      </div>
+    <div class="arcade-foot">
+      <button id="btnLaunch">▶ START · 立即发车</button>
     </div>
-    <div class="help-box">
-      <b>👆 手指/鼠标左右滑动屏幕精准转向</b> · <b>⚡ 压地面青色充能带攒满 100% 能量后按「冲」/空格爆发！</b><br>
-      <b>W/S</b> 手动油门/刹车 · <b>1/2/3/4</b> 切档 · <b>Q/E/X</b> 转向/双闪 · <b>F/H</b> 喇叭/远光 · <b>C</b> 视角 · <b>V</b> 换车
-    </div>
-    <button id="btnLaunch">▶ START · 立即发车</button>
   </div>
 </div>
 
 <div id="pauseOverlay">
   <div class="go-card">
     <h2 style="font-size:20px;color:#3cf2ff;letter-spacing:2px;">PAUSED · 已暂停</h2>
-    <div style="font-size:11px;color:#9eb2cf;">按 <b>P</b> 或 <b>Esc</b> 继续飞驰</div>
+    <div style="font-size:11px;color:#9eb2cf;">按 <b>Esc</b> 继续飞驰</div>
     <div class="go-actions">
       <button id="btnResume" class="go-btn cyan">▶ 继续驾驶</button>
       <button id="btnPauseRetry" class="go-btn primary">重开本局</button>
@@ -716,7 +775,8 @@
   // =========================================================================
   // 1. CONSTANTS & CURVY ROUNDED 3D TESLA SPECS (800x450 HD ZERO-GC ENGINE)
   // =========================================================================
-  const PW = 800, PH = 450;
+  let PW = 800, PH = 450;
+  const SKY_W = 800;
   const LANE_COUNT = 4, LANE_WIDTH = 3.75, ROAD_HALF_W = 7.5, BARRIER_HALF_W = 9.0, CAR_HALF_W = 0.96;
   const WHEELBASE = 2.88, JOINT_STEP = 38.0, CHECKPOINT_STEP = 1200.0, LOOP_LEN = 6200.0;
   const CHARGE_STEP = 310.0, CHARGE_OFF = 140.0, CHARGE_LEN = 34.0;
@@ -912,7 +972,9 @@
         if (sg !== 0) prevS = sg;
       }
       if (maxAbs < 0.0026) return null;
-      return { dir: peakK > 0 ? 1 : -1, isS: changes > 0, dist: Math.round(peakD / 10) * 10, sev: maxAbs, rec: Math.max(55, Math.min(105, Math.round(Math.sqrt(5.2 / maxAbs) * 3.6 / 5) * 5)) };
+      const limCap = getLaneSpeedLimit(s + peakD, curLaneOf(State.lat));
+      const physRec = Math.round(Math.sqrt(5.2 / maxAbs) * 3.6 / 5) * 5;
+      return { dir: peakK > 0 ? 1 : -1, isS: changes > 0, dist: Math.round(peakD / 10) * 10, sev: maxAbs, rec: Math.max(45, Math.min(limCap, physRec)) };
     }
   };
 
@@ -923,20 +985,20 @@
   const CLOUD_SHADE = ['rgba(120,52,74,0.34)', 'rgba(175,205,235,0.45)', 'rgba(30,45,95,0.22)', 'rgba(54,68,84,0.52)'];
   const CLOUD_LIT   = ['rgba(255,198,132,0.42)', 'rgba(255,255,255,0.78)', 'rgba(120,155,220,0.18)', 'rgba(148,168,190,0.36)'];
   for (let wi = 0; wi < WEATHERS.length; wi++) {
-    const w = WEATHERS[wi], c = document.createElement('canvas'); c.width = PW; c.height = SKY_H;
+    const w = WEATHERS[wi], c = document.createElement('canvas'); c.width = SKY_W; c.height = SKY_H;
     const g = c.getContext('2d'), grad = g.createLinearGradient(0, 0, 0, SKY_H);
     const nS = w.sky.length;
     for (let s = 0; s < nS; s++) grad.addColorStop(s / (nS - 1), w.sky[s]);
-    g.fillStyle = grad; g.fillRect(0, 0, PW, SKY_H);
+    g.fillStyle = grad; g.fillRect(0, 0, SKY_W, SKY_H);
     if (wi === 2) {
       for (let i = 0; i < 110; i++) {
-        const sx = (i * 137 + 23) % PW, sy = (i * 53 + 9) % 165, sr = (i % 7 === 0) ? 1.3 : 0.75;
+        const sx = (i * 137 + 23) % SKY_W, sy = (i * 53 + 9) % 165, sr = (i % 7 === 0) ? 1.3 : 0.75;
         g.fillStyle = (i % 5 === 0) ? 'rgba(180,225,255,0.85)' : 'rgba(235,245,255,0.55)';
         g.beginPath(); g.arc(sx, sy, sr, 0, Math.PI * 2); g.fill();
       }
     }
     if (w.sun) {
-      const sx = PW * 0.5, sy = wi === 0 ? 178 : 96, r = wi === 0 ? 36 : 22;
+      const sx = SKY_W * 0.5, sy = wi === 0 ? 178 : 96, r = wi === 0 ? 36 : 22;
       // Soft atmospheric crepuscular sunbeams (pre-baked once -> 0 per-frame cost!)
       if (wi === 0 || wi === 1) {
         g.save();
@@ -965,7 +1027,7 @@
     }
     // Pre-baked photorealistic wispy cirrus streaks + soft volumetric gradient clouds
     for (let s = 0; s < 6; s++) {
-      const sy = 22 + s * 17, sx = (s * 145 + 20) % PW, sw = 120 + (s * 37) % 110;
+      const sy = 22 + s * 17, sx = (s * 145 + 20) % SKY_W, sw = 120 + (s * 37) % 110;
       const cg = g.createLinearGradient(sx, sy, sx + sw, sy);
       cg.addColorStop(0, 'rgba(255,255,255,0)');
       cg.addColorStop(0.5, wi === 0 ? 'rgba(255,192,138,0.22)' : (wi === 1 ? 'rgba(255,255,255,0.32)' : 'rgba(130,165,220,0.12)'));
@@ -973,7 +1035,7 @@
       g.fillStyle = cg; g.fillRect(sx, sy, sw, 3.2);
     }
     for (let ci = 0; ci < 11; ci++) {
-      const cx = (ci * 86 + 18) % (PW - 60), cy = 32 + ((ci * 27) % 98), cw = 64 + ((ci * 31) % 68), ch = 12 + (ci % 4) * 3;
+      const cx = (ci * 86 + 18) % (SKY_W - 60), cy = 32 + ((ci * 27) % 98), cw = 64 + ((ci * 31) % 68), ch = 12 + (ci % 4) * 3;
       const cg = g.createLinearGradient(0, cy - ch, 0, cy + ch);
       cg.addColorStop(0, CLOUD_LIT[wi]);
       cg.addColorStop(0.58, CLOUD_SHADE[wi]);
@@ -1185,7 +1247,7 @@
   const State = {
     started: false, paused: false, gameOver: false, carId: 0, paintId: 0, routeId: 0, mode: 'time', throttleMode: 'auto', steerId: 0, weatherId: 0, camMode: 0, padsVisible: true, hdMode: true, crtOn: false, radarOn: true,
     autoWeather: false, voiceOn: false, lightShow: false, lightShowStep: 0, lightShowAcc: 0, inTunnel: false,
-    s: 0, dist: 0, speed: 34, lat: 1.875, deltaPsi: 0, yawRate: 0, steer: 0, roll: 0, pitch: 0, latG: 0, tireSlip: 0, esc: false, abs: false,
+    s: 0, dist: 0, speed: 34, lat: -1.875, deltaPsi: 0, yawRate: 0, steer: 0, roll: 0, pitch: 0, latG: 0, tireSlip: 0, esc: false, abs: false,
     underOverpass: false, scraping: 0, shake: 0, camLookAhead: 0, cpFlash: 0, jointBump: 0, lastJointVis: -1,
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
@@ -1360,6 +1422,7 @@
     State.gear = 'D';
     State.superBurst = false;
     State.parkedInVva = false;
+    State.policeActive = false; State.arrestProg = 0; State.pullOverT = 0;
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
     if (typeof syncGearShifterUI === 'function') syncGearShifterUI();
     Audio8.beep([523, 659, 784], 0.055, 'triangle', 0.09);
@@ -2301,18 +2364,29 @@
   // =========================================================================
   const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false });
   function applyResMode() {
+    const vw = Math.max(320, window.innerWidth || 800), vh = Math.max(240, window.innerHeight || 450);
+    const asp = Math.max(0.42, Math.min(2.35, vw / vh));
+    const targetArea = 360000; // ~800x450 pixel budget -> rock-solid 60 FPS on desktop & mobile with ZERO distortion!
+    PW = Math.max(380, Math.min(1040, Math.round(Math.sqrt(targetArea * asp))));
+    PH = Math.max(360, Math.min(920, Math.round(PW / asp)));
     if (State.hdMode) {
       canvas.width = PW; canvas.height = PH;
       ctx.setTransform(1, 0, 0, 1, 0, 0);
       ctx.imageSmoothingEnabled = true;
     } else {
-      canvas.width = 384; canvas.height = 216;
-      ctx.setTransform(384 / PW, 0, 0, 216 / PH, 0, 0);
+      const rw = Math.max(192, Math.round(PW * 0.48)), rh = Math.max(180, Math.round(PH * 0.48));
+      canvas.width = rw; canvas.height = rh;
+      ctx.setTransform(rw / PW, 0, 0, rh / PH, 0, 0);
       ctx.imageSmoothingEnabled = false;
     }
     document.body.classList.toggle('pixel-mode', !State.hdMode);
   }
   applyResMode();
+  let _resTimer = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(_resTimer);
+    _resTimer = setTimeout(() => { applyResMode(); render3D8Bit(); }, 60);
+  });
 
   const SLICES = 68;
   const spine = new Array(SLICES);
@@ -2685,82 +2759,125 @@
     octx.restore();
   }
 
+  const TESLA_PAINT_TARGETS = [
+    null,
+    { r: 244, g: 248, b: 254, lift: 1.48, base: 62 }, // 珍珠白 Pearl White
+    { r: 32,  g: 94,  b: 212, lift: 1.24, base: 10 }, // 深海蓝 Deep Blue Metallic
+    { r: 88,  g: 99,  b: 116, lift: 1.12, base: 14 }, // 星空灰 Stealth Grey (100% zero-red pure cool metallic!)
+    { r: 196, g: 208, b: 224, lift: 1.38, base: 42 }  // 快银 Quicksilver
+  ];
+  const TeslaSrcCache = [null, null, null, null];
+  const _bakeQueue = [];
+  let _bakeScheduled = false;
+
+  function bakeTeslaPaintSingle(carId, pid) {
+    if (TeslaPaintCache[carId][pid]) return TeslaPaintCache[carId][pid];
+    const src = TeslaSrcCache[carId], tgt = TESLA_PAINT_TARGETS[pid];
+    if (!src || !tgt) return TeslaPaintCache[carId][0];
+    const w = src.w, h = src.h, s = src.data;
+    const oc = document.createElement('canvas'); oc.width = w; oc.height = h;
+    const octx = oc.getContext('2d'), dst = octx.createImageData(w, h), d = dst.data;
+    for (let y = 0; y < h; y++) {
+      const yf = y / h;
+      for (let x = 0; x < w; x++) {
+        const i = (y * w + x) * 4, r = s[i], gC = s[i + 1], b = s[i + 2], a = s[i + 3];
+        d[i + 3] = a;
+        if (a === 0) continue;
+        const xf = x / w;
+        const maxGB = gC > b ? gC : b;
+        const minGB = gC < b ? gC : b;
+        const redDom = r - maxGB;
+        const warm = r - (gC + b) * 0.5;
+        // Razor-tight OEM red LED taillight filament mask (ONLY luminous red LED tubes — ZERO red body paint!)
+        const inTailLed =
+          (carId === 0 && yf > 0.415 && yf < 0.515 && ((xf > 0.04 && xf < 0.255) || (xf > 0.745 && xf < 0.96)) && r > 202 && redDom > 88 && (r - gC) > 90) ||
+          (carId === 2 && yf > 0.372 && yf < 0.435 && xf > 0.105 && xf < 0.895 && r > 175 && redDom > 70);
+        if (inTailLed) {
+          d[i] = r; d[i + 1] = gC; d[i + 2] = b;
+          continue;
+        }
+        // Unified zero-red body conversion for ALL 4 non-red paints (珍珠白 / 深海蓝 / 星空灰 / 快银)
+        let cr = r, cg = gC, cb = b;
+        if (warm > 2.0 || redDom > 1) {
+          const lum = Math.min(1, ((r * 0.52 + gC * 0.32 + b * 0.16) / 210) * tgt.lift);
+          const chroma = (r - minGB) / Math.max(1, r);
+          let nr, ng, nb, wgt;
+          if (chroma > 0.20) {
+            nr = Math.min(255, tgt.base + tgt.r * lum);
+            ng = Math.min(255, tgt.base + tgt.g * lum);
+            nb = Math.min(255, tgt.base + tgt.b * lum);
+            wgt = Math.min(1, (warm - 1.5) / 12);
+          } else {
+            const hl = Math.min(255, (r * 0.45 + gC * 0.35 + b * 0.20) * 1.02);
+            nr = hl * 0.95; ng = hl * 0.98; nb = Math.min(255, hl * 1.03);
+            wgt = Math.min(1, (warm - 1.5) / 9);
+          }
+          cr = (r + (nr - r) * wgt) | 0;
+          cg = (gC + (ng - gC) * wgt) | 0;
+          cb = (b + (nb - b) * wgt) | 0;
+        }
+        // Hard mathematical guarantee: zero red dominance on every single non-taillight pixel across all 4 cool factory paints!
+        if (cr > cg || cr > cb) {
+          const avg = ((cr * 0.30 + cg * 0.40 + cb * 0.30)) | 0;
+          cr = Math.max(0, avg - 2);
+          cg = Math.min(255, avg);
+          cb = Math.min(255, avg + 4);
+        }
+        d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
+      }
+    }
+    octx.putImageData(dst, 0, 0);
+    if (carId === 1 || carId === 3) applyModelSXRedTails(octx, carId, w, h);
+    stampVvaPlate(octx, carId, w, h);
+    TeslaPaintCache[carId][pid] = oc;
+    // Free raw pixel buffer once all 4 cool paints are baked for this model
+    let allDone = true;
+    for (let k = 1; k < TESLA_PAINT_TARGETS.length; k++) if (!TeslaPaintCache[carId][k]) { allDone = false; break; }
+    if (allDone) TeslaSrcCache[carId] = null;
+    return oc;
+  }
+
+  function scheduleIdleBake() {
+    if (_bakeScheduled || _bakeQueue.length === 0) return;
+    _bakeScheduled = true;
+    const runNext = () => {
+      _bakeScheduled = false;
+      while (_bakeQueue.length > 0) {
+        const job = _bakeQueue.shift();
+        if (!TeslaPaintCache[job[0]][job[1]] && TeslaSrcCache[job[0]]) {
+          bakeTeslaPaintSingle(job[0], job[1]);
+          break;
+        }
+      }
+      if (_bakeQueue.length > 0) scheduleIdleBake();
+    };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(runNext, { timeout: 250 });
+    else setTimeout(runNext, 40);
+  }
+
+  function ensureTeslaPaint(carId, paintId) {
+    if (TeslaPaintCache[carId][paintId]) return TeslaPaintCache[carId][paintId];
+    if (paintId > 0 && TeslaSrcCache[carId]) return bakeTeslaPaintSingle(carId, paintId);
+    return TeslaPaintCache[carId][0];
+  }
+
   function bakeTeslaPaints(carId, img) {
     const w = img.naturalWidth || 440, h = img.naturalHeight || 340;
     const base = document.createElement('canvas'); base.width = w; base.height = h;
     const bctx = base.getContext('2d'); bctx.drawImage(img, 0, 0, w, h);
     let srcData;
     try { srcData = bctx.getImageData(0, 0, w, h); } catch (_) { TeslaPaintCache[carId][0] = img; return; }
-    // Stamp 'VVA' plate (and Model S/X Plaid glowing red LED tail tubes) onto 0: 烈焰红 Ultra Red too!
+    // Stamp 'VVA' plate (and Model S/X Plaid glowing red LED tail tubes) onto 0: 烈焰红 Ultra Red immediately!
     if (carId === 1 || carId === 3) applyModelSXRedTails(bctx, carId, w, h);
     stampVvaPlate(bctx, carId, w, h);
     TeslaPaintCache[carId][0] = base;
-    // Target RGB profiles for factory Tesla paints: [1: 珍珠白, 2: 深海蓝, 3: 星空灰, 4: 快银]
-    const targets = [
-      null,
-      { r: 244, g: 248, b: 254, lift: 1.48, base: 62 }, // 珍珠白 Pearl White
-      { r: 32,  g: 94,  b: 212, lift: 1.24, base: 10 }, // 深海蓝 Deep Blue Metallic
-      { r: 88,  g: 99,  b: 116, lift: 1.12, base: 14 }, // 星空灰 Stealth Grey (100% zero-red pure cool metallic!)
-      { r: 196, g: 208, b: 224, lift: 1.38, base: 42 }  // 快银 Quicksilver
-    ];
-    for (let pid = 1; pid < targets.length; pid++) {
-      const tgt = targets[pid], oc = document.createElement('canvas'); oc.width = w; oc.height = h;
-      const octx = oc.getContext('2d'), dst = octx.createImageData(w, h);
-      const s = srcData.data, d = dst.data;
-      for (let y = 0; y < h; y++) {
-        const yf = y / h;
-        for (let x = 0; x < w; x++) {
-          const i = (y * w + x) * 4, r = s[i], gC = s[i + 1], b = s[i + 2], a = s[i + 3];
-          d[i + 3] = a;
-          if (a === 0) continue;
-          const xf = x / w;
-          const maxGB = gC > b ? gC : b;
-          const minGB = gC < b ? gC : b;
-          const redDom = r - maxGB;
-          const warm = r - (gC + b) * 0.5;
-          // Razor-tight OEM red LED taillight filament mask (ONLY luminous red LED tubes — ZERO red body paint!)
-          const inTailLed =
-            (carId === 0 && yf > 0.415 && yf < 0.515 && ((xf > 0.04 && xf < 0.255) || (xf > 0.745 && xf < 0.96)) && r > 202 && redDom > 88 && (r - gC) > 90) ||
-            (carId === 2 && yf > 0.372 && yf < 0.435 && xf > 0.105 && xf < 0.895 && r > 175 && redDom > 70);
-          if (inTailLed) {
-            d[i] = r; d[i + 1] = gC; d[i + 2] = b;
-            continue;
-          }
-          // Unified zero-red body conversion for ALL 4 non-red paints (珍珠白 / 深海蓝 / 星空灰 / 快银)
-          let cr = r, cg = gC, cb = b;
-          if (warm > 2.0 || redDom > 1) {
-            const lum = Math.min(1, ((r * 0.52 + gC * 0.32 + b * 0.16) / 210) * tgt.lift);
-            const chroma = (r - minGB) / Math.max(1, r);
-            let nr, ng, nb, wgt;
-            if (chroma > 0.20) {
-              nr = Math.min(255, tgt.base + tgt.r * lum);
-              ng = Math.min(255, tgt.base + tgt.g * lum);
-              nb = Math.min(255, tgt.base + tgt.b * lum);
-              wgt = Math.min(1, (warm - 1.5) / 12);
-            } else {
-              const hl = Math.min(255, (r * 0.45 + gC * 0.35 + b * 0.20) * 1.02);
-              nr = hl * 0.95; ng = hl * 0.98; nb = Math.min(255, hl * 1.03);
-              wgt = Math.min(1, (warm - 1.5) / 9);
-            }
-            cr = (r + (nr - r) * wgt) | 0;
-            cg = (gC + (ng - gC) * wgt) | 0;
-            cb = (b + (nb - b) * wgt) | 0;
-          }
-          // Hard mathematical guarantee: zero red dominance on every single non-taillight pixel across all 4 cool factory paints!
-          if (cr > cg || cr > cb) {
-            const avg = ((cr * 0.30 + cg * 0.40 + cb * 0.30)) | 0;
-            cr = Math.max(0, avg - 2);
-            cg = Math.min(255, avg);
-            cb = Math.min(255, avg + 4);
-          }
-          d[i] = cr; d[i + 1] = cg; d[i + 2] = cb;
-        }
-      }
-      octx.putImageData(dst, 0, 0);
-      if (carId === 1 || carId === 3) applyModelSXRedTails(octx, carId, w, h);
-      stampVvaPlate(octx, carId, w, h);
-      TeslaPaintCache[carId][pid] = oc;
+    TeslaSrcCache[carId] = { w, h, data: srcData.data };
+    // Bake active car's active paint right away; queue remaining paints into idle frames (zero startup jank!)
+    if (carId === State.carId && State.paintId > 0) bakeTeslaPaintSingle(carId, State.paintId);
+    for (let pid = 1; pid < TESLA_PAINT_TARGETS.length; pid++) {
+      if (!TeslaPaintCache[carId][pid]) _bakeQueue.push([carId, pid]);
     }
+    scheduleIdleBake();
   }
   for (let cid = 0; cid < 4; cid++) {
     const b64 = TESLA_PHOTO_B64[cid];
@@ -2781,7 +2898,7 @@
 
   function drawPhotoTesla(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts) {
     if (spec.id === 4) { drawCybertruck3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
-    const sprite = TeslaPaintCache[spec.id][State.paintId] || TeslaPaintCache[spec.id][0];
+    const sprite = ensureTeslaPaint(spec.id, State.paintId);
     if (!sprite) { drawTeslaFallback3D(g, ox, oy, oz, yaw, roll, pitch, spec, pal, opts); return; }
     const lSpec = TESLA_LIGHT_SPEC[spec.id] || TESLA_LIGHT_SPEC[0];
     const hw = spec.W * 0.5, hl = spec.L * 0.5;
@@ -2850,12 +2967,12 @@
 
     g.drawImage(sprite, -drawW * 0.5, -drawH, drawW, drawH);
 
-    // Subtle cool overhead shadow tint when blasting under concrete highway overpasses
+    // Subtle cool overhead shadow tint when blasting under concrete highway overpasses (no dark bounding-box artifact!)
     if (State.underOverpass) {
-      g.globalCompositeOperation = 'source-atop';
-      g.fillStyle = 'rgba(6, 12, 26, 0.24)';
-      g.fillRect(-drawW * 0.5, -drawH, drawW, drawH);
-      g.globalCompositeOperation = 'source-over';
+      g.fillStyle = 'rgba(6, 12, 26, 0.22)';
+      g.beginPath();
+      g.ellipse(0, -drawH * 0.44, drawW * 0.43, drawH * 0.36, 0, 0, Math.PI * 2);
+      g.fill();
     }
 
     // 3. Real-Time Dynamic LED Overlays (Calibrated Brake Flare + CHMSL + Authentic Tesla OEM Amber Hazard & Turn Signals!)
@@ -3003,8 +3120,12 @@
       if (!xformLocal(0, spec.H * 0.48, -hl * 0.5, t0)) return;
       const sc = Cam.fov / t0[2], rw = Math.max(3, hw * sc), rh = Math.max(2.5, spec.H * sc * 0.48);
       g.fillStyle = 'rgba(0,0,0,0.42)'; g.fillRect(t0[0] - rw, t0[1] + rh * 0.42, rw * 2, 3);
-      g.fillStyle = kind === 'taxi' ? '#eab308' : (kind === 'truck' ? '#e2e8f0' : pal.rear);
+      g.fillStyle = kind === 'taxi' ? '#cc1629' : (kind === 'truck' ? '#e2e8f0' : pal.rear);
       g.fillRect(t0[0] - rw, t0[1] - rh, rw * 2, rh * 1.6);
+      if (kind === 'taxi') {
+        g.fillStyle = '#e2e8f0';
+        g.fillRect(t0[0] - rw * 0.72, t0[1] - rh, rw * 1.44, Math.max(1.5, rh * 0.45));
+      }
       g.fillStyle = opts.brk ? '#ff293e' : '#cc1424';
       g.fillRect(t0[0] - rw * 0.88, t0[1] - 1, Math.max(2, rw * 0.35), 2.8);
       g.fillRect(t0[0] + rw * 0.53, t0[1] - 1, Math.max(2, rw * 0.35), 2.8);
@@ -3213,7 +3334,7 @@
 
   // Sleek Non-Intrusive Mini-Radar tucked neatly into top-right edge!
   function drawMiniRadar(g) {
-    const rx = PW - 64, ry = 46, rw = 54, rh = 94, cx = rx + (rw * 0.5);
+    const rx = PW - 64, ry = PW < 560 ? 112 : 46, rw = 54, rh = 94, cx = rx + (rw * 0.5);
     g.fillStyle = 'rgba(10, 14, 24, 0.62)'; g.fillRect(rx, ry, rw, rh);
     g.strokeStyle = 'rgba(78, 108, 155, 0.72)'; g.lineWidth = 1.2; g.strokeRect(rx + 0.5, ry + 0.5, rw - 1, rh - 1);
     let px = cx, py = ry + rh - 12, ang = 0;
@@ -3348,7 +3469,7 @@
 
   // Tesla Vision 360° Park Assist & Dynamic Reverse Steering Trajectory HUD (top-right radar slot, zero car occlusion!)
   function drawParkAssistHUD(g) {
-    const rx = PW - 122, ry = 46, rw = 112, rh = 136;
+    const rx = PW - 122, ry = PW < 560 ? 112 : 46, rw = 112, rh = 136;
     const isRev = State.gear === 'R';
     const pSlot = plazaSlotAt(State.s);
     const inSlot = pSlot >= 0;
@@ -3512,28 +3633,30 @@
     const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 4.2 : 0;
     const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.8 : 0;
     const jBump = State.jointBump;
+    const isNarrow = (window.innerWidth || 800) <= 780;
+    const fovScale = PW < 740 ? Math.max(0.56, PW / 700) : Math.min(1.10, PH / 450);
 
     if (!State.started) {
-      // 3D Garage Showroom framing: position the live Tesla cleanly on the left-center stage beside the selector card
-      Cam.x = State.lat + 1.18; Cam.y = 1.86; Cam.z = -6.65; Cam.yaw = -0.10; Cam.pitch = -0.044; Cam.fov = 532;
+      // 3D Garage Showroom framing: position the live Tesla cleanly on left-center stage on desktop, centered on mobile
+      Cam.x = isNarrow ? State.lat : (State.lat + 1.18); Cam.y = 1.86; Cam.z = -6.65; Cam.yaw = isNarrow ? 0 : -0.10; Cam.pitch = -0.044; Cam.fov = 532 * fovScale;
     } else if (isCockpit) {
-      Cam.x = State.lat - 0.30; Cam.y = 1.24 + jBump * 0.65; Cam.z = 0.25; Cam.yaw = State.deltaPsi * 0.90 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.65 - Road.getSlope(State.s) * 0.55; Cam.fov = 540 / (1 + (State.nitroOn ? 0.08 : 0));
+      Cam.x = State.lat - 0.30; Cam.y = 1.24 + jBump * 0.65; Cam.z = 0.25; Cam.yaw = State.deltaPsi * 0.90 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.65 - Road.getSlope(State.s) * 0.55; Cam.fov = (540 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0));
     } else if (isHood) {
-      Cam.x = State.lat; Cam.y = 1.18 + jBump * 0.7; Cam.z = 1.10; Cam.yaw = State.deltaPsi * 0.85 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.70 - Road.getSlope(State.s) * 0.55; Cam.fov = 532 / (1 + (State.nitroOn ? 0.08 : 0));
+      Cam.x = State.lat; Cam.y = 1.18 + jBump * 0.7; Cam.z = 1.10; Cam.yaw = State.deltaPsi * 0.85 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.70 - Road.getSlope(State.s) * 0.55; Cam.fov = (532 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0));
     } else {
       const camBack = 7.45 + Math.min(0.85, State.speed * 0.0085);
       Cam.x = State.lat; Cam.y = 2.00 - State.pitch * 0.45 + jBump; Cam.z = -camBack;
       Cam.yaw = State.deltaPsi * 0.14 + State.camLookAhead * 0.18;
       Cam.pitch = -0.045 - State.pitch * 0.30 - Road.getSlope(State.s) * 0.45;
-      Cam.fov = 500 / (1 + (State.nitroOn ? 0.08 : 0) + State.speed * 0.0009);
+      Cam.fov = (500 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0) + State.speed * 0.0009);
     }
     Cam.cx = PW * 0.5 + shakeX;
-    Cam.cy = PH * (isCockpit ? 0.42 : (isHood ? 0.44 : (!State.started ? 0.44 : 0.418))) + shakeY;
+    Cam.cy = PH * (isCockpit ? 0.42 : (isHood ? 0.44 : (!State.started ? 0.44 : (PW < 560 ? 0.45 : 0.418)))) + shakeY;
     Cam.cyaw = Math.cos(Cam.yaw); Cam.syaw = Math.sin(Cam.yaw);
     const hasBank = false;
 
     const horY = Math.round(Cam.cy + Cam.pitch * Cam.fov);
-    g.drawImage(SkyCache[State.weatherId], 0, 0, PW, SKY_H, 0, 0, PW, Math.max(24, horY + 10));
+    g.drawImage(SkyCache[State.weatherId], 0, 0, SKY_W, SKY_H, 0, 0, PW, Math.max(24, horY + 10));
 
     // Smooth layered distant mountain ridges + sleek coastal metro skyline silhouette (zero-GC, 60 FPS!)
     const mScroll = State.s * 0.18 + Cam.yaw * 240;
@@ -3975,7 +4098,7 @@
           g.strokeStyle = '#3cf2ff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
           if (sw > 52) {
             g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.52) | 0))}px "PingFang SC", sans-serif`;
-            g.textAlign = 'center'; g.fillText(tunF.name, t0[0], t0[1] + sh * 0.18); g.textAlign = 'left';
+            g.textAlign = 'center'; g.fillText(tunF.name, t0[0], t0[1] + sh * 0.18, Math.max(12, sw - 6)); g.textAlign = 'left';
           }
         }
       }
@@ -3995,7 +4118,7 @@
             g.strokeStyle = '#ffffff'; g.lineWidth = 1.6; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 44) {
               g.fillStyle = '#ffffff'; g.font = `900 ${Math.min(12, Math.max(7, (sh * 0.45) | 0))}px "PingFang SC", sans-serif`;
-              g.textAlign = 'center'; g.fillText('🅿️ 西九龙超充 · VVA 车位 ↗', t0[0], t0[1] + sh * 0.16); g.textAlign = 'left';
+              g.textAlign = 'center'; g.fillText('🅿️ 西九龙超充 · VVA 车位 ↗', t0[0], t0[1] + sh * 0.16, Math.max(12, sw - 6)); g.textAlign = 'left';
             }
           }
         }
@@ -4025,7 +4148,7 @@
                 g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
                 if (sw > 44) {
                   g.fillStyle = '#fff4ad'; g.font = `900 ${Math.min(13, Math.max(7, (sh * 0.46) | 0))}px "PingFang SC", "Segoe UI", sans-serif`;
-                  g.textAlign = 'center'; g.fillText('🅿️ VVA 专用车位 ⚡', t0[0], t0[1] + sh * 0.16); g.textAlign = 'left';
+                  g.textAlign = 'center'; g.fillText('🅿️ VVA 专用车位 ⚡', t0[0], t0[1] + sh * 0.16, Math.max(12, sw - 6)); g.textAlign = 'left';
                 }
               }
             } else if (st === 0 || st === 2) {
@@ -4194,7 +4317,7 @@
             g.strokeStyle = '#e8f5ff'; g.lineWidth = 1.4; g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
             if (sw > 58) {
               g.fillStyle = '#f2f9ff'; g.font = `bold ${Math.min(12, Math.max(7, (sh * 0.48) | 0))}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-              g.textAlign = 'center'; g.fillText(ROAD_SEGMENTS[k].sign || 'HONG KONG RT 4 ▲', t0[0], t0[1] + sh * 0.18); g.textAlign = 'left';
+              g.textAlign = 'center'; g.fillText(ROAD_SEGMENTS[k].sign || 'HONG KONG RT 4 ▲', t0[0], t0[1] + sh * 0.18, Math.max(12, sw - 6)); g.textAlign = 'left';
             } else if (sw > 38) {
               g.fillStyle = '#e8f5ff'; g.fillRect(t0[0] - sw * 0.34, t0[1] - 1.2, sw * 0.68, 2.4);
             }
@@ -4218,12 +4341,12 @@
           for (let si = 0; si < 2; si++) {
             const sg = signs[si];
             if (proj3D(f.wx + f.ct * sg.off, f.wy + 7.25, f.dz - f.st * sg.off - 0.35, t0)) {
-              const sw = Math.max(18, f.sc * 5.6), sh = Math.max(8, f.sc * 1.75);
+              const sw = Math.max(18, f.sc * 5.8), sh = Math.max(8, f.sc * 1.75);
               g.fillStyle = '#0b6b42'; g.fillRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
               g.strokeStyle = '#e8f5ff'; g.lineWidth = Math.max(1.0, f.sc * 0.08); g.strokeRect(t0[0] - sw * 0.5, t0[1] - sh * 0.5, sw, sh);
               if (sw > 46) {
                 g.fillStyle = '#ffffff'; g.font = `bold ${Math.min(12, Math.max(7, (sh * 0.44) | 0))}px "PingFang SC", "Microsoft YaHei", sans-serif`;
-                g.textAlign = 'center'; g.fillText(sg.txt, t0[0], t0[1] + sh * 0.16); g.textAlign = 'left';
+                g.textAlign = 'center'; g.fillText(sg.txt, t0[0], t0[1] + sh * 0.16, Math.max(12, sw - 8)); g.textAlign = 'left';
               } else if (sw > 26) {
                 g.fillStyle = '#e8f5ff'; g.fillRect(t0[0] - sw * 0.34, t0[1] - 1.2, sw * 0.68, 2.2);
               }
@@ -4338,13 +4461,22 @@
       }
     }
 
+    if (wCfg.rain && isCockpit) {
+      // Draw exterior rain streaks BEFORE interior cabin so rain stays outside the windshield!
+      g.strokeStyle = 'rgba(185, 224, 255, 0.50)'; g.lineWidth = 1.4; const rt = (State.time * 480) | 0;
+      g.beginPath();
+      for (let i = 0; i < 54; i++) { const rx = (i * 119 + rt) % PW, ry = (i * 83 + rt * 2) % PH; g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 12); }
+      g.stroke();
+    }
+
     if (isCockpit) draw8BitCockpit(g, pCar, pPal, wCfg);
     else if (isHood) {
       const hx = (PW * 0.5) + shakeX;
-      const hg = g.createLinearGradient(0, 316, 0, PH);
+      const hoodTop = PH - Math.max(118, PH * 0.28), hoodHW = Math.min(PW * 0.44, 290);
+      const hg = g.createLinearGradient(0, hoodTop, 0, PH);
       hg.addColorStop(0, pPal.hi); hg.addColorStop(0.35, pPal.top); hg.addColorStop(1, pPal.dark);
-      g.fillStyle = hg; g.beginPath(); g.moveTo(hx - 280, PH); g.quadraticCurveTo(hx, 316, hx + 280, PH); g.closePath(); g.fill();
-      g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(hx - 185, 370); g.quadraticCurveTo(hx, 336, hx + 185, 370); g.stroke();
+      g.fillStyle = hg; g.beginPath(); g.moveTo(hx - hoodHW, PH); g.quadraticCurveTo(hx, hoodTop, hx + hoodHW, PH); g.closePath(); g.fill();
+      g.strokeStyle = 'rgba(255,255,255,0.45)'; g.lineWidth = 3.2; g.beginPath(); g.moveTo(hx - hoodHW * 0.66, hoodTop + (PH - hoodTop) * 0.42); g.quadraticCurveTo(hx, hoodTop + (PH - hoodTop) * 0.16, hx + hoodHW * 0.66, hoodTop + (PH - hoodTop) * 0.42); g.stroke();
     } else {
       const showBrk = ls ? ((lsStep & 1) === 0) : (!State.started ? State.demoBrk : (State.brk > 0.08 || State.gear === 'P'));
       const showRev = ls ? (lsStep === 3 || lsStep === 7) : (!State.started ? State.demoRev : (State.gear === 'R'));
@@ -4408,7 +4540,7 @@
       }
       g.stroke();
     }
-    if (wCfg.rain) {
+    if (wCfg.rain && !isCockpit) {
       g.strokeStyle = 'rgba(185, 224, 255, 0.52)'; g.lineWidth = 1.4; const rt = (State.time * 480) | 0;
       g.beginPath();
       for (let i = 0; i < 54; i++) { const rx = (i * 119 + rt) % PW, ry = (i * 83 + rt * 2) % PH; g.moveTo(rx, ry); g.lineTo(rx - 3, ry + 12); }
@@ -4434,41 +4566,47 @@
     }
     drawSwipeGuide(g);
 
-    g.font = 'bold 17px "Courier New", Consolas, "PingFang SC", "Microsoft YaHei", monospace'; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.85)';
-    for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; g.strokeText(p.text, p.x, p.y); g.fillStyle = p.col; g.fillText(p.text, p.x, p.y); }
+    const popFont = Math.max(12, Math.min(17, Math.round(PW * 0.024)));
+    g.font = `bold ${popFont}px "Courier New", Consolas, "PingFang SC", "Microsoft YaHei", monospace`; g.textAlign = 'center'; g.lineWidth = 3.5; g.strokeStyle = 'rgba(0,0,0,0.85)';
+    for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; const px = PW * 0.5, mw = Math.max(120, PW - 20); g.strokeText(p.text, px, p.y, mw); g.fillStyle = p.col; g.fillText(p.text, px, p.y, mw); }
     g.textAlign = 'left';
   }
 
   function draw8BitCockpit(g, pCar, pPal, wCfg) {
-    // Photorealistic native 800x450 HD 2025/2026 Tesla Interior Cabin (Model 3 Highland / Model Y Juniper / Model S Plaid — ZERO shadowBlur, 60 FPS!)
+    // Photorealistic native 800x450 HD 2025/2026 Tesla Interior Cabin (S·3·X·Y + Cybertruck — ZERO shadowBlur, 60 FPS!)
     const CW = 800, CH = 450;
     const bumpY = State.jointBump * 26;
     const sigLOn = (State.sigL || State.hazard) && State.sigBlinkOn;
     const sigROn = (State.sigR || State.hazard) && State.sigBlinkOn;
     const hazOn = State.hazard && State.sigBlinkOn;
     const kmh = Math.round(Math.abs(State.speed) * 3.6);
+    const isTall = (PW / PH) < 1.35;
+    const scX = PW / CW, scY = isTall ? scX : (PH / CH);
+    const dashShift = isTall ? Math.max(0, (PH / scX) - CH) : 0;
+    const pillarBot = 326 + dashShift;
     g.save();
-    g.scale(PW / CW, PH / CH);
+    g.scale(scX, scY);
 
     // 1. Raindrops & Dual Sculpted Fan-Arc Windshield Wipers (Rain weather)
     if (wCfg.rain) {
       const sw = Math.sin(State.wiperPhase * Math.PI), a1 = -Math.PI * 0.85 + sw * Math.PI * 0.68;
+      const wBaseY = 336 + dashShift;
       g.fillStyle = 'rgba(195, 232, 255, 0.34)';
       for (let d = 0; d < 28; d++) {
         const dx = 42 + ((d * 97 + ((State.time * 36) | 0)) % (CW - 84));
-        const dy = 24 + ((d * 67 + ((State.time * 52) | 0)) % 270);
-        const r1 = Math.hypot(dx - 216, dy - 332), r2 = Math.hypot(dx - 512, dy - 332);
+        const dy = 24 + ((d * 67 + ((State.time * 52) | 0)) % Math.round(270 + dashShift));
+        const r1 = Math.hypot(dx - 216, dy - (wBaseY - 4)), r2 = Math.hypot(dx - 512, dy - (wBaseY - 4));
         if (r1 > 175 && r2 > 175) { g.beginPath(); g.arc(dx, dy, 2.0 + (d & 1) * 0.9, 0, Math.PI * 2); g.fill(); }
       }
       g.strokeStyle = '#0a0e16'; g.lineWidth = 4.6; g.lineCap = 'round';
       g.beginPath();
-      g.moveTo(216, 336); g.lineTo(216 + Math.cos(a1) * 182, 336 + Math.sin(a1) * 182);
-      g.moveTo(512, 336); g.lineTo(512 + Math.cos(a1) * 182, 336 + Math.sin(a1) * 182);
+      g.moveTo(216, wBaseY); g.lineTo(216 + Math.cos(a1) * 182, wBaseY + Math.sin(a1) * 182);
+      g.moveTo(512, wBaseY); g.lineTo(512 + Math.cos(a1) * 182, wBaseY + Math.sin(a1) * 182);
       g.stroke();
       g.strokeStyle = 'rgba(130, 155, 185, 0.38)'; g.lineWidth = 1.2;
       g.beginPath();
-      g.moveTo(216, 335); g.lineTo(216 + Math.cos(a1) * 180, 335 + Math.sin(a1) * 180);
-      g.moveTo(512, 335); g.lineTo(512 + Math.cos(a1) * 180, 335 + Math.sin(a1) * 180);
+      g.moveTo(216, wBaseY - 1); g.lineTo(216 + Math.cos(a1) * 180, wBaseY - 1 + Math.sin(a1) * 180);
+      g.moveTo(512, wBaseY - 1); g.lineTo(512 + Math.cos(a1) * 180, wBaseY - 1 + Math.sin(a1) * 180);
       g.stroke();
     }
 
@@ -4482,11 +4620,11 @@
     const pilL = g.createLinearGradient(0, 0, 62, 0);
     pilL.addColorStop(0, '#0c1018'); pilL.addColorStop(0.65, '#1c2330'); pilL.addColorStop(0.92, '#2b3446'); pilL.addColorStop(1, '#0b0e14');
     g.fillStyle = pilL;
-    g.beginPath(); g.moveTo(0, 0); g.lineTo(66, 0); g.lineTo(36, 326); g.lineTo(0, 326); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(0, 0); g.lineTo(66, 0); g.lineTo(36, pillarBot); g.lineTo(0, pillarBot); g.closePath(); g.fill();
     const pilR = g.createLinearGradient(CW - 62, 0, CW, 0);
     pilR.addColorStop(0, '#0b0e14'); pilR.addColorStop(0.08, '#2b3446'); pilR.addColorStop(0.35, '#1c2330'); pilR.addColorStop(1, '#0c1018');
     g.fillStyle = pilR;
-    g.beginPath(); g.moveTo(CW, 0); g.lineTo(CW - 66, 0); g.lineTo(CW - 36, 326); g.lineTo(CW, 326); g.closePath(); g.fill();
+    g.beginPath(); g.moveTo(CW, 0); g.lineTo(CW - 66, 0); g.lineTo(CW - 36, pillarBot); g.lineTo(CW, pillarBot); g.closePath(); g.fill();
 
     // Tesla Overhead Console Pod (Cabin Camera + Ceiling P R N D Backup Strip + Glowing Red Hazard Triangle!)
     g.fillStyle = '#111622';
@@ -4559,9 +4697,9 @@
     g.strokeStyle = 'rgba(185, 204, 230, 0.55)'; g.lineWidth = 1.6;
     g.beginPath(); g.roundRect(mx, my, mw, mh, 9); g.stroke();
 
-    // Apply subtle real suspension bump to entire lower dashboard & steering cabin
+    // Apply subtle real suspension bump + portrait bottom anchoring to lower dashboard & steering cabin
     g.save();
-    g.translate(0, bumpY);
+    g.translate(0, bumpY + dashShift);
 
     // 3. Minimalist Ventless 2025/2026 Tesla Sculpted Dashboard + Signature Wraparound Ambient LED Strip!
     // Deep matte-black upper soft-touch dash pad
@@ -4578,21 +4716,10 @@
     g.moveTo(22, 331); g.quadraticCurveTo(CW * 0.5, 321, CW - 22, 331);
     g.lineTo(CW - 22, 338); g.quadraticCurveTo(CW * 0.5, 328, 22, 338); g.closePath(); g.fill();
 
-    // Sculpted Woven Charcoal / Matte Carbon Fiber Horizontal Dash Wing (door-to-door!)
+    // Sculpted Woven Charcoal / Matte Carbon Fiber / Brushed Cyber-Slate Horizontal Dash Wing (door-to-door!)
     const wingG = g.createLinearGradient(0, 336, 0, 390);
     if (pCar.id === 4) {
-      // --- CYBERTRUCK STEER-BY-WIRE ANGULAR SQUIRCLE WHEEL ---
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = '#090c12'; g.lineWidth = 22;
-      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
-      g.strokeStyle = '#252d3c'; g.lineWidth = 16;
-      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
-      g.strokeStyle = 'rgba(200, 218, 240, 0.28)'; g.lineWidth = 2.4;
-      g.beginPath(); g.roundRect(-84, -48, 168, 96, 22); g.stroke();
-      g.fillStyle = '#181f2c';
-      g.beginPath(); g.roundRect(-84, -13, 168, 26, 6); g.fill();
-      g.fillStyle = '#2d384c';
-      g.beginPath(); g.moveTo(-24, 10); g.lineTo(-14, 52); g.lineTo(14, 52); g.lineTo(24, 10); g.closePath(); g.fill();
+      wingG.addColorStop(0, '#2e3746'); wingG.addColorStop(0.45, '#1b222e'); wingG.addColorStop(1, '#0e131c');
     } else if (pCar.yoke) {
       wingG.addColorStop(0, '#222836'); wingG.addColorStop(0.45, '#161b26'); wingG.addColorStop(1, '#0d1018');
     } else {
@@ -4651,30 +4778,17 @@
     g.strokeStyle = 'rgba(130, 150, 180, 0.22)'; g.lineWidth = 1;
     g.beginPath(); g.roundRect(452, 396, 86, 52, 6); g.roundRect(546, 396, 86, 52, 6); g.stroke();
 
-    // 4. Model S / Model X Plaid 12.3" Recessed Digital Instrument Cluster (Model 3/Y stay pure minimalist!)
-    if (pCar.id === 4) {
-      // --- CYBERTRUCK STEER-BY-WIRE ANGULAR SQUIRCLE WHEEL ---
-      g.lineCap = 'round'; g.lineJoin = 'round';
-      g.strokeStyle = '#090c12'; g.lineWidth = 22;
-      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
-      g.strokeStyle = '#252d3c'; g.lineWidth = 16;
-      g.beginPath(); g.roundRect(-90, -54, 180, 108, 26); g.stroke();
-      g.strokeStyle = 'rgba(200, 218, 240, 0.28)'; g.lineWidth = 2.4;
-      g.beginPath(); g.roundRect(-84, -48, 168, 96, 22); g.stroke();
-      g.fillStyle = '#181f2c';
-      g.beginPath(); g.roundRect(-84, -13, 168, 26, 6); g.fill();
-      g.fillStyle = '#2d384c';
-      g.beginPath(); g.moveTo(-24, 10); g.lineTo(-14, 52); g.lineTo(14, 52); g.lineTo(24, 10); g.closePath(); g.fill();
-    } else if (pCar.yoke) {
+    // 4. Model S / Model X Plaid / Cybertruck 12.3" Recessed Digital Instrument Cluster (Model 3/Y stay pure minimalist!)
+    if (pCar.yoke) {
       const ix = 136, iy = 282, iw = 176, ih = 64;
       g.fillStyle = '#070a11';
-      g.beginPath(); g.roundRect(ix - 4, iy - 4, iw + 8, ih + 8, 12); g.fill();
-      g.strokeStyle = '#2d394e'; g.lineWidth = 1.8;
-      g.beginPath(); g.roundRect(ix - 4, iy - 4, iw + 8, ih + 8, 12); g.stroke();
+      g.beginPath(); g.roundRect(ix - 4, iy - 4, iw + 8, ih + 8, pCar.id === 4 ? 4 : 12); g.fill();
+      g.strokeStyle = pCar.id === 4 ? '#4d607c' : '#2d394e'; g.lineWidth = 1.8;
+      g.beginPath(); g.roundRect(ix - 4, iy - 4, iw + 8, ih + 8, pCar.id === 4 ? 4 : 12); g.stroke();
       const icG = g.createLinearGradient(ix, iy, ix, iy + ih);
       icG.addColorStop(0, '#0f1624'); icG.addColorStop(1, '#080c14');
-      g.fillStyle = icG; g.beginPath(); g.roundRect(ix, iy, iw, ih, 8); g.fill();
-      // Live speed + gear + power/regen bar inside Plaid binnacle
+      g.fillStyle = icG; g.beginPath(); g.roundRect(ix, iy, iw, ih, pCar.id === 4 ? 2 : 8); g.fill();
+      // Live speed + gear + power/regen bar inside Plaid/Cybertruck binnacle
       g.font = '800 28px "Segoe UI", "Helvetica Neue", Arial, sans-serif';
       g.fillStyle = '#f5f9ff'; g.textAlign = 'center'; g.textBaseline = 'middle';
       g.fillText(String(kmh), ix + iw * 0.5, iy + 27);
@@ -5021,10 +5135,12 @@
     State.routeId = rid;
     const seg = ROAD_SEGMENTS[rid];
     State.s = seg.spawnS;
-    State.lat = 1.875; State.deltaPsi = 0; State.yawRate = 0; State.steer = 0;
+    State.lat = -1.875; State.deltaPsi = 0; State.yawRate = 0; State.steer = 0;
     State.inPlaza = false; State.parkedInVva = false;
     State.inTunnel = Road.isInTunnel(State.s);
-    State.lastSpeedCamSlot = -1; State.policeActive = false; State.arrestProg = 0;
+    State.lastChargeSlot = -1; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1;
+    State.waitingTlSlot = -1; State.lastStarSlot = -1; State.lastWzPassSlot = -1; State.lastWzHitSlot = -1;
+    State.lastSpeedCamSlot = -1; State.policeActive = false; State.arrestProg = 0; State.pullOverT = 0;
     resetTraffic();
     syncHKMapUI(); syncBtns(); savePrefs();
     if (announce) {
@@ -5256,8 +5372,10 @@
   }
   function goGarage() {
     State.started = false; State.paused = false; State.gameOver = false; clearSwipe();
+    document.body.classList.add('in-garage');
     $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on');
     $('pauseOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('startOverlay').style.display = 'flex';
+    const gs = $('garageScroll'); if (gs) gs.scrollTop = 0;
     State.lightShow = false; saveCareer();
     syncGarageSelectors(); syncBtns();
   }
@@ -5352,10 +5470,11 @@
     syncBtns();
   }
   function startGame() {
+    document.body.classList.remove('in-garage');
     $('startOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
     Audio8.unlock();
     clearSwipe();
-    State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 14 : 18; State.lat = 1.875;
+    State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 14 : 18; State.lat = -1.875;
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
@@ -5446,7 +5565,12 @@
     if (TOGGLE_K.has(e.code)) { const now = performance.now(); if (e.repeat || (lastK[e.code] && now - lastK[e.code] < 140)) return; lastK[e.code] = now; }
     if (['ArrowUp','ArrowDown','ArrowLeft','ArrowRight','Space'].includes(e.code)) e.preventDefault();
     Audio8.unlock();
-    if (e.code === 'KeyP' || e.code === 'Escape') { togglePause(); return; }
+    if (e.code === 'Escape') { togglePause(); return; }
+    if (e.code === 'KeyP') {
+      if (State.paused) { togglePause(); return; }
+      if (State.started && !State.gameOver) { setGearPRND(State.gear === 'P' ? 'D' : 'P'); return; }
+      return;
+    }
     if (e.code === 'Enter' && (!State.started || State.gameOver)) { startGame(); return; }
     if (State.paused) return;
     switch (e.code) {
@@ -5487,19 +5611,31 @@
   });
   window.addEventListener('blur', () => { State.inpL = State.inpR = State.inpG = State.inpB = State.inpN = State.inpH = false; clearSwipe(); Audio8.setHorn(false); });
 
+  const _hudTxt = Object.create(null), _hudDisp = Object.create(null), _hudCls = Object.create(null);
+  function setTxt(id, val) {
+    const s = String(val);
+    if (_hudTxt[id] !== s) { _hudTxt[id] = s; const el = $(id); if (el) el.textContent = s; }
+  }
+  function setDisp(id, val) {
+    if (_hudDisp[id] !== val) { _hudDisp[id] = val; const el = $(id); if (el) el.style.display = val; }
+  }
+  function setCls(id, val) {
+    if (_hudCls[id] !== val) { _hudCls[id] = val; const el = $(id); if (el) el.className = val; }
+  }
+
   function updateHUD15Hz() {
     document.body.classList.toggle('cockpit-on', State.camMode === 2 && State.started);
-    $('fpsTag').textContent = `${Math.round(State.fps)} FPS`;
-    $('hudSpd').textContent = Math.round(Math.abs(State.speed) * 3.6);
-    $('hudGear').textContent = State.nitroOn ? 'N+' : State.gear;
-    const tgtEl = $('hudTgt');
-    if (State.started && (State.throttleMode === 'auto' || State.cruiseOn)) {
-      tgtEl.style.display = 'inline-block';
-      tgtEl.textContent = State.gear === 'P' ? 'PARK' : (State.gear === 'R' ? 'REV' : (State.gear === 'N' ? 'NEUT' : `TGT ${State.throttleMode === 'auto' ? State.autoTargetKmh : Math.round(State.cruiseTarget * 3.6)}`));
-    } else tgtEl.style.display = 'none';
-    $('hudG').textContent = `${State.latG.toFixed(2)}G`;
-    const hd = State.deltaPsi * 180 / Math.PI; $('hudHead').textContent = `${hd >= 0 ? '+' : ''}${hd.toFixed(1)}°`;
-    const wd = Math.round(State.steer * 145); $('hudWheel').textContent = `WHEEL ${wd > 0 ? '+' : ''}${wd}°`;
+    if (!State.started) return;
+    setTxt('fpsTag', `${Math.round(State.fps)} FPS`);
+    setTxt('hudSpd', Math.round(Math.abs(State.speed) * 3.6));
+    setTxt('hudGear', State.nitroOn ? 'N+' : State.gear);
+    if (State.throttleMode === 'auto' || State.cruiseOn) {
+      setDisp('hudTgt', 'inline-block');
+      setTxt('hudTgt', State.gear === 'P' ? 'PARK' : (State.gear === 'R' ? 'REV' : (State.gear === 'N' ? 'NEUT' : `TGT ${State.throttleMode === 'auto' ? State.autoTargetKmh : Math.round(State.cruiseTarget * 3.6)}`)));
+    } else setDisp('hudTgt', 'none');
+    setTxt('hudG', `${State.latG.toFixed(2)}G`);
+    const hd = State.deltaPsi * 180 / Math.PI; setTxt('hudHead', `${hd >= 0 ? '+' : ''}${hd.toFixed(1)}°`);
+    const wd = Math.round(State.steer * 145); setTxt('hudWheel', `WHEEL ${wd > 0 ? '+' : ''}${wd}°`);
     const sf = $('steerFill'), pct = Math.abs(State.steer) * 50;
     sf.style.width = `${pct.toFixed(1)}%`; sf.style.left = State.steer < 0 ? `${(50 - pct).toFixed(1)}%` : '50%';
     sf.style.background = Math.abs(State.steer) > 0.78 ? '#ffbe1a' : '#3cf2ff';
@@ -5515,159 +5651,157 @@
     $('btnSigL').classList.toggle('sig-on', State.sigL); $('btnSigR').classList.toggle('sig-on', State.sigR);
     $('btnHaz').classList.toggle('haz-on', State.hazard); $('btnHaz').classList.toggle('haz-pulse', State.hazard && State.sigBlinkOn);
     $('btnBeam').classList.toggle('beam-on', State.highBeam || State.beamTimer > 0);
-    $('lpBeam').className = 'lp' + ((State.highBeam || State.beamTimer > 0) ? ' lit-cyan' : '');
-    $('lpCruise').className = 'lp' + ((State.cruiseOn || State.throttleMode === 'auto') ? ' lit-cyan' : '');
-    $('lpEsc').className = 'lp' + (State.esc ? ' lit-amber' : '');
-    $('lpAbs').className = 'lp' + (State.abs ? ' lit-red' : '');
-    $('hudDist').textContent = `${(State.dist / 1000).toFixed(2)}km`; $('hudScore').textContent = State.score.toLocaleString();
+    setCls('lpBeam', 'lp' + ((State.highBeam || State.beamTimer > 0) ? ' lit-cyan' : ''));
+    setCls('lpCruise', 'lp' + ((State.cruiseOn || State.throttleMode === 'auto') ? ' lit-cyan' : ''));
+    setCls('lpEsc', 'lp' + (State.esc ? ' lit-amber' : ''));
+    setCls('lpAbs', 'lp' + (State.abs ? ' lit-red' : ''));
+    setTxt('hudDist', `${(State.dist / 1000).toFixed(2)}km`); setTxt('hudScore', State.score.toLocaleString());
     if (State.mode === 'time') {
-      $('hudTime').textContent = `${State.timer.toFixed(1)}s`; $('chipTimer').classList.toggle('danger', State.timer < 10);
-      $('hudHp').textContent = `${Math.round(State.hp)}%`; $('chipHp').classList.toggle('danger', State.hp < 30);
+      setTxt('hudTime', `${State.timer.toFixed(1)}s`); $('chipTimer').classList.toggle('danger', State.timer < 10);
+      setTxt('hudHp', `${Math.round(State.hp)}%`); $('chipHp').classList.toggle('danger', State.hp < 30);
     } else if (State.mode === 'kids') {
-      $('hudStars').textContent = String(State.stars);
+      setTxt('hudStars', State.stars);
     }
-    $('segLabel').textContent = `${State.inPlaza ? '🅿️ 香港西九龙 Tesla 超充站' : (State.inTunnel ? (Road.getTunnel(State.s)?.name || '🚇 海底隧道') : Road.getSegment(State.s).name)}${State.lightShow ? ' · 🎇 灯光秀' : (State.parkedInVva ? ' · VVA 驻车' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : ''))))}`;
-    $('autoGasBar').style.display = (State.started && !State.gameOver && State.throttleMode === 'auto') ? 'flex' : 'none';
-    $('kidsSpeedRow').style.display = (State.started && !State.gameOver && State.mode === 'kids') ? 'flex' : 'none';
+    setTxt('segLabel', `${State.inPlaza ? '🅿️ 香港西九龙 Tesla 超充站' : (State.inTunnel ? (Road.getTunnel(State.s)?.name || '🚇 海底隧道') : Road.getSegment(State.s).name)}${State.lightShow ? ' · 🎇 灯光秀' : (State.parkedInVva ? ' · VVA 驻车' : (State.mode === 'kids' ? ' · 🧸 护盾保护' : (State.slip > 0.25 ? ' · ⚡ SLIPSTREAM' : (State.underOverpass ? ' · 高架混响' : ''))))}`);
+    setDisp('autoGasBar', (!State.gameOver && State.throttleMode === 'auto') ? 'flex' : 'none');
+    setDisp('kidsSpeedRow', (!State.gameOver && State.mode === 'kids') ? 'flex' : 'none');
 
-    // Dynamic Tesla Driving Mission Chip (#missionChip, top-left, auto-hides when More Menu is open)
-    const mc = $('missionChip');
-    if (mc) {
-      const moreOpen = $('moreMenu').classList.contains('open');
-      if (State.started && !State.gameOver && !moreOpen) {
-        const m = getCurMission();
-        mc.style.display = 'flex';
-        mc.className = (State.missionFlashT > 0 ? 'done' : '') + (State.mode === 'kids' ? ' kids' : '');
-        $('missionTitle').textContent = `${m.title} (${State.missionProg}/${m.target})`;
-        $('missionRew').textContent = `+${m.pts}`;
-        $('missionDesc').textContent = m.desc;
-        $('missionBarFill').style.width = `${Math.round((State.missionProg / Math.max(1, m.target)) * 100)}%`;
-      } else {
-        mc.style.display = 'none';
-      }
+    // Dynamic Tesla Driving Mission Chip (#missionChip, inside #leftHudStack, auto-hides when More Menu is open)
+    const moreOpen = $('moreMenu').classList.contains('open');
+    if (!State.gameOver && !moreOpen) {
+      const m = getCurMission();
+      setDisp('missionChip', 'flex');
+      setCls('missionChip', (State.missionFlashT > 0 ? 'done' : '') + (State.mode === 'kids' ? ' kids' : ''));
+      setTxt('missionTitle', `${m.title} (${State.missionProg}/${m.target})`);
+      setTxt('missionRew', `+${m.pts}`);
+      setTxt('missionDesc', m.desc);
+      $('missionBarFill').style.width = `${Math.round((State.missionProg / Math.max(1, m.target)) * 100)}%`;
+    } else {
+      setDisp('missionChip', 'none');
     }
+
+    let alertCount = 0;
+
+    // Hong Kong Traffic Police Pursuit Banner (#policeBanner — highest priority)
+    if (!State.gameOver && State.policeActive) {
+      alertCount++;
+      const gapP = Math.round(Math.abs(State.s - State.policeS));
+      setDisp('policeBanner', 'flex');
+      $('policeBanner').classList.toggle('blue', (((State.time * 6) | 0) & 1) === 1);
+      setTxt('policeText', State.gear === 'P'
+        ? '🚔 配合香港交通警受检中……请保持 P 档'
+        : `🚨 香港交通警追捕中（距 ${gapP}m · 抓捕 ${Math.round(State.arrestProg)}%）· 按 [P] 受检或加速甩脱！`);
+      $('policeBarFill').style.width = `${Math.round(State.arrestProg)}%`;
+    } else setDisp('policeBanner', 'none');
 
     // Live Traffic Light Status Banner (#tlBanner) when approaching an intersection within 165m
-    const tlBan = $('tlBanner');
-    if (State.started && !State.gameOver && !State.inPlaza) {
+    if (!State.gameOver && !State.inPlaza) {
       const nextTlSlot = Math.max(0, Math.ceil((State.s - TL_OFF - 2.5) / TL_STEP));
       const tl = getTrafficLightAt(nextTlSlot, State.time);
       const dTl = Math.round(tl.s - State.s);
       if (dTl > -2 && dTl < 165) {
-        tlBan.style.display = 'flex';
-        tlBan.className = tl.phase === 'R' ? 'tl-r' : (tl.phase === 'Y' ? 'tl-y' : 'tl-g');
+        alertCount++;
+        setDisp('tlBanner', 'flex');
+        setCls('tlBanner', tl.phase === 'R' ? 'tl-r' : (tl.phase === 'Y' ? 'tl-y' : 'tl-g'));
         $('tlDot').style.background = tl.phase === 'R' ? '#ff2b3d' : (tl.phase === 'Y' ? '#ffbe1a' : '#2cff75');
         const msg = tl.phase === 'R'
           ? (Math.abs(State.speed) < 1.2 && dTl < 24 ? `🛑 红灯稳停等待 (${tl.rem}s) · 变绿享弹射起步!` : `🔴 前方 ${Math.max(0, dTl)}m 红灯停 (${tl.rem}s) · 点「🛑 停」或踩刹车`)
           : (tl.phase === 'Y' ? `🟡 前方 ${Math.max(0, dTl)}m 黄灯注意 (${tl.rem}s)` : (State.launchReadyT > 0 ? '🚀 绿灯弹射起步窗口！立即给油冲出！' : `🟢 前方 ${Math.max(0, dTl)}m 绿灯通行 (${tl.rem}s)`));
-        $('tlText').textContent = msg;
-      } else tlBan.style.display = 'none';
-    } else tlBan.style.display = 'none';
+        setTxt('tlText', msg);
+      } else setDisp('tlBanner', 'none');
+    } else setDisp('tlBanner', 'none');
 
     // Live Tesla Parking Plaza & Personal "VVA 专用车位" Guidance Banner (#parkBanner)
-    const pkBan = $('parkBanner');
-    if (State.started && !State.gameOver) {
+    if (!State.gameOver) {
       const curPS = plazaSlotAt(State.s);
       if (curPS >= 0) {
+        alertCount++;
         const bayS = PLAZA_OFF + curPS * PLAZA_STEP + VVA_BAY_REL;
         const dsBay = bayS - State.s, dLat = VVA_BAY_LAT - State.lat;
         const inBay = Math.abs(dsBay) < 5.2 && Math.abs(dLat) < 2.2;
-        pkBan.style.display = 'flex';
+        setDisp('parkBanner', 'flex');
         if (State.parkedInVva) {
-          pkBan.className = 'parked';
-          $('parkText').textContent = '✅ 已停入「VVA 专用车位」· 超级能量 100% · 挂 D / R 档随时驶出！';
+          setCls('parkBanner', 'parked');
+          setTxt('parkText', '✅ 已停入「VVA 专用车位」· 超级能量 100% · 挂 D / R 档随时驶出！');
         } else if (inBay) {
-          pkBan.className = 'aligned';
-          $('parkText').textContent = '🎯 已对准「VVA 专用车位」！点下方 [P 驻] 档即可完成停车！';
+          setCls('parkBanner', 'aligned');
+          setTxt('parkText', '🎯 已对准「VVA 专用车位」！按 [P] 或点下方 [P 驻] 即可完成停车！');
         } else {
-          pkBan.className = '';
+          setCls('parkBanner', '');
           const fb = dsBay > 3 ? `前方 ${Math.round(dsBay)}m` : (dsBay < -3 ? `后方 ${Math.round(-dsBay)}m（可挂 R 倒车）` : '已平行');
           const lr = dLat > 1.5 ? '向右靠入车位 ↗' : (dLat < -1.5 ? '向左微调 ↖' : '横向已对齐');
-          $('parkText').textContent = `🅿️ VVA 专用车位：${fb} · ${lr}`;
+          setTxt('parkText', `🅿️ VVA 专用车位：${fb} · ${lr}`);
         }
       } else {
         const nextPS = Math.max(0, Math.ceil((State.s - PLAZA_OFF) / PLAZA_STEP));
         const dEnt = Math.round((PLAZA_OFF + nextPS * PLAZA_STEP) - State.s);
-        if (dEnt > 0 && dEnt < 165) {
-          pkBan.style.display = 'flex';
-          pkBan.className = '';
-          $('parkText').textContent = `🅿️ 前方右侧 ${dEnt}m · 西九龙 Tesla 超充站（VVA 专用车位）↗`;
-        } else pkBan.style.display = 'none';
+        if (dEnt > 0 && dEnt < 165 && alertCount < 2) {
+          alertCount++;
+          setDisp('parkBanner', 'flex');
+          setCls('parkBanner', '');
+          setTxt('parkText', `🅿️ 前方右侧 ${dEnt}m · 西九龙 Tesla 超充站（VVA 专用车位）↗`);
+        } else setDisp('parkBanner', 'none');
       }
-    } else pkBan.style.display = 'none';
-    const vvaSvc = $('vvaServiceBar');
-    if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
+    } else setDisp('parkBanner', 'none');
+    setDisp('vvaServiceBar', (!State.gameOver && State.parkedInVva) ? 'flex' : 'none');
 
     // Hong Kong Live Per-Lane Speed Limit Sign (#speedLimitSign) & Speed Camera Flash Citation Card (#ticketCard)
-    const sls = $('speedLimitSign');
     const curL = curLaneOf(State.lat);
     const limNow = getLaneSpeedLimit(State.s, curL);
-    if (sls) {
-      if (State.started && !State.gameOver && !$('moreMenu').classList.contains('open')) {
-        const kmhHud = Math.round(Math.abs(State.speed) * 3.6);
-        sls.style.display = 'flex';
-        if ($('slNum')) $('slNum').textContent = String(limNow);
-        if ($('slLane')) $('slLane').textContent = `${curL + 1}道`;
-        sls.classList.toggle('over', kmhHud > limNow + 6);
-      } else sls.style.display = 'none';
-    }
-    const tkc = $('ticketCard');
-    if (tkc) tkc.style.display = (State.started && State.ticketTimer > 0 && !$('moreMenu').classList.contains('open')) ? 'flex' : 'none';
-
-    // Hong Kong Traffic Police Pursuit Banner (#policeBanner)
-    const polBan = $('policeBanner');
-    if (polBan) {
-      if (State.started && !State.gameOver && State.policeActive) {
-        const gapP = Math.round(Math.abs(State.s - State.policeS));
-        polBan.style.display = 'flex';
-        polBan.classList.toggle('blue', (((State.time * 6) | 0) & 1) === 1);
-        $('policeText').textContent = State.gear === 'P'
-          ? '🚔 配合香港交通警受检中……请保持 P 档'
-          : `🚨 香港交通警追捕中（距 ${gapP}m · 抓捕 ${Math.round(State.arrestProg)}%）· 挂 [P] 受检或加速甩脱！`;
-        $('policeBarFill').style.width = `${Math.round(State.arrestProg)}%`;
-      } else polBan.style.display = 'none';
-    }
+    if (!State.gameOver && !moreOpen) {
+      const kmhHud = Math.round(Math.abs(State.speed) * 3.6);
+      setDisp('speedLimitSign', 'flex');
+      setTxt('slNum', limNow);
+      setTxt('slLane', `${curL + 1}道`);
+      $('speedLimitSign').classList.toggle('over', kmhHud > limNow + 6);
+    } else setDisp('speedLimitSign', 'none');
+    setDisp('ticketCard', (State.ticketTimer > 0 && !moreOpen) ? 'flex' : 'none');
 
     // Dynamic Event Banner (#eventBanner): Speed Camera / Emergency Vehicle / Work Zone / Cross-Harbour Tunnel
-    const evBan = $('eventBanner');
-    if (evBan) {
-      if (State.started && !State.gameOver && !State.inPlaza) {
-        const scHud = speedCamAt(State.s);
-        const wzHud = workZoneAt(State.s);
-        const tunHud = Road.getTunnel(State.s);
-        const kmhNow = Math.round(Math.abs(State.speed) * 3.6);
-        if (scHud && scHud.s - State.s > 0 && scHud.s - State.s < 185) {
-          const dSc = Math.round(scHud.s - State.s);
-          const over = kmhNow > limNow + 6;
-          evBan.style.display = 'flex'; evBan.className = over ? 'speedcam' : 'speedcam-ok';
-          $('eventText').textContent = over
-            ? `📷 前方 ${dSc}m 香港「白鸽笼」测速！第${curL + 1}道限速 ${limNow} · 当前 ${kmhNow} 请减速！`
-            : `📷 前方 ${dSc}m 测速点（第${curL + 1}道限速 ${limNow} km/h）· 车速安全 ✓`;
-        } else if (State.nearEmergDist < 85) {
-          evBan.style.display = 'flex'; evBan.className = 'emerg';
-          $('eventText').textContent = `🚑 紧急救援车辆靠近 (${Math.round(State.nearEmergDist)}m) · 主动变道礼让得 +500分！`;
-        } else if (wzHud && wzHud.s0 - State.s < 145 && State.s <= wzHud.s1) {
-          const dW = Math.max(0, Math.round(wzHud.s0 - State.s));
-          evBan.style.display = 'flex'; evBan.className = '';
-          $('eventText').textContent = dW > 0 ? `🚧 前方 ${dW}m 第 ${wzHud.lane + 1} 车道施工 · 提前变道绕行` : `🚧 施工雪糕筒区域 · 避开第 ${wzHud.lane + 1} 车道`;
-        } else if (tunHud) {
-          evBan.style.display = 'flex'; evBan.className = 'tunnel';
-          $('eventText').textContent = `${tunHud.name} · 近光灯已自动点亮`;
-        } else evBan.style.display = 'none';
-      } else evBan.style.display = 'none';
-    }
+    if (!State.gameOver && !State.inPlaza && alertCount < 2) {
+      const scHud = speedCamAt(State.s);
+      const wzHud = workZoneAt(State.s);
+      const tunHud = Road.getTunnel(State.s);
+      const kmhNow = Math.round(Math.abs(State.speed) * 3.6);
+      if (scHud && scHud.s - State.s > 0 && scHud.s - State.s < 185) {
+        alertCount++;
+        const dSc = Math.round(scHud.s - State.s);
+        const over = kmhNow > limNow + 6;
+        setDisp('eventBanner', 'flex'); setCls('eventBanner', over ? 'speedcam' : 'speedcam-ok');
+        setTxt('eventText', over
+          ? `📷 前方 ${dSc}m 香港「白鸽笼」测速！第${curL + 1}道限速 ${limNow} · 当前 ${kmhNow} 请减速！`
+          : `📷 前方 ${dSc}m 测速点（第${curL + 1}道限速 ${limNow} km/h）· 车速安全 ✓`);
+      } else if (State.nearEmergDist < 85) {
+        alertCount++;
+        setDisp('eventBanner', 'flex'); setCls('eventBanner', 'emerg');
+        setTxt('eventText', `🚑 紧急救援车辆靠近 (${Math.round(State.nearEmergDist)}m) · 主动变道礼让得 +500分！`);
+      } else if (wzHud && wzHud.s0 - State.s < 145 && State.s <= wzHud.s1) {
+        alertCount++;
+        const dW = Math.max(0, Math.round(wzHud.s0 - State.s));
+        setDisp('eventBanner', 'flex'); setCls('eventBanner', '');
+        setTxt('eventText', dW > 0 ? `🚧 前方 ${dW}m 第 ${wzHud.lane + 1} 车道施工 · 提前变道绕行` : `🚧 施工雪糕筒区域 · 避开第 ${wzHud.lane + 1} 车道`);
+      } else if (tunHud) {
+        alertCount++;
+        setDisp('eventBanner', 'flex'); setCls('eventBanner', 'tunnel');
+        setTxt('eventText', `${tunHud.name} · 近光灯已自动点亮`);
+      } else setDisp('eventBanner', 'none');
+    } else setDisp('eventBanner', 'none');
 
-    const w = State.started ? Road.scanWarning(State.s) : null, cb = $('curveBanner');
-    if (w && !State.inPlaza) { cb.style.display = 'flex'; $('cwArrow').textContent = w.isS ? '⤨' : (w.dir > 0 ? '▶▶' : '◀◀'); $('cwText').textContent = `前方 ${w.dist}m ${w.isS ? '连续S弯' : (w.dir > 0 ? '右急弯' : '左急弯')}`; $('cwRec').textContent = `建议 ${w.rec}`; }
-    else cb.style.display = 'none';
+    // Curve warning banner: yield to higher-priority alerts so forward visibility stays wide open!
+    const w = (!State.inPlaza && alertCount < 2) ? Road.scanWarning(State.s) : null;
+    if (w) {
+      setDisp('curveBanner', 'flex');
+      setTxt('cwArrow', w.isS ? '⤨' : (w.dir > 0 ? '▶▶' : '◀◀'));
+      setTxt('cwText', `前方 ${w.dist}m ${w.isS ? '连续S弯' : (w.dir > 0 ? '右急弯' : '左急弯')}`);
+      setTxt('cwRec', `建议 ${w.rec}`);
+    } else setDisp('curveBanner', 'none');
 
-    const cp = $('comboPill');
     if (State.combo > 0 && State.comboT > 0) {
-      cp.style.display = 'flex';
-      cp.classList.toggle('hot', State.combo >= 5);
-      $('comboTxt').textContent = `FLOW x${State.combo}`;
+      setDisp('comboPill', 'flex');
+      $('comboPill').classList.toggle('hot', State.combo >= 5);
+      setTxt('comboTxt', `FLOW x${State.combo}`);
       $('comboBarFill').style.width = `${Math.round((State.comboT / 4.6) * 100)}%`;
-    } else cp.style.display = 'none';
+    } else setDisp('comboPill', 'none');
   }
 
   $('bestScoreLbl').textContent = State.bestScore.toLocaleString();
