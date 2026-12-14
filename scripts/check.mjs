@@ -31,6 +31,7 @@ check('3D Tunnels, work zones & emergency vehicles present', html.includes('isIn
 check('Cybertruck 3D, Light Show & Voice narrator present', html.includes('drawCybertruck3D') && html.includes('toggleLightShow') && html.includes('Voice8'));
 check('Achievement badge wall & career stats present', html.includes('badgeDrawer') && html.includes('tesla8_career_v1'));
 check('HK speed camera flash & Traffic Police pursuit present', html.includes('speedCamAt') && html.includes('ticketCard') && html.includes('policeActive'));
+check('Per-lane HK speed limits & gantry signs present', html.includes('getLaneSpeedLimit') && html.includes('slLane'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);

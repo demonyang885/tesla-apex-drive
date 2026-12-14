@@ -103,10 +103,11 @@
   /* Authentic Hong Kong Circular Red-Rim Speed Limit Sign tucked neatly left of #segLabel */
   #speedLimitSign {
     display: none; position: fixed; top: 86px; left: 8px; z-index: 23; pointer-events: none;
-    width: 34px; height: 34px; border-radius: 50%; background: #f8fbff; border: 4px solid #e11d38;
+    width: 38px; height: 38px; border-radius: 50%; background: #f8fbff; border: 4px solid #e11d38;
     box-shadow: 2px 2px 0 rgba(0,0,0,0.7); color: #0f172a; font-family: "Segoe UI", Arial, sans-serif;
-    font-size: 12.5px; font-weight: 900; align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 900; flex-direction: column; align-items: center; justify-content: center; line-height: 0.95;
   }
+  #speedLimitSign small { font-size: 7.5px; font-weight: 900; color: #475569; margin-top: 1px; }
   #speedLimitSign.over { background: #ffe5e8; border-color: #ff243c; color: #b80c20; }
   /* Realistic HK Police Speed Camera Flash Snapshot Citation Card (auto-fades after 3.4s, zero car occlusion!) */
   #ticketCard {
@@ -440,7 +441,7 @@
     <div class="ms-desc" id="missionDesc">准备发车</div>
     <div class="ms-bar"><div id="missionBarFill"></div></div>
   </div>
-  <div id="speedLimitSign" title="香港当前干线法定限速">80</div>
+  <div id="speedLimitSign" title="香港当前车道法定限速"><span id="slNum">80</span><small id="slLane">1道</small></div>
   <div id="ticketCard">
     <div class="tk-hd"><span>📸 香港警务处 · 测速抓拍</span><span class="tk-stamp">OVER SPEED</span></div>
     <div class="tk-row"><span>车牌号</span><span class="tk-plate">VVA</span></div>
@@ -451,12 +452,12 @@
 
   <div class="hud-mid-top">
     <div id="autoGasBar">
-      <span id="agLabel" class="ag-lbl">⚡ 145</span>
+      <span id="agLabel" class="ag-lbl">⚡ 80</span>
       <button id="btnAgStop" class="ag-btn" title="停车等红灯/入库 (快捷键 0)">🛑 停<small>0 km/h</small></button>
-      <button id="btnAgSlow" class="ag-btn" title="慢速过弯 (快捷键 1)">🐢 慢<small>90 km/h</small></button>
-      <button id="btnAgNorm" class="ag-btn on-norm" title="正常高速巡航 (快捷键 2)">🚗 正常<small>145 km/h</small></button>
-      <button id="btnAgFast" class="ag-btn" title="快速疾驰 (快捷键 3)">🔥 快<small>210 km/h</small></button>
-      <button id="btnAgBoost" class="ag-btn" title="极速氮气冲刺 (快捷键 4)">⚡ 冲<small>极速+氮气</small></button>
+      <button id="btnAgSlow" class="ag-btn" title="慢速过弯/慢线 (快捷键 1)">🐢 慢<small>55 km/h</small></button>
+      <button id="btnAgNorm" class="ag-btn on-norm" title="香港干线标准限速巡航 (快捷键 2)">🚗 正常<small>80 km/h</small></button>
+      <button id="btnAgFast" class="ag-btn" title="快线超车 (快捷键 3)">🔥 快<small>115 km/h</small></button>
+      <button id="btnAgBoost" class="ag-btn" title="极速氮气冲刺 (快捷键 4)">⚡ 冲<small>满能爆发</small></button>
     </div>
     <div id="kidsSpeedRow">
       <span style="font-size:13px;font-weight:900;color:#ffe87a;">🧸 调速</span>
@@ -570,7 +571,7 @@
         <div class="t-main"><b>TESLA</b> APEX 3D · 香港干线</div>
         <div class="t-sub">维港中环·西隧·青马大桥 · 3D拟真 + Cybertruck · 60FPS</div>
       </div>
-      <div class="badge-8bit">HK · v1.7</div>
+      <div class="badge-8bit">HK · v1.8</div>
     </div>
     <div class="best-strip">
       <span>🏆 最高: <b id="bestScoreLbl">0</b></span>
@@ -793,12 +794,22 @@
     return _scOut;
   }
 
+  // Per-lane Hong Kong Statutory Speed Limits (4 lanes: Fast, Mid-Fast, Mid-Slow, Heavy Slow Lane)
+  function getLaneSpeedLimit(segOrS, laneIdx) {
+    const seg = typeof segOrS === 'number' ? Road.getSegment(segOrS) : (segOrS || ROAD_SEGMENTS[0]);
+    const base = seg.limit || 80;
+    const l = Math.max(0, Math.min(3, laneIdx | 0));
+    if (l <= 1) return base;
+    if (l === 2) return Math.max(60, base - 10);
+    return Math.max(50, base - 20);
+  }
+
   const CARS = [
-    { id: 0, name: 'Model 3',    topSpeed: 274/3.6, accel: 12.4, brake: 26.5, grip: 1.26, dmgMult: 1.0,  L: 4.72, W: 1.94, H: 1.38, roofH: 0.47, domeArc: 0.16, yoke: false, style: 0 },
-    { id: 1, name: 'Model S',    topSpeed: 328/3.6, accel: 15.2, brake: 27.8, grip: 1.30, dmgMult: 1.05, L: 5.04, W: 2.04, H: 1.34, roofH: 0.44, domeArc: 0.14, yoke: true,  style: 1 },
-    { id: 2, name: 'Model Y',    topSpeed: 262/3.6, accel: 11.6, brake: 25.0, grip: 1.32, dmgMult: 0.70, L: 4.78, W: 1.98, H: 1.58, roofH: 0.58, domeArc: 0.22, yoke: false, style: 2 },
-    { id: 3, name: 'Model X',    topSpeed: 292/3.6, accel: 14.0, brake: 26.2, grip: 1.30, dmgMult: 0.65, L: 5.06, W: 2.08, H: 1.66, roofH: 0.60, domeArc: 0.22, yoke: true,  style: 3 },
-    { id: 4, name: 'Cybertruck', topSpeed: 268/3.6, accel: 14.8, brake: 26.8, grip: 1.32, dmgMult: 0.45, L: 5.68, W: 2.20, H: 1.79, roofH: 0.56, domeArc: 0.02, yoke: true,  style: 4 }
+    { id: 0, name: 'Model 3',    topSpeed: 195/3.6, accel: 8.6,  brake: 24.5, grip: 1.26, dmgMult: 1.0,  L: 4.72, W: 1.94, H: 1.38, roofH: 0.47, domeArc: 0.16, yoke: false, style: 0 },
+    { id: 1, name: 'Model S',    topSpeed: 220/3.6, accel: 10.4, brake: 26.0, grip: 1.30, dmgMult: 1.05, L: 5.04, W: 2.04, H: 1.34, roofH: 0.44, domeArc: 0.14, yoke: true,  style: 1 },
+    { id: 2, name: 'Model Y',    topSpeed: 185/3.6, accel: 8.0,  brake: 23.5, grip: 1.32, dmgMult: 0.70, L: 4.78, W: 1.98, H: 1.58, roofH: 0.58, domeArc: 0.22, yoke: false, style: 2 },
+    { id: 3, name: 'Model X',    topSpeed: 205/3.6, accel: 9.4,  brake: 24.8, grip: 1.30, dmgMult: 0.65, L: 5.06, W: 2.08, H: 1.66, roofH: 0.60, domeArc: 0.22, yoke: true,  style: 3 },
+    { id: 4, name: 'Cybertruck', topSpeed: 190/3.6, accel: 9.2,  brake: 25.0, grip: 1.32, dmgMult: 0.45, L: 5.68, W: 2.20, H: 1.79, roofH: 0.56, domeArc: 0.02, yoke: true,  style: 4 }
   ];
 
   // 4-tone glossy automotive shading for curvy rounded 3D surfaces
@@ -847,11 +858,11 @@
     { hi: '#a3b2c9', top: '#78879e', rear: '#4e5a6e', side: '#333c4a', dark: '#1e242e' }
   ];
   const AI_TYPES = [
-    { L: 4.60, W: 1.84, H: 1.44, roofH: 0.52, domeArc: 0.10, style: 0, kind: 'taxi'   }, // 🚕 Yellow City Taxi Cab
-    { L: 6.10, W: 2.18, H: 2.68, roofH: 0.18, domeArc: 0.04, style: 3, kind: 'truck'  }, // 🚚 White Box Delivery Truck
-    { L: 4.70, W: 1.96, H: 1.82, roofH: 0.68, domeArc: 0.08, style: 2, kind: 'jeep'   }, // 🚙 Rugged 4x4 Jeep SUV + Rear Spare Tire
-    { L: 5.35, W: 2.02, H: 1.76, roofH: 0.62, domeArc: 0.06, style: 2, kind: 'pickup' }, // 🛻 Open-Bed Pickup Truck
-    { L: 4.52, W: 1.92, H: 1.30, roofH: 0.44, domeArc: 0.14, style: 1, kind: 'coupe'  }  // 🏎️ Classic Petrol GT Coupe + Wing + Quad Exhausts
+    { L: 4.60, W: 1.84, H: 1.44, roofH: 0.52, domeArc: 0.10, style: 0, kind: 'taxi',   spdMult: 0.98, prefLanes: [0, 1, 2] }, // 🚕 Hong Kong Red Urban Taxi (72-84 km/h)
+    { L: 6.10, W: 2.18, H: 2.68, roofH: 0.18, domeArc: 0.04, style: 3, kind: 'truck',  spdMult: 0.76, prefLanes: [2, 3]    }, // 🚚 Heavy Box Delivery Truck (Slow lane 52-64 km/h)
+    { L: 4.70, W: 1.96, H: 1.82, roofH: 0.68, domeArc: 0.08, style: 2, kind: 'jeep',   spdMult: 0.92, prefLanes: [1, 2]    }, // 🚙 Rugged 4x4 SUV (68-78 km/h)
+    { L: 5.35, W: 2.02, H: 1.76, roofH: 0.62, domeArc: 0.06, style: 2, kind: 'pickup', spdMult: 0.85, prefLanes: [2, 3]    }, // 🛻 Commercial Pickup Truck (60-72 km/h)
+    { L: 4.52, W: 1.92, H: 1.30, roofH: 0.44, domeArc: 0.14, style: 1, kind: 'coupe',  spdMult: 1.08, prefLanes: [0, 1]    }  // 🏎️ Sports GT Coupe (Fast lane 82-96 km/h)
   ];
 
   // =========================================================================
@@ -901,7 +912,7 @@
         if (sg !== 0) prevS = sg;
       }
       if (maxAbs < 0.0026) return null;
-      return { dir: peakK > 0 ? 1 : -1, isS: changes > 0, dist: Math.round(peakD / 10) * 10, sev: maxAbs, rec: Math.max(115, Math.min(240, Math.round(Math.sqrt(11.4 / maxAbs) * 3.6 / 5) * 5)) };
+      return { dir: peakK > 0 ? 1 : -1, isS: changes > 0, dist: Math.round(peakD / 10) * 10, sev: maxAbs, rec: Math.max(55, Math.min(105, Math.round(Math.sqrt(5.2 / maxAbs) * 3.6 / 5) * 5)) };
     }
   };
 
@@ -1169,7 +1180,7 @@
   // =========================================================================
   // 5. AGILE PHYSICS + RELEASE-TO-STRAIGHTEN + SMART 4-LANE AI + GAMEPAD
   // =========================================================================
-  const LANE_SPEEDS = [34, 29.5, 25, 20.5];
+  const LANE_SPEEDS = [24.0, 21.5, 18.8, 15.8]; // Realistic HK 4-lane flow (~86 / 77 / 68 / 57 km/h)
   const _occ = [false, false, false, false], _free = [0, 0, 0, 0];
   const State = {
     started: false, paused: false, gameOver: false, carId: 0, paintId: 0, routeId: 0, mode: 'time', throttleMode: 'auto', steerId: 0, weatherId: 0, camMode: 0, padsVisible: true, hdMode: true, crtOn: false, radarOn: true,
@@ -1189,7 +1200,7 @@
     inpL: false, inpR: false, inpG: false, inpB: false, inpN: false, inpH: false,
     dragActive: false, dragPtrId: null, dragStartX: 0, dragCurrX: 0, dragY: 0, dragSteer: 0,
     thr: 0, brk: 0, nitro: 40, nitroOn: false, slip: 0, slipTarget: null, cruiseOn: false, cruiseTarget: 0,
-    autoGear: 'normal', autoTargetKmh: 145, autoNitroT: 0,
+    autoGear: 'normal', autoTargetKmh: 80, autoNitroT: 0,
     sigL: false, sigR: false, hazard: false, hazTimer: 0, hazFast: false, sigLane: 2, sigCancel: -1, sigClock: 0, sigBlinkOn: false, sigGlow: 0, sigStep: 0, highBeam: false, beamTimer: 0,
     timer: 45.0, nextCp: CHECKPOINT_STEP, score: 0, hp: 100, topKmh: 0, combo: 0, maxCombo: 0, comboT: 0,
     inCorner: false, cornerClean: true, cornerTime: 0, apexCount: 0, bestScore: 0, bestDist: 0,
@@ -1405,12 +1416,12 @@
 
   // ===== 4-GEAR AUTO-GAS + STOP + KIDS SPEED CONTROLLER (Pure Speed Control, 100% Manual Steering!) =====
   const AutoGas = {
-    maxKmh() { return State.mode === 'kids' ? 180 : Math.round(CARS[State.carId].topSpeed * 3.6); },
+    maxKmh() { return State.mode === 'kids' ? 120 : Math.round(CARS[State.carId].topSpeed * 3.6); },
     setCustomKmh(kmh, silent) {
       const k = Math.max(0, Math.min(this.maxKmh(), Math.round(kmh / 5) * 5));
       State.autoTargetKmh = k;
       State.autoNitroT = 0;
-      State.autoGear = k <= 5 ? 'stop' : (k <= 65 ? 'slow' : (k <= 105 ? 'normal' : 'fast'));
+      State.autoGear = k <= 5 ? 'stop' : (k <= 58 ? 'slow' : (k <= 88 ? 'normal' : 'fast'));
       if (State.autoGear !== 'stop') State.prevGear = State.autoGear;
       if (!silent) Audio8.beep([520 + k * 2.2], 0.04, 'triangle', 0.06);
       if (typeof syncAutoGasBtns === 'function') syncAutoGasBtns();
@@ -1434,17 +1445,17 @@
         State.autoNitroT = 0;
         if (!silent) { Audio8.beep([392, 311], 0.055, 'triangle', 0.085); addPopup('🛑 刹停 · 准备等红灯或停车入库', '#ff6b7c', 64); }
       } else if (gear === 'slow') {
-        State.autoTargetKmh = isK ? 50 : 75;
+        State.autoTargetKmh = isK ? 45 : 55;
         State.autoNitroT = 0;
-        if (!silent) { Audio8.beep([494, 392], 0.055, 'triangle', 0.085); addPopup(isK ? '🐢 散步速度 · 50 KM/H' : '🐢 慢速档 · 75 KM/H', '#ffbe1a', 64); }
+        if (!silent) { Audio8.beep([494, 392], 0.055, 'triangle', 0.085); addPopup(isK ? '🐢 散步速度 · 45 KM/H' : '🐢 慢线巡航 · 55 KM/H', '#ffbe1a', 64); }
       } else if (gear === 'normal') {
-        State.autoTargetKmh = isK ? 85 : 145;
+        State.autoTargetKmh = isK ? 65 : 80;
         State.autoNitroT = 0;
-        if (!silent) { Audio8.beep([523, 659], 0.055, 'triangle', 0.085); addPopup(isK ? '🚲 轻松巡航 · 85 KM/H' : '🚗 正常档 · 145 KM/H', '#3cf2ff', 64); }
+        if (!silent) { Audio8.beep([523, 659], 0.055, 'triangle', 0.085); addPopup(isK ? '🚲 轻松巡航 · 65 KM/H' : '🚗 正常限速巡航 · 80 KM/H', '#3cf2ff', 64); }
       } else if (gear === 'fast') {
-        State.autoTargetKmh = isK ? 125 : Math.min(mx, 210);
+        State.autoTargetKmh = isK ? 95 : Math.min(mx, 115);
         State.autoNitroT = 0;
-        if (!silent) { Audio8.beep([587, 880], 0.055, 'triangle', 0.085); addPopup(isK ? '🚗 快乐加速 · 125 KM/H' : `🔥 快速档 · ${State.autoTargetKmh} KM/H`, '#2cff88', 64); }
+        if (!silent) { Audio8.beep([587, 880], 0.055, 'triangle', 0.085); addPopup(isK ? '🚗 快乐加速 · 95 KM/H' : `🔥 快线超车 · ${State.autoTargetKmh} KM/H`, '#2cff88', 64); }
       }
       if (typeof syncAutoGasBtns === 'function') syncAutoGasBtns();
     }
@@ -1502,15 +1513,27 @@
     for (let i = 0; i < TRAFFIC_N; i++) { const o = State.traffic[i]; if (o.active && o !== car && Math.abs(o.s - sPos) < 54) { _occ[o.lane] = true; _occ[o.tgtLane] = true; } }
     let fc = 0; for (let l = 0; l < LANE_COUNT; l++) if (!_occ[l]) _free[fc++] = l;
     if (fc < 2) { car.active = false; return; }
-    const lane = _free[Math.floor(Math.random() * fc)];
-    car.active = true; car.s = sPos; car.lane = lane; car.tgtLane = lane; car.lat = laneX(lane); car.lcA = car.lat; car.lcB = car.lat; car.lcP = 1;
-    car.desV = LANE_SPEEDS[lane] + (Math.random() - 0.5) * 3; car.v = car.desV; car.brk = false; car.sigDir = 0; car.sigDelay = 0; car.passed = sPos < State.s; car.psi = 0;
+    // Choose realistic Hong Kong vehicle archetype & preferred lane (trucks stick to slow lanes, coupes/taxis use fast/mid lanes!)
     let hasEmerg = false;
     for (let i = 0; i < TRAFFIC_N; i++) if (State.traffic[i].active && State.traffic[i] !== car && State.traffic[i].isEmergency) { hasEmerg = true; break; }
     car.isEmergency = !hasEmerg && sPos > 180 && Math.random() < 0.12;
     car.yielded = false;
-    if (car.isEmergency) { car.typeId = 2; car.palId = 0; car.desV = Math.max(car.desV, 33); car.v = car.desV; }
-    else { car.typeId = Math.floor(Math.random() * AI_TYPES.length); car.palId = Math.floor(Math.random() * AI_PALETTES.length); }
+    let tId = Math.floor(Math.random() * AI_TYPES.length);
+    if (car.isEmergency) { tId = 2; car.palId = 0; }
+    else car.palId = Math.floor(Math.random() * AI_PALETTES.length);
+    car.typeId = tId;
+    const tSpec = AI_TYPES[tId];
+    // Pick a free lane matching this vehicle's preferred lanes if available
+    const pref = tSpec.prefLanes || [0, 1, 2, 3];
+    let lane = _free[Math.floor(Math.random() * fc)];
+    for (let pi = 0; pi < pref.length; pi++) {
+      const candidate = pref[(pi + ((Math.random() * pref.length) | 0)) % pref.length];
+      if (!_occ[candidate]) { lane = candidate; break; }
+    }
+    const laneLimMs = getLaneSpeedLimit(sPos, lane) / 3.6;
+    car.active = true; car.s = sPos; car.lane = lane; car.tgtLane = lane; car.lat = laneX(lane); car.lcA = car.lat; car.lcB = car.lat; car.lcP = 1;
+    car.desV = car.isEmergency ? Math.max(25.5, laneLimMs * 1.18) : Math.max(13.5, laneLimMs * (tSpec.spdMult || 0.92) + (Math.random() - 0.5) * 1.8);
+    car.v = car.desV; car.brk = false; car.sigDir = 0; car.sigDelay = 0; car.passed = sPos < State.s; car.psi = 0;
   }
   function resetTraffic() {
     for (let i = 0; i < TRAFFIC_N; i++) State.traffic[i].active = false;
@@ -1582,7 +1605,12 @@
           }
           const safeV = Math.max(0, ahV - (minD < 15 ? 6 : 1.5));
           if (c.v > safeV) { c.v = Math.max(safeV, c.v - 12.5 * dt); c.brk = true; }
-        } else c.v += ((LANE_SPEEDS[c.tgtLane] || c.desV) - c.v) * Math.min(1, dt * 1.4);
+        } else {
+          const tSp = AI_TYPES[c.typeId] || AI_TYPES[0];
+          const laneLimMs = getLaneSpeedLimit(c.s, c.tgtLane) / 3.6;
+          const targetV = c.isEmergency ? Math.max(25.5, laneLimMs * 1.18) : Math.max(13.5, laneLimMs * (tSp.spdMult || 0.92));
+          c.v += (targetV - c.v) * Math.min(1, dt * 1.4);
+        }
       } else if (minD < 14 && c.v > ahV) {
         c.v = Math.max(0, Math.min(c.v, ahV)); c.brk = true;
       }
@@ -1639,7 +1667,7 @@
     for (let i = 0; i < State.popups.length; i++) { const p = State.popups[i]; if (!p.active) continue; p.life -= dt; p.y -= dt * 28; if (p.life <= 0) p.active = false; }
 
     if (!State.started) {
-      State.speed = 34; State.s += State.speed * dt; State.lat = 1.875 + Math.sin(State.time * 0.45) * 0.35;
+      State.speed = 21; State.s += State.speed * dt; State.lat = 1.875 + Math.sin(State.time * 0.45) * 0.35;
       State.deltaPsi = Math.cos(State.time * 0.45) * 0.05;
       State.steer = Math.max(-0.5, Math.min(0.5, Road.getKappa(State.s) * 95));
       State.roll = State.steer * 0.04; State.pitch = State.showroomBounce * Math.sin(State.time * 26); updateTraffic(dt); return;
@@ -1798,7 +1826,7 @@
     }
 
     // Active Aero Spoiler Lift (Model S / Model X Plaid) + Ceramic Brake Rotor Thermal Glow
-    const tgtLift = (State.speed * 3.6 > 142 || (State.brk > 0.32 && State.speed * 3.6 > 85)) ? 1.0 : 0.0;
+    const tgtLift = (State.speed * 3.6 > 96 || (State.brk > 0.32 && State.speed * 3.6 > 65)) ? 1.0 : 0.0;
     State.spoilerLift += (tgtLift - State.spoilerLift) * Math.min(1, dt * 6.5);
     if (State.brk > 0.28 && State.speed > 22) State.brakeHeat = Math.min(1, State.brakeHeat + State.brk * (State.speed / 55) * dt * 1.45);
     else State.brakeHeat = Math.max(0, State.brakeHeat - dt * (0.28 + State.speed * 0.004));
@@ -1999,7 +2027,7 @@
     // Clean Apex Cornering chains into unified FLOW COMBO!
     if (Math.abs(kappa) > 0.0028) {
       if (!State.inCorner) { State.inCorner = true; State.cornerClean = true; State.cornerTime = 0; }
-      if (State.speed * 3.6 >= (State.mode === 'kids' ? 65 : 120)) State.cornerTime += dt;
+      if (State.speed * 3.6 >= (State.mode === 'kids' ? 45 : 65)) State.cornerTime += dt;
     } else if (State.inCorner) {
       if (State.cornerClean && State.cornerTime >= 1.45) {
         State.apexCount++;
@@ -2039,13 +2067,13 @@
     else if (State.sigR && cl > State.sigLane && State.sigCancel < 0) State.sigCancel = 1.5;
     if (State.sigCancel >= 0) { State.sigCancel -= dt; if (State.sigCancel <= 0) { State.sigL = false; State.sigR = false; State.sigCancel = -1; } }
 
-    // Hong Kong Roadside Speed Enforcement Camera ("白鸽笼" 超速拍照 + 香港警务处电子告票!)
+    // Hong Kong Roadside Speed Enforcement Camera ("白鸽笼" 按当前车道限速精准拍照 + 香港警务处电子告票!)
     const scObj = speedCamAt(State.s);
     if (scObj && !State.inPlaza && prevS < scObj.s && State.s >= scObj.s && State.lastSpeedCamSlot !== scObj.slot) {
       State.lastSpeedCamSlot = scObj.slot;
       const kmhNow = Math.round(absV * 3.6);
-      const lim = scObj.limit || 80;
-      if (kmhNow <= lim + 8) {
+      const lim = getLaneSpeedLimit(scObj.s, cl);
+      if (kmhNow <= lim + 6) {
         State.score += 250;
         Audio8.beep([587, 880], 0.045, 'triangle', 0.08);
         addPopup(`✅ 守法通过香港测速「白鸽笼」(${kmhNow}/${lim}) +250分`, '#2cff88', 58);
@@ -2055,26 +2083,26 @@
         State.camFlashT = 0.54;
         Audio8.beep([1950, 920], 0.025, 'square', 0.11);
         const excess = kmhNow - lim;
-        const fine = excess > 45 ? 1000 : (excess > 25 ? 600 : 450);
+        const fine = excess > 35 ? 1000 : (excess > 20 ? 600 : 450);
         if (State.mode === 'kids') {
-          addPopup(`📸 咔嚓！测速相机拍到 ${kmhNow} km/h 啦，记得减速哦！`, '#ffe866', 58);
+          addPopup(`📸 咔嚓！测速相机拍到 ${kmhNow} km/h 啦，记得看限速牌哦！`, '#ffe866', 58);
           Voice8.speak('测速相机拍照啦，开慢一点哦');
         } else {
           State.speedTickets++;
           State.fineHKD += fine;
           State.ticketTimer = 3.8;
-          State.score = Math.max(0, State.score - (excess > 45 ? 500 : 300));
+          State.score = Math.max(0, State.score - (excess > 35 ? 500 : 300));
           const segLoc = Road.getSegment(State.s);
           if ($('tkSpd')) $('tkSpd').textContent = `${kmhNow} / ${lim} km/h`;
-          if ($('tkLoc')) $('tkLoc').textContent = segLoc.short || '香港干线';
+          if ($('tkLoc')) $('tkLoc').textContent = `${segLoc.short || '香港干线'}·第${cl + 1}道`;
           if ($('tkFine')) $('tkFine').textContent = `罚款 HK$${fine} · 第 ${State.speedTickets} 张告票`;
-          addPopup(`📸 咔嚓！超速抓拍 ${kmhNow}/${lim} km/h · 罚款 HK$${fine}`, '#ff3b4f', 58);
+          addPopup(`📸 咔嚓！第${cl + 1}道超速抓拍 ${kmhNow}/${lim} km/h · HK$${fine}`, '#ff3b4f', 58);
           Voice8.speak(`超速被测速相机拍到，实测时速${kmhNow}公里，罚款${fine}港币`);
-          if (!State.policeActive && State.policeCd <= 0 && (excess > 45 || State.speedTickets + State.redViolationCnt >= 2)) {
+          if (!State.policeActive && State.policeCd <= 0 && (excess > 32 || State.speedTickets + State.redViolationCnt >= 2)) {
             State.policeActive = true;
-            State.policeS = Math.max(0, State.s - 34);
+            State.policeS = Math.max(0, State.s - 30);
             State.policeLat = Math.max(-5.6, Math.min(5.6, State.lat + (State.lat > 0 ? -3.4 : 3.4)));
-            State.policeV = Math.max(State.speed + 12, 34);
+            State.policeV = Math.max(State.speed + 9, 26);
             State.policePsi = 0; State.arrestProg = 0; State.pullOverT = 0;
             Audio8.beep([880, 620, 880, 620], 0.09, 'sawtooth', 0.10);
             addPopup('🚨 警告！香港交通警拦截车已出动追捕！挂 P 接受罚单或加速甩脱！', '#ff2e44', 50);
@@ -2088,10 +2116,10 @@
     if (State.policeActive) {
       const gap = State.s - State.policeS;
       const targetPolS = State.s + (State.gear === 'P' ? 2.5 : 5.5);
-      const maxPolV = 226 / 3.6; // ~226 km/h HK Police BMW/Volvo Traffic Interceptor
+      const maxPolV = 166 / 3.6; // Realistic ~166 km/h HK Police Traffic Interceptor (can outrun with Boost / >170!)
       const desPolV = State.gear === 'P' && absV < 1.0
         ? Math.max(0, Math.min(18, (targetPolS - State.policeS) * 1.2))
-        : Math.min(maxPolV, Math.max(24, State.speed + (gap > 6 ? 13.5 : (gap < -6 ? -8 : 2.5))));
+        : Math.min(maxPolV, Math.max(20, State.speed + (gap > 6 ? 10.5 : (gap < -6 ? -7 : 2.2))));
       State.policeV += (desPolV - State.policeV) * Math.min(1, dt * 3.8);
       State.policeS += State.policeV * dt;
       const sideOff = State.lat > 1.5 ? -3.4 : 3.4;
@@ -2126,7 +2154,7 @@
           addPopup('⚡ 成功甩脱香港交通警追捕！+600分', '#2cff88', 54);
           unlockBadge('escape');
           Voice8.speak('成功甩脱交通警追捕');
-        } else if (Math.abs(gap) < 18 && absV * 3.6 < 185) {
+        } else if (Math.abs(gap) < 18 && absV * 3.6 < 145) {
           // 3. Police boxing player in while refusing to stop -> Arrest Progress fills to 100% -> BUSTED!
           State.arrestProg = Math.min(100, State.arrestProg + 14.5 * dt);
           if (State.arrestProg >= 100) {
@@ -2191,8 +2219,8 @@
           Voice8.speak('礼让紧急车辆，加五百分');
         }
       }
-      if (dz > 5 && dz < 38 && adx < 1.4 && State.speed > 26) {
-        const sv = 1 - (dz - 5) / 33;
+      if (dz > 5 && dz < 36 && adx < 1.4 && State.speed > 16) {
+        const sv = 1 - (dz - 5) / 31;
         if (sv > slip) { slip = sv; slipCar = c; }
       }
       if (Math.abs(dz) < 4.35 && adx < 1.68) {
@@ -2218,9 +2246,9 @@
       }
       if (!c.passed && dz < -1.2) {
         c.passed = true; const relV = State.speed - c.v;
-        if (relV > 6 && adx < 5.4) {
+        if (relV > 3.5 && adx < 5.4) {
           Audio8.playWhoosh(dx > 0 ? 1 : -1, relV);
-          if (adx < 3.0 && State.speed * 3.6 >= 100) {
+          if (adx < 3.0 && State.speed * 3.6 >= 65) {
             State.combo = Math.min(10, State.combo + 1); if (State.combo > State.maxCombo) State.maxCombo = State.combo;
             State.comboT = 4.5; const pts = 160 * State.combo; State.score += pts; State.nitro = Math.min(100, State.nitro + 15);
             Audio8.beep([523 + State.combo * 55, 784 + State.combo * 70], 0.045, 'square', 0.08);
@@ -3743,6 +3771,25 @@
         for (let l = -1; l <= 1; l++) { const fr = l * 0.5, lwF = Math.max(0.8, f.sc * 0.08), lwN = Math.max(1.0, n.sc * 0.08); g.beginPath(); g.moveTo(f.sx + f.hw * fr - lwF, fy); g.lineTo(f.sx + f.hw * fr + lwF, fy); g.lineTo(n.sx + n.hw * fr + lwN, ny + 1); g.lineTo(n.sx + n.hw * fr - lwN, ny + 1); g.closePath(); g.fill(); }
       }
 
+      // Painted Hong Kong Asphalt Per-Lane Speed Limit Markings every 190m (80 | 80 | 70 | 60 etc.!)
+      if (i < 34 && f.s > 40 && Math.floor(f.s / 190) !== Math.floor(n.s / 190) && f.sc > 4.2) {
+        for (let l = 0; l < 4; l++) {
+          const lf = (l - 1.5) * 0.5, lx = f.sx + f.hw * lf, ly = (fy + ny) * 0.5;
+          const limL = getLaneSpeedLimit(segHere, l);
+          const rx = Math.max(8, f.hw * 0.14), ry = Math.max(3.5, rx * 0.42);
+          g.fillStyle = 'rgba(235, 244, 255, 0.24)';
+          g.beginPath(); g.ellipse(lx, ly, rx, ry, 0, 0, Math.PI * 2); g.fill();
+          g.strokeStyle = 'rgba(235, 52, 72, 0.72)'; g.lineWidth = Math.max(1.2, f.sc * 0.08); g.stroke();
+          if (rx > 10) {
+            g.fillStyle = 'rgba(244, 249, 255, 0.90)';
+            g.font = `900 ${Math.min(13, Math.max(7, (rx * 0.85) | 0))}px Arial, sans-serif`;
+            g.textAlign = 'center'; g.textBaseline = 'middle';
+            g.fillText(String(limL), lx, ly + 0.5);
+            g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+          }
+        }
+      }
+
       // 🚦 Real Road White Stop Line & Crisp Zebra Crosswalk Stripes right before every Traffic Light!
       if (f.s > TL_OFF - 12) {
         const tlSlotRoad = Math.round((f.s - TL_OFF) / TL_STEP);
@@ -4182,6 +4229,24 @@
               }
             }
           }
+          // 4 Per-Lane Overhead Red-Rim Speed Limit Signs hanging directly above each of the 4 lanes!
+          for (let l = 0; l < 4; l++) {
+            const lLat = laneX(l);
+            if (proj3D(f.wx + f.ct * lLat, f.wy + 5.75, f.dz - f.st * lLat - 0.34, t0)) {
+              const sr = Math.max(5.5, f.sc * 0.72);
+              const limL = getLaneSpeedLimit(segHere, l);
+              g.fillStyle = '#ffffff'; g.beginPath(); g.arc(t0[0], t0[1], sr, 0, Math.PI * 2); g.fill();
+              g.strokeStyle = '#e11d38'; g.lineWidth = Math.max(1.5, sr * 0.24); g.stroke();
+              if (sr >= 6.5) {
+                g.fillStyle = '#0f172a'; g.font = `900 ${Math.min(11, Math.max(6, (sr * 0.95) | 0))}px Arial, sans-serif`;
+                g.textAlign = 'center'; g.textBaseline = 'middle';
+                g.fillText(String(limL), t0[0], t0[1] + 0.5);
+                g.fillStyle = '#2cff88'; g.font = `900 ${Math.min(9, Math.max(6, (sr * 0.7) | 0))}px sans-serif`;
+                g.fillText('↓', t0[0], t0[1] + sr + 4.5);
+                g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+              }
+            }
+          }
         }
       }
 
@@ -4325,10 +4390,10 @@
       }
     }
     if (hasBank) g.restore();
-    const warpActive = State.started && (State.speed * 3.6 > 195 || State.nitroOn);
+    const warpActive = State.started && (State.speed * 3.6 > 135 || State.nitroOn);
     if (warpActive) {
       const surge = State.nitroOn;
-      const intensity = surge ? 0.56 : Math.min(0.42, (State.speed * 3.6 - 195) / 150);
+      const intensity = surge ? 0.56 : Math.min(0.42, (State.speed * 3.6 - 135) / 110);
       g.strokeStyle = surge ? `rgba(60, 242, 255, ${intensity.toFixed(2)})` : `rgba(255, 255, 255, ${intensity.toFixed(2)})`;
       g.lineWidth = surge ? 2.0 : 1.3; g.lineCap = 'round';
       const vx = Cam.cx, vy = Math.max(80, Math.min(PH * 0.48, horY));
@@ -5106,9 +5171,9 @@
       sb.innerHTML = '🛑 停<small>0 km/h</small>';
       sb.className = 'ag-btn' + (State.autoGear === 'stop' ? ' on-stop' : '');
     }
-    $('btnAgSlow').innerHTML  = isK ? '🐢 散步<small>50 km/h</small>'  : '🐢 慢<small>75 km/h</small>';
-    $('btnAgNorm').innerHTML  = isK ? '🚲 轻松<small>85 km/h</small>'  : '🚗 正常<small>145 km/h</small>';
-    $('btnAgFast').innerHTML  = isK ? '🚗 快乐<small>125 km/h</small>' : '🔥 快<small>210 km/h</small>';
+    $('btnAgSlow').innerHTML  = isK ? '🐢 散步<small>45 km/h</small>' : '🐢 慢<small>55 km/h</small>';
+    $('btnAgNorm').innerHTML  = isK ? '🚲 轻松<small>65 km/h</small>' : '🚗 正常<small>80 km/h</small>';
+    $('btnAgFast').innerHTML  = isK ? '🚗 快乐<small>95 km/h</small>' : '🔥 快<small>115 km/h</small>';
     $('btnAgSlow').className  = 'ag-btn' + (State.autoGear === 'slow'   ? ' on-slow'  : '');
     $('btnAgNorm').className  = 'ag-btn' + (State.autoGear === 'normal' ? ' on-norm'  : '');
     $('btnAgFast').className  = 'ag-btn' + (State.autoGear === 'fast'   ? ' on-fast'  : '');
@@ -5290,7 +5355,7 @@
     $('startOverlay').style.display = 'none'; $('gameOverOverlay').style.display = 'none'; $('pauseOverlay').style.display = 'none';
     Audio8.unlock();
     clearSwipe();
-    State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 18 : 25; State.lat = 1.875;
+    State.started = true; State.paused = false; State.gameOver = false; State.s = ROAD_SEGMENTS[State.routeId]?.spawnS || 0; State.dist = 0; State.speed = State.mode === 'kids' ? 14 : 18; State.lat = 1.875;
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0; State.thr = 0; State.brk = 0; State.nitro = 40; State.cruiseOn = false;
     State.superBurst = false; State.nitroNotified = false; State.prevGear = 'normal'; State.nitroRejectCd = 0;
     State.gear = 'D'; State.inPlaza = false; State.parkedInVva = false; State.lastParkedSlot = -1; State.lastTlRewardSlot = -1; State.lastTlWarnSlot = -1; State.gearWarnCd = 0;
@@ -5533,15 +5598,17 @@
     const vvaSvc = $('vvaServiceBar');
     if (vvaSvc) vvaSvc.style.display = (State.started && !State.gameOver && State.parkedInVva) ? 'flex' : 'none';
 
-    // Hong Kong Live Speed Limit Sign (#speedLimitSign) & Speed Camera Flash Citation Card (#ticketCard)
+    // Hong Kong Live Per-Lane Speed Limit Sign (#speedLimitSign) & Speed Camera Flash Citation Card (#ticketCard)
     const sls = $('speedLimitSign');
+    const curL = curLaneOf(State.lat);
+    const limNow = getLaneSpeedLimit(State.s, curL);
     if (sls) {
       if (State.started && !State.gameOver && !$('moreMenu').classList.contains('open')) {
-        const limNow = Road.getSegment(State.s).limit || 80;
         const kmhHud = Math.round(Math.abs(State.speed) * 3.6);
         sls.style.display = 'flex';
-        sls.textContent = String(limNow);
-        sls.classList.toggle('over', kmhHud > limNow + 8);
+        if ($('slNum')) $('slNum').textContent = String(limNow);
+        if ($('slLane')) $('slLane').textContent = `${curL + 1}道`;
+        sls.classList.toggle('over', kmhHud > limNow + 6);
       } else sls.style.display = 'none';
     }
     const tkc = $('ticketCard');
@@ -5571,11 +5638,11 @@
         const kmhNow = Math.round(Math.abs(State.speed) * 3.6);
         if (scHud && scHud.s - State.s > 0 && scHud.s - State.s < 185) {
           const dSc = Math.round(scHud.s - State.s);
-          const over = kmhNow > scHud.limit + 8;
+          const over = kmhNow > limNow + 6;
           evBan.style.display = 'flex'; evBan.className = over ? 'speedcam' : 'speedcam-ok';
           $('eventText').textContent = over
-            ? `📷 前方 ${dSc}m 香港「白鸽笼」测速！限速 ${scHud.limit} · 当前 ${kmhNow} 请减速！`
-            : `📷 前方 ${dSc}m 测速点（限速 ${scHud.limit} km/h）· 车速安全 ✓`;
+            ? `📷 前方 ${dSc}m 香港「白鸽笼」测速！第${curL + 1}道限速 ${limNow} · 当前 ${kmhNow} 请减速！`
+            : `📷 前方 ${dSc}m 测速点（第${curL + 1}道限速 ${limNow} km/h）· 车速安全 ✓`;
         } else if (State.nearEmergDist < 85) {
           evBan.style.display = 'flex'; evBan.className = 'emerg';
           $('eventText').textContent = `🚑 紧急救援车辆靠近 (${Math.round(State.nearEmergDist)}m) · 主动变道礼让得 +500分！`;
