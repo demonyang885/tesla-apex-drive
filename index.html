@@ -834,9 +834,9 @@
   // ===== B1/B2 CURVED MULTI-LEVEL UNDERGROUND PARKING GARAGE (弯道坡道 · 零卡顿预分配双层池 · 高速⇄B1普通层⇄B2专属VVA超充) =====
   const UG = {
     minX: -17.0, maxX: 17.0, minZ: -4.0, maxZ: 76.0, ceilY: 4.65,
-    rampLen: 34.0, rampMinZ: -38.0, northRampMaxZ: 110.0, rampHalfW: 5.6, rampGrade: 0.145,
-    curveAmp: 6.2, curveSpan: Math.PI * 0.85,
-    exitX: -2.4, exitZ: -30.5,
+    rampLen: 40.0, rampMinZ: -44.0, northRampMaxZ: 116.0, rampHalfW: 5.8, rampGrade: 0.140,
+    curveAmp: 12.8, curveSpan: Math.PI * 0.90,
+    exitX: -2.4, exitZ: -36.5,
     speedBumps: [-7.5, 22.0, 50.0, 79.5],
     bays: [],
     roamers: [],
@@ -1399,7 +1399,7 @@
     spoilerLift: 0, brakeHeat: 0, chargeFlash: 0, lastChargeSlot: -1,
     superBurst: false, nitroNotified: false, prevGear: 'normal', nitroRejectCd: 0,
     gear: 'D', inPlaza: false, inGarage: false, ugFloor: 1, gx: 0, gz: 4.2, gYaw: 0, ugAlignedBay: null, ugParkedBay: null, ugVisitId: 0, ugReturnS: 0, ugReturnLat: -1.875, ugExitCd: 0,
-    ugGateAngle: 0, ugGateWelcomed: false, ugMinClear: 9.9, ugPdcCd: 0, ugScrapeCnt: 0, ugLastGrade: null, ugLastBumpIdx: -1, ugSlopePitch: 0, ugTransAlpha: 0, ugTransCol: '#090e18',
+    ugGateAngle: 0, ugGateWelcomed: false, ugMinClear: 9.9, ugPdcCd: 0, ugScrapeCnt: 0, ugLastGrade: null, ugLastBumpIdx: -1, ugSlopePitch: 0, ugCamYaw: 0, ugCamPitch: 0, ugTransAlpha: 0, ugTransCol: '#090e18',
     parkedInVva: false, lastParkedSlot: -1, lastTlRewardSlot: -1, lastTlWarnSlot: -1, gearWarnCd: 0,
     waitingTlSlot: -1, launchReadyT: 0, launchBoostT: 0, redCourtesyCnt: 0, redViolationCnt: 0,
     lastWeatherStep: 0, lastWzPassSlot: -1, lastWzHitSlot: -1, sirenCd: 0, nearEmergDist: 999,
@@ -1578,12 +1578,14 @@
     State.ugParkedBay = null;
     State.ugGateAngle = 0; State.ugGateWelcomed = (State.ugFloor === 2);
     State.ugMinClear = 9.9; State.ugPdcCd = 0; State.ugScrapeCnt = 0; State.ugLastGrade = null; State.ugLastBumpIdx = -1;
-    // Spawn high on the 34m curved entrance ramp aligned cleanly with the curve tangent!
-    const z0 = -29.0, cx0 = ugRampCenterX(z0, State.ugFloor), tan0 = ugRampTangent(z0, State.ugFloor);
-    State.gx = cx0 + 2.4 / Math.max(0.7, Math.cos(tan0));
+    // Spawn high on the 40m curved entrance ramp aligned cleanly with the ~42° sweeping curve tangent!
+    const z0 = -35.0, cx0 = ugRampCenterX(z0, State.ugFloor), tan0 = ugRampTangent(z0, State.ugFloor);
+    State.gx = cx0 + 2.4 / Math.max(0.62, Math.cos(tan0));
     State.gz = z0;
     State.gYaw = tan0;
     State.ugSlopePitch = -UG.rampGrade;
+    State.ugCamYaw = State.gYaw;
+    State.ugCamPitch = State.ugSlopePitch * 0.56;
     State.ugExitCd = 1.6;
     State.ugTransAlpha = 0.44; State.ugTransCol = '#080d18';
     State.deltaPsi = 0; State.yawRate = 0; State.steer = 0; State.roll = 0; State.pitch = 0;
@@ -1599,11 +1601,11 @@
     const fLbl = State.ugFloor === 1 ? 'B1 正常车位层' : 'B2 VVA 专用超充层';
     Audio8.beep([440, 554, 659, 784], 0.052, 'triangle', 0.09);
     addPopup(State.ugFloor === 1
-      ? `↘ 沿弯道下坡驶入 B1 正常车位层！空位 ${freeCnt}/${UG.bays.length} · 尽头弯道下坡去 B2 专用位`
-      : `↘ 沿弯道下坡驶入 ${fLbl}！空位 ${freeCnt}/${UG.bays.length} · 尽头为 VVA 专用车位`, '#3cf2ff', 92);
+      ? `↘ 沿大弯道下坡驶入 B1 正常车位层！空位 ${freeCnt}/${UG.bays.length} · 尽头大弯下坡去 B2 专用位`
+      : `↘ 沿大弯道下坡驶入 ${fLbl}！空位 ${freeCnt}/${UG.bays.length} · 尽头为 VVA 专用车位`, '#3cf2ff', 92);
     Voice8.speak(State.ugFloor === 1
-      ? `正在下坡驶入B1正常车位层，当前有${freeCnt}个普通空位，前方尽头可下坡前往B2专用超充层`
-      : `正在下坡驶入B2专用超充层，前方尽头为VVA专用车位`);
+      ? `正在沿弯道下坡驶入B1正常车位层，当前有${freeCnt}个普通空位，前方尽头可下坡前往B2专用超充层`
+      : `正在沿弯道下坡驶入B2专用超充层，前方尽头为VVA专用车位`);
   }
 
   function transitionGarageFloor(targetFloor, via = 'downRamp') {
@@ -1638,29 +1640,31 @@
     State.gear = 'D';
     State.speed = keepSpeed;
     if (nextF === 2) {
-      // Seamless continuous curved ramp handoff from B1 north curve -> B2 south arrival curve!
-      const nz = -30.0, nCx = ugRampCenterX(nz, 2), nTan = ugRampTangent(nz, 2);
+      // Seamless continuous 42° curved ramp handoff from B1 north curve -> B2 south arrival curve!
+      const nz = -36.0, nCx = ugRampCenterX(nz, 2), nTan = ugRampTangent(nz, 2);
       const laneOff = fromPhysicalNorth ? relLane : 2.4;
-      State.gx = nCx + laneOff / Math.max(0.7, Math.cos(nTan));
+      State.gx = nCx + laneOff / Math.max(0.62, Math.cos(nTan));
       State.gz = nz;
       State.gYaw = nTan + (fromPhysicalNorth ? relYaw : 0);
       State.steer = fromPhysicalNorth ? prevSteer * 0.7 : 0;
       State.ugSlopePitch = -UG.rampGrade;
     } else if (via === 'upRamp') {
-      // Seamless continuous curved ramp handoff climbing UP from B2 south curve -> B1 north exit curve!
-      const nz = 102.0, nCx = ugRampCenterX(nz, 1), nTan = ugRampTangent(nz, 1);
+      // Seamless continuous 42° curved ramp handoff climbing UP from B2 south curve -> B1 north exit curve!
+      const nz = 108.0, nCx = ugRampCenterX(nz, 1), nTan = ugRampTangent(nz, 1);
       const laneOff = fromPhysicalSouth ? Math.min(-0.6, Math.max(-3.6, relLane)) : -2.4;
-      State.gx = nCx + laneOff / Math.max(0.7, Math.cos(nTan));
+      State.gx = nCx + laneOff / Math.max(0.62, Math.cos(nTan));
       State.gz = nz;
       State.gYaw = Math.PI + nTan;
       if (State.gYaw > Math.PI) State.gYaw -= Math.PI * 2;
       State.steer = fromPhysicalSouth ? prevSteer * 0.5 : 0;
       State.ugSlopePitch = UG.rampGrade;
     } else {
-      const nz = -28.0, nCx = ugRampCenterX(nz, 1), nTan = ugRampTangent(nz, 1);
-      State.gx = nCx + 2.4 / Math.max(0.7, Math.cos(nTan)); State.gz = nz; State.gYaw = nTan;
+      const nz = -34.0, nCx = ugRampCenterX(nz, 1), nTan = ugRampTangent(nz, 1);
+      State.gx = nCx + 2.4 / Math.max(0.62, Math.cos(nTan)); State.gz = nz; State.gYaw = nTan;
       State.steer = 0; State.ugSlopePitch = -UG.rampGrade;
     }
+    State.ugCamYaw = State.gYaw;
+    State.ugCamPitch = State.ugSlopePitch * 0.56;
     if (State.throttleMode === 'auto') AutoGas.setGear('slow', true);
     if (typeof syncBtns === 'function') syncBtns();
     const freeCnt = countOpenUgBays();
@@ -2107,9 +2111,9 @@
       let yawErr = desiredYaw - State.gYaw;
       while (yawErr > Math.PI) yawErr -= Math.PI * 2;
       while (yawErr < -Math.PI) yawErr += Math.PI * 2;
-      if (Math.abs(yawErr) < 0.72) tgtYawRate += Math.max(-0.95, Math.min(0.95, yawErr * 2.1));
+      if (Math.abs(yawErr) < 0.96) tgtYawRate += Math.max(-1.25, Math.min(1.25, yawErr * 2.55));
     }
-    State.yawRate += (tgtYawRate - State.yawRate) * Math.min(1, dt * 16);
+    State.yawRate += (tgtYawRate - State.yawRate) * Math.min(1, dt * 15);
     State.gYaw += State.yawRate * dt;
     // Wrap gYaw cleanly into [-PI, PI]
     if (State.gYaw > Math.PI) State.gYaw -= Math.PI * 2;
@@ -2120,9 +2124,17 @@
     State.gz += State.speed * cy * dt;
     const onRampPost = (State.gz < UG.minZ) || (State.ugFloor === 1 && State.gz > UG.maxZ);
     const tgtSlopePitch = onRampPost ? (-UG.rampGrade * cy) : 0;
-    State.ugSlopePitch += (tgtSlopePitch - State.ugSlopePitch) * Math.min(1, dt * 8.5);
-    State.roll += (Math.max(-0.08, Math.min(0.08, State.yawRate * State.speed * 0.008)) - State.roll) * Math.min(1, dt * 11);
-    State.pitch += (Math.max(-0.035, Math.min(0.035, netA * 0.0022)) - State.pitch) * Math.min(1, dt * 10);
+    State.ugSlopePitch += (tgtSlopePitch - State.ugSlopePitch) * Math.min(1, dt * 6.5);
+    // Anti-3D-dizziness damped camera heading & pitch (eliminates harsh 1:1 yaw snapping & horizon plunge on 42° curves!)
+    let camYawErr = State.gYaw - State.ugCamYaw;
+    while (camYawErr > Math.PI) camYawErr -= Math.PI * 2;
+    while (camYawErr < -Math.PI) camYawErr += Math.PI * 2;
+    State.ugCamYaw += camYawErr * (1 - Math.exp(-6.2 * dt));
+    if (State.ugCamYaw > Math.PI) State.ugCamYaw -= Math.PI * 2;
+    else if (State.ugCamYaw < -Math.PI) State.ugCamYaw += Math.PI * 2;
+    State.ugCamPitch += (State.ugSlopePitch * 0.54 - State.ugCamPitch) * (1 - Math.exp(-5.0 * dt));
+    State.roll += (Math.max(-0.06, Math.min(0.06, State.yawRate * State.speed * 0.0065)) - State.roll) * Math.min(1, dt * 10);
+    State.pitch += (Math.max(-0.025, Math.min(0.025, netA * 0.0018)) - State.pitch) * Math.min(1, dt * 9);
     State.spoilerLift *= Math.exp(-5 * dt);
     State.brakeHeat = Math.max(0, State.brakeHeat - dt * 0.45);
 
@@ -2195,17 +2207,17 @@
       for (let end = -1; end <= 1; end += 2) {
         const hx = State.gx + csy * hullOff * end;
         const hz = State.gz + ccy * hullOff * end;
-        // 1. Perimeter concrete walls + Curved 34m South Ramp + Curved 34m B1 North Downward Ramp
+        // 1. Perimeter concrete walls + Curved 40m South Ramp + Curved 40m B1 North Downward Ramp (~42° bend!)
         if (hz < UG.minZ + 0.1) {
           const rcx = ugRampCenterX(hz, State.ugFloor), rtan = ugRampTangent(hz, State.ugFloor), rcos = Math.cos(rtan);
-          const halfLim = (UG.rampHalfW - hullR) / Math.max(0.7, rcos);
+          const halfLim = (UG.rampHalfW - hullR) / Math.max(0.62, rcos);
           const dxR = hx - rcx;
           if (dxR < -halfLim) { State.gx += (-halfLim - dxR); rampWallSlide = true; }
           else if (dxR > halfLim) { State.gx -= (dxR - halfLim); rampWallSlide = true; }
           if (hz < UG.rampMinZ + hullR) { State.gz += (UG.rampMinZ + hullR - hz); }
         } else if (isB1Floor && hz > UG.maxZ - 0.1) {
           const rcx = ugRampCenterX(hz, 1), rtan = ugRampTangent(hz, 1), rcos = Math.cos(rtan);
-          const halfLim = (UG.rampHalfW - hullR) / Math.max(0.7, rcos);
+          const halfLim = (UG.rampHalfW - hullR) / Math.max(0.62, rcos);
           const dxR = hx - rcx;
           if (dxR < -halfLim) { State.gx += (-halfLim - dxR); rampWallSlide = true; }
           else if (dxR > halfLim) { State.gx -= (dxR - halfLim); rampWallSlide = true; }
@@ -2298,18 +2310,18 @@
       Audio8.beep([urgent ? 1480 : (med ? 1180 : 960)], urgent ? 0.045 : 0.05, 'sine', urgent ? 0.065 : 0.042);
     }
 
-    // Seamless Curved Ramp Floor & Highway Transitions!
+    // Seamless Curved Ramp Floor & Highway Transitions (40m ~42° sweeping curved ramps!)
     if (State.ugExitCd <= 0) {
       const vNorth = State.speed * Math.cos(State.gYaw);
       // 1. Driving DOWN B1's Curved North Ramp -> Continuous seamless handoff into B2's Curved Arrival Ramp!
-      if (isB1Floor && State.gz > 102.5 && (vNorth > 0.25 || State.gz > 106.0)) {
+      if (isB1Floor && State.gz > 108.0 && (vNorth > 0.25 || State.gz > 111.5)) {
         transitionGarageFloor(2, 'downRamp');
         return;
       }
       // 2. Driving UP the Curved South Ramp:
       //    - On B2: climbs seamlessly back up onto B1's Curved North Ramp!
       //    - On B1: climbs seamlessly out onto the HK Highway!
-      if (State.gz < -30.5 && (vNorth < -0.25 || State.gz < -34.0)) {
+      if (State.gz < -36.5 && (vNorth < -0.25 || State.gz < -40.0)) {
         if (State.ugFloor === 2) transitionGarageFloor(1, 'upRamp');
         else exitUndergroundGarage();
         return;
@@ -4577,20 +4589,20 @@
       g.strokeStyle = '#627494'; g.lineWidth = 1.6;
       g.strokeRect(fx0, fzTop, fx1 - fx0, fzBot - fzTop);
 
-      // Curved 34m South Ramp Tunnel (B1: curved highway ramp; B2: curved inter-floor ramp up to B1)
+      // Curved 40m South Ramp Tunnel (~42° sweeping bend!)
       const drawRadarCurvedRamp = (zA, zB, fl, fillCol, strokeCol, tipCol, labelTxt, labelSide) => {
-        const steps = 8;
+        const steps = 12;
         g.fillStyle = fillCol;
         g.beginPath();
         for (let s = 0; s <= steps; s++) {
           const z = zA + (zB - zA) * (s / steps);
-          const cxR = ugRampCenterX(z, fl), hwR = UG.rampHalfW / Math.max(0.75, Math.cos(ugRampTangent(z, fl)));
+          const cxR = ugRampCenterX(z, fl), hwR = UG.rampHalfW / Math.max(0.62, Math.cos(ugRampTangent(z, fl)));
           const px = (cxR - hwR) * sc, py = -z * sc;
           if (s === 0) g.moveTo(px, py); else g.lineTo(px, py);
         }
         for (let s = steps; s >= 0; s--) {
           const z = zA + (zB - zA) * (s / steps);
-          const cxR = ugRampCenterX(z, fl), hwR = UG.rampHalfW / Math.max(0.75, Math.cos(ugRampTangent(z, fl)));
+          const cxR = ugRampCenterX(z, fl), hwR = UG.rampHalfW / Math.max(0.62, Math.cos(ugRampTangent(z, fl)));
           g.lineTo((cxR + hwR) * sc, -z * sc);
         }
         g.closePath(); g.fill();
@@ -4858,18 +4870,18 @@
   const _UG_F_MD = '900 11px "PingFang SC", "Segoe UI", sans-serif';
   const _UG_F_LG = '900 13px "PingFang SC", "Segoe UI", sans-serif';
 
-  // Fast frustum-culled 3D Curved Concrete Ramp Tunnel renderer (10 smooth segments over 34m + outer-wall curve chevrons!)
+  // Fast frustum-culled 3D Curved Concrete Ramp Tunnel renderer (14 smooth segments over 40m ~42° bend + 5 outer-wall curve chevrons!)
   function drawUgCurvedRamp(g, zStart, zEnd, floor, isNorth, wCfg) {
     const isB1 = (floor === 1), C = UG.ceilY, RW = UG.rampHalfW;
-    const steps = 10, dz = (zEnd - zStart) / steps;
+    const steps = 14, dz = (zEnd - zStart) / steps;
     const camX = Cam.x, camZ = Cam.z, sY = Cam.syaw, cY = Cam.cyaw;
     for (let s = 0; s < steps; s++) {
       const rz0 = zStart + s * dz, rz1 = rz0 + dz;
       const cx0 = ugRampCenterX(rz0, floor), cx1 = ugRampCenterX(rz1, floor);
       const midCz = (((cx0 + cx1) * 0.5 - camX) * sY) + (((rz0 + rz1) * 0.5 - camZ) * cY);
-      if (midCz < -5.5 || midCz > 72.0) continue; // Frustum cull behind camera / far slices!
-      const hw0 = RW / Math.max(0.75, Math.cos(ugRampTangent(rz0, floor)));
-      const hw1 = RW / Math.max(0.75, Math.cos(ugRampTangent(rz1, floor)));
+      if (midCz < -5.5 || midCz > 76.0) continue; // Frustum cull behind camera / far slices!
+      const hw0 = RW / Math.max(0.62, Math.cos(ugRampTangent(rz0, floor)));
+      const hw1 = RW / Math.max(0.62, Math.cos(ugRampTangent(rz1, floor)));
       const lx0 = cx0 - hw0, rx0 = cx0 + hw0, lx1 = cx1 - hw1, rx1 = cx1 + hw1;
       const y0 = ugRampY(rz0, floor), y1 = ugRampY(rz1, floor);
       const c0 = y0 + C - 0.15, c1 = y1 + C - 0.15;
@@ -4892,7 +4904,7 @@
       drawQuad3D(g, rx0, y0, rz0, rx1, y1, rz1, rx1, y1 + 0.92, rz1, rx0, y0 + 0.92, rz0, baseCol);
       drawQuad3D(g, rx0, y0 + 0.92, rz0, rx1, y1 + 0.92, rz1, rx1, y1 + 1.15, rz1, rx0, y0 + 1.15, rz0, sColR);
       // 4. Anti-slip rib + curved double-yellow centerline + directional lane guides
-      if (midCz < 44.0) {
+      if (midCz < 46.0) {
         const ym = (y0 + y1) * 0.5 + 0.025, zm = (rz0 + rz1) * 0.5;
         drawLine3D(g, (lx0 + lx1) * 0.5 + 0.35, ym, zm, (rx0 + rx1) * 0.5 - 0.35, ym, zm, isNorth ? 'rgba(130, 218, 255, 0.24)' : 'rgba(198, 220, 248, 0.22)', 1.3);
         drawLine3D(g, cx0 + hw0 * 0.44, y0 + 0.03, rz0, cx1 + hw1 * 0.44, y1 + 0.03, rz1, isNorth ? 'rgba(60, 242, 255, 0.52)' : 'rgba(120, 232, 255, 0.42)', 1.6);
@@ -4904,12 +4916,12 @@
       if (band) {
         drawQuad3D(g, cx0 - 1.7, c0 - 0.10, rz0 + dz * 0.2, cx0 + 1.7, c0 - 0.10, rz0 + dz * 0.2, cx1 + 1.7, c1 - 0.10, rz1 - dz * 0.2, cx1 - 1.7, c1 - 0.10, rz1 - dz * 0.2, isNorth ? '#bdf4ff' : (isB1 ? '#fff6e0' : '#dcf4ff'));
       }
-      // 6. Authentic Hong Kong Carpark Curved-Ramp Yellow-Black Reflective Chevron Sign on Outer Wall!
-      if ((s === 3 || s === 5 || s === 7) && midCz > 2.0 && midCz < 46.0) {
+      // 6. Authentic Hong Kong Carpark Curved-Ramp Yellow-Black Reflective Chevron Signs on Outer Wall (5 boards!)
+      if ((s === 2 || s === 4 || s === 6 || s === 8 || s === 10) && midCz > 2.0 && midCz < 48.0) {
         const outerOnLeft = isNorth || !isB1; // Outer curve wall faces oncoming drivers
         const wx = outerOnLeft ? ((lx0 + lx1) * 0.5 + 0.18) : ((rx0 + rx1) * 0.5 - 0.18);
         const wy = (y0 + y1) * 0.5 + 2.05, wz = (rz0 + rz1) * 0.5;
-        if (proj3D(wx, wy, wz, t0) && t0[2] < 46) {
+        if (proj3D(wx, wy, wz, t0) && t0[2] < 48) {
           const sc = Cam.fov / t0[2];
           const cw = Math.max(12, Math.min(44, sc * 1.15)), ch = Math.max(8, Math.min(24, sc * 0.62));
           g.fillStyle = '#eab308'; g.fillRect(t0[0] - cw * 0.5, t0[1] - ch * 0.5, cw, ch);
@@ -4925,8 +4937,8 @@
     // Far End Portal Backdrop at zEnd
     const endCx = ugRampCenterX(zEnd, floor);
     const endCz = (endCx - camX) * sY + (zEnd - camZ) * cY;
-    if (endCz > 0.5 && endCz < 72.0) {
-      const endHw = RW / Math.max(0.75, Math.cos(ugRampTangent(zEnd, floor)));
+    if (endCz > 0.5 && endCz < 76.0) {
+      const endHw = RW / Math.max(0.62, Math.cos(ugRampTangent(zEnd, floor)));
       const endY = ugRampY(zEnd, floor);
       const portalCol = isNorth ? '#112a46' : (isB1 ? (wCfg.sky ? wCfg.sky[3] : '#6eb6e8') : '#443524');
       drawQuad3D(g, endCx - endHw, endY, zEnd, endCx + endHw, endY, zEnd, endCx + endHw, endY + C - 0.15, zEnd, endCx - endHw, endY + C - 0.15, zEnd, portalCol);
@@ -4950,38 +4962,43 @@
   function renderUnderground3D(g, pCar, pPal, wCfg) {
     const isCockpit = State.camMode === 2, isHood = State.camMode === 1;
     const isB1 = State.ugFloor === 1;
-    const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 4.0 : 0;
-    const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.6 : 0;
+    // Softened enclosed-tunnel camera shake & bump (anti-3D-dizziness stabilization!)
+    const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 1.8 : 0;
+    const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 1.2 : 0;
     const fovScale = PW < 740 ? Math.max(0.56, PW / 700) : Math.min(1.10, PH / 450);
     const sy = Math.sin(State.gYaw), cy = Math.cos(State.gYaw);
+    const camSy = Math.sin(State.ugCamYaw), camCy = Math.cos(State.ugCamYaw);
     const carY = ugRampY(State.gz, State.ugFloor);
     const slopePitch = State.ugSlopePitch; // <0 downhill nose-down, >0 uphill nose-up!
-    const jBump = State.jointBump;
+    const smoothPitch = State.ugCamPitch;
+    const jBump = State.jointBump * 0.45;
 
     if (isCockpit) {
       Cam.x = State.gx + sy * 0.25 - cy * 0.30; Cam.z = State.gz + cy * 0.25 + sy * 0.30;
-      Cam.y = ugRampY(Cam.z, State.ugFloor) + 1.24 + jBump * 0.7; Cam.yaw = State.gYaw; Cam.pitch = -0.03 + slopePitch * 0.92 - State.pitch * 0.6; Cam.fov = 535 * fovScale;
+      Cam.y = ugRampY(Cam.z, State.ugFloor) + 1.24 + jBump; Cam.yaw = State.gYaw; Cam.pitch = -0.025 + smoothPitch - State.pitch * 0.35; Cam.fov = 535 * fovScale;
     } else if (isHood) {
       Cam.x = State.gx + sy * 1.05; Cam.z = State.gz + cy * 1.05;
-      Cam.y = ugRampY(Cam.z, State.ugFloor) + 1.18 + jBump * 0.7; Cam.yaw = State.gYaw; Cam.pitch = -0.05 + slopePitch * 0.92 - State.pitch * 0.6; Cam.fov = 528 * fovScale;
+      Cam.y = ugRampY(Cam.z, State.ugFloor) + 1.18 + jBump; Cam.yaw = State.gYaw; Cam.pitch = -0.045 + smoothPitch - State.pitch * 0.35; Cam.fov = 528 * fovScale;
     } else {
-      const camBack = 6.6;
+      const camBack = 6.45;
       const maxCamZ = isB1 ? (UG.northRampMaxZ - 0.65) : (UG.maxZ - 0.85);
-      const rawCx = State.gx - sy * camBack;
-      const rawCz = Math.max(UG.rampMinZ + 0.65, Math.min(maxCamZ, State.gz - cy * camBack));
+      const rawCx = State.gx - camSy * camBack;
+      const rawCz = Math.max(UG.rampMinZ + 0.65, Math.min(maxCamZ, State.gz - camCy * camBack));
       const inSouthTun = rawCz < UG.minZ + 0.4;
       const inNorthTun = isB1 && rawCz > UG.maxZ - 0.4;
       if (inSouthTun || inNorthTun) {
         const ctrX = ugRampCenterX(rawCz, State.ugFloor);
-        const limR = (UG.rampHalfW - 0.75) / Math.max(0.75, Math.cos(ugRampTangent(rawCz, State.ugFloor)));
+        const limR = (UG.rampHalfW - 0.72) / Math.max(0.62, Math.cos(ugRampTangent(rawCz, State.ugFloor)));
         Cam.x = Math.max(ctrX - limR, Math.min(ctrX + limR, rawCx));
       } else {
         Cam.x = Math.max(UG.minX + 0.85, Math.min(UG.maxX - 0.85, rawCx));
       }
       Cam.z = rawCz;
-      Cam.y = ugRampY(Cam.z, State.ugFloor) + 2.18 + jBump - State.pitch * 0.35;
-      Cam.yaw = State.gYaw;
-      Cam.pitch = -0.09 + slopePitch * 0.90 - State.pitch * 0.25;
+      Cam.y = (carY * 0.55 + ugRampY(Cam.z, State.ugFloor) * 0.45) + 2.22 + jBump - State.pitch * 0.22;
+      // Smooth look-ahead centering keeps Tesla rock-steady in center of screen on 42° curves (zero 3D dizziness!)
+      const lookX = State.gx + sy * 1.35, lookZ = State.gz + cy * 1.35;
+      Cam.yaw = Math.atan2(lookX - Cam.x, lookZ - Cam.z);
+      Cam.pitch = -0.085 + smoothPitch - State.pitch * 0.16;
       Cam.fov = 496 * fovScale;
     }
     Cam.cx = PW * 0.5 + shakeX;
@@ -5394,9 +5411,9 @@
       return;
     }
     const isCockpit = State.camMode === 2 && State.started, isHood = State.camMode === 1 && State.started;
-    const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 4.2 : 0;
-    const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.8 : 0;
-    const jBump = State.jointBump;
+    const shakeX = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 2.4 : 0;
+    const shakeY = State.shake > 0.05 ? (Math.random() - 0.5) * State.shake * 1.6 : 0;
+    const jBump = State.jointBump * 0.50;
     const isNarrow = (window.innerWidth || 800) <= 780;
     const fovScale = PW < 740 ? Math.max(0.56, PW / 700) : Math.min(1.10, PH / 450);
 
@@ -5404,15 +5421,15 @@
       // 3D Garage Showroom framing: position the live Tesla cleanly on left-center stage on desktop, centered on mobile
       Cam.x = isNarrow ? State.lat : (State.lat + 1.18); Cam.y = 1.86; Cam.z = -6.65; Cam.yaw = isNarrow ? 0 : -0.10; Cam.pitch = -0.044; Cam.fov = 532 * fovScale;
     } else if (isCockpit) {
-      Cam.x = State.lat - 0.30; Cam.y = 1.24 + jBump * 0.65; Cam.z = 0.25; Cam.yaw = State.deltaPsi * 0.90 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.65 - Road.getSlope(State.s) * 0.55; Cam.fov = (540 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0));
+      Cam.x = State.lat - 0.30; Cam.y = 1.24 + jBump; Cam.z = 0.25; Cam.yaw = State.deltaPsi * 0.72 + State.camLookAhead * 0.28; Cam.pitch = -State.pitch * 0.42 - Road.getSlope(State.s) * 0.38; Cam.fov = (540 * fovScale) / (1 + (State.nitroOn ? 0.06 : 0));
     } else if (isHood) {
-      Cam.x = State.lat; Cam.y = 1.18 + jBump * 0.7; Cam.z = 1.10; Cam.yaw = State.deltaPsi * 0.85 + State.camLookAhead * 0.35; Cam.pitch = -State.pitch * 0.70 - Road.getSlope(State.s) * 0.55; Cam.fov = (532 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0));
+      Cam.x = State.lat; Cam.y = 1.18 + jBump; Cam.z = 1.10; Cam.yaw = State.deltaPsi * 0.68 + State.camLookAhead * 0.28; Cam.pitch = -State.pitch * 0.45 - Road.getSlope(State.s) * 0.38; Cam.fov = (532 * fovScale) / (1 + (State.nitroOn ? 0.06 : 0));
     } else {
       const camBack = 7.45 + Math.min(0.85, State.speed * 0.0085);
-      Cam.x = State.lat; Cam.y = 2.00 - State.pitch * 0.45 + jBump; Cam.z = -camBack;
-      Cam.yaw = State.deltaPsi * 0.14 + State.camLookAhead * 0.18;
-      Cam.pitch = -0.045 - State.pitch * 0.30 - Road.getSlope(State.s) * 0.45;
-      Cam.fov = (500 * fovScale) / (1 + (State.nitroOn ? 0.08 : 0) + State.speed * 0.0009);
+      Cam.x = State.lat; Cam.y = 2.00 - State.pitch * 0.26 + jBump; Cam.z = -camBack;
+      Cam.yaw = State.deltaPsi * 0.11 + State.camLookAhead * 0.14;
+      Cam.pitch = -0.045 - State.pitch * 0.18 - Road.getSlope(State.s) * 0.32;
+      Cam.fov = (500 * fovScale) / (1 + (State.nitroOn ? 0.06 : 0) + State.speed * 0.0008);
     }
     Cam.cx = PW * 0.5 + shakeX;
     Cam.cy = PH * (isCockpit ? 0.42 : (isHood ? 0.44 : (!State.started ? 0.44 : (PW < 560 ? 0.45 : 0.418)))) + shakeY;
