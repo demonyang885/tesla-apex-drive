@@ -1,0 +1,253 @@
+{
+  "version": 1,
+  "coordinateSystem": {
+    "origin": "bottom-center (cx, botY) matching drawPhotoTesla in index.html",
+    "x": "±drawW * u (u in [0, 0.5])",
+    "y": "drawH * v (v in [-1.0, 0.0], 0 = tire contact, -1 = top edge)"
+  },
+  "totalCount": 9,
+  "totalWebpBytes": 118570,
+  "totalBase64Bytes": 158108,
+  "vehicles": [
+    {
+      "id": "hk_taxi",
+      "name": "HK Red Urban Taxi · 紅的",
+      "kind": "taxi",
+      "w": 300,
+      "h": 267,
+      "L": 4.69,
+      "W": 1.72,
+      "H": 1.52,
+      "spdMult": 0.98,
+      "prefLanes": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 12550,
+      "webpPath": "assets/vehicles/webp/hk_taxi.webp",
+      "lightSpec": {
+        "uBrk": 0.285,
+        "vBrk": -0.46,
+        "uSig": 0.42,
+        "vSig": -0.46,
+        "chV": -0.628,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "hk_bus",
+      "name": "HK Double-Decker Bus · 九巴雙層巴",
+      "kind": "bus",
+      "w": 240,
+      "h": 398,
+      "L": 12.0,
+      "W": 2.55,
+      "H": 4.38,
+      "spdMult": 0.72,
+      "prefLanes": [
+        2,
+        3
+      ],
+      "bytes": 14660,
+      "webpPath": "assets/vehicles/webp/hk_bus.webp",
+      "lightSpec": {
+        "uBrk": 0.445,
+        "vBrk": -0.245,
+        "uSig": 0.445,
+        "vSig": -0.285,
+        "chV": -0.655,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "hk_minibus",
+      "name": "HK Green Minibus · 專線小巴",
+      "kind": "minibus",
+      "w": 300,
+      "h": 344,
+      "L": 6.99,
+      "W": 2.08,
+      "H": 2.63,
+      "spdMult": 0.9,
+      "prefLanes": [
+        1,
+        2,
+        3
+      ],
+      "bytes": 13844,
+      "webpPath": "assets/vehicles/webp/hk_minibus.webp",
+      "lightSpec": {
+        "uBrk": 0.405,
+        "vBrk": -0.275,
+        "uSig": 0.438,
+        "vSig": -0.28,
+        "chV": -0.925,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "mpv_alphard",
+      "name": "Executive MPV · Alphard",
+      "kind": "mpv",
+      "w": 300,
+      "h": 306,
+      "L": 4.99,
+      "W": 1.85,
+      "H": 1.94,
+      "spdMult": 0.96,
+      "prefLanes": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 13038,
+      "webpPath": "assets/vehicles/webp/mpv_alphard.webp",
+      "lightSpec": {
+        "uBrk": 0.34,
+        "vBrk": -0.585,
+        "uSig": 0.43,
+        "vSig": -0.595,
+        "chV": -0.922,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "luxury_suv",
+      "name": "Performance SUV · Cayenne",
+      "kind": "suv",
+      "w": 300,
+      "h": 245,
+      "L": 4.93,
+      "W": 1.98,
+      "H": 1.69,
+      "spdMult": 1.02,
+      "prefLanes": [
+        0,
+        1
+      ],
+      "bytes": 10306,
+      "webpPath": "assets/vehicles/webp/luxury_suv.webp",
+      "lightSpec": {
+        "uBrk": 0.355,
+        "vBrk": -0.6,
+        "uSig": 0.415,
+        "vSig": -0.6,
+        "chV": -0.9,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "supercar_gt",
+      "name": "Sports GT Supercar · 911 GT",
+      "kind": "supercar",
+      "w": 300,
+      "h": 191,
+      "L": 4.52,
+      "W": 1.9,
+      "H": 1.3,
+      "spdMult": 1.12,
+      "prefLanes": [
+        0,
+        1
+      ],
+      "bytes": 10228,
+      "webpPath": "assets/vehicles/webp/supercar_gt.webp",
+      "lightSpec": {
+        "uBrk": 0.345,
+        "vBrk": -0.585,
+        "uSig": 0.395,
+        "vSig": -0.578,
+        "chV": -0.735,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "box_truck",
+      "name": "Commercial Box Truck · 貨車",
+      "kind": "truck",
+      "w": 240,
+      "h": 342,
+      "L": 6.4,
+      "W": 2.2,
+      "H": 2.95,
+      "spdMult": 0.76,
+      "prefLanes": [
+        2,
+        3
+      ],
+      "bytes": 9318,
+      "webpPath": "assets/vehicles/webp/box_truck.webp",
+      "lightSpec": {
+        "uBrk": 0.365,
+        "vBrk": -0.195,
+        "uSig": 0.425,
+        "vSig": -0.195,
+        "chV": null,
+        "isEmergency": false,
+        "strobeY": null
+      }
+    },
+    {
+      "id": "hk_police",
+      "name": "HK Traffic Police SUV · 交通警",
+      "kind": "police",
+      "w": 300,
+      "h": 272,
+      "L": 4.92,
+      "W": 2.0,
+      "H": 1.82,
+      "spdMult": 1.18,
+      "prefLanes": [
+        0,
+        1
+      ],
+      "bytes": 15452,
+      "webpPath": "assets/vehicles/webp/hk_police.webp",
+      "lightSpec": {
+        "uBrk": 0.36,
+        "vBrk": -0.555,
+        "uSig": 0.42,
+        "vSig": -0.555,
+        "chV": -0.892,
+        "isEmergency": true,
+        "strobeY": -0.968,
+        "strobeU": 0.165
+      }
+    },
+    {
+      "id": "hk_ambulance",
+      "name": "HK FSD Ambulance · 救護車",
+      "kind": "ambulance",
+      "w": 300,
+      "h": 333,
+      "L": 5.93,
+      "W": 2.12,
+      "H": 2.72,
+      "spdMult": 1.14,
+      "prefLanes": [
+        0,
+        1,
+        2
+      ],
+      "bytes": 19174,
+      "webpPath": "assets/vehicles/webp/hk_ambulance.webp",
+      "lightSpec": {
+        "uBrk": 0.448,
+        "vBrk": -0.35,
+        "uSig": 0.448,
+        "vSig": -0.405,
+        "chV": null,
+        "isEmergency": true,
+        "strobeY": -0.968,
+        "strobeU": 0.145
+      }
+    }
+  ]
+}

@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TESLA APEX DRIVE — HK Vehicle Sprite Manager</title>
+  <style>
+    :root {
+      --bg: #0d131f;
+      --panel: #151e2e;
+      --border: #26354d;
+      --text: #e6eefc;
+      --muted: #8ea3c4;
+      --accent: #38bdf8;
+      --red: #ff3b4e;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 24px;
+      min-height: 100vh;
+    }
+    header {
+      max-width: 1380px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 18px 22px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+    h1 { font-size: 20px; font-weight: 700; letter-spacing: 0.4px; }
+    .subtitle { font-size: 13px; color: var(--muted); margin-top: 4px; }
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .pill {
+      background: #1d2a40;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 12px;
+      font-size: 12px;
+      color: #cfe0ff;
+      font-weight: 600;
+    }
+    .controls {
+      max-width: 1380px;
+      margin: 0 auto 20px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      padding: 12px 16px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    .ctrl-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding-right: 12px;
+      border-right: 1px solid var(--border);
+    }
+    .ctrl-group:last-child { border-right: none; padding-right: 0; }
+    .ctrl-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.8px; color: var(--muted); margin-right: 4px; }
+    button {
+      background: #1d293d;
+      color: var(--text);
+      border: 1px solid #304463;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
+    }
+    button:hover { background: #263651; border-color: #4b6a96; }
+    button.active { background: #0284c7; border-color: #38bdf8; color: #ffffff; }
+    button.active-red { background: #dc2626; border-color: #f87171; color: #ffffff; }
+    button.active-amber { background: #d97706; border-color: #fbbf24; color: #ffffff; }
+
+    .grid {
+      max-width: 1380px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(410px, 1fr));
+      gap: 18px;
+    }
+    .card {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .card-head {
+      padding: 12px 16px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+    }
+    .card-title { font-size: 15px; font-weight: 700; }
+    .card-id { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 12px; color: var(--accent); margin-top: 2px; }
+    .badge {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: #1f304a;
+      color: #a9c7f5;
+      border: 1px solid #314a70;
+    }
+    .badge.emergency { background: #3b1726; color: #fda4af; border-color: #be123c; }
+    .stage-wrap {
+      position: relative;
+      height: 290px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    canvas.stage { width: 100%; height: 100%; display: block; }
+    .meta {
+      padding: 12px 16px 14px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      font-size: 12px;
+    }
+    .kv { background: #101827; border: 1px solid #1e2c44; border-radius: 8px; padding: 6px 8px; }
+    .kv .k { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; }
+    .kv .v { font-size: 12px; font-weight: 600; margin-top: 2px; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .light-bar {
+      padding: 8px 16px 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #93b4e0;
+      background: #111928;
+      border-top: 1px solid #1d2a40;
+      word-break: break-all;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>TESLA APEX DRIVE — Hong Kong Vehicle Sprite Library</h1>
+      <div class="subtitle">Self-contained transparent WebP rear-view sprites · Calibrated to <code>drawPhotoTesla()</code> light coordinates</div>
+    </div>
+    <div class="stats" id="statsBar">
+      <span class="pill">9 HK Fleet Vehicles</span>
+      <span class="pill" id="statWebp">WebP: -- KB</span>
+      <span class="pill" id="statB64">Base64: -- KB</span>
+    </div>
+  </header>
+
+  <div class="controls">
+    <div class="ctrl-group">
+      <span class="ctrl-label">Surface</span>
+      <button class="bg-btn active" data-bg="dark">Dark Asphalt</button>
+      <button class="bg-btn" data-bg="night">Wet Night</button>
+      <button class="bg-btn" data-bg="light">Light Asphalt</button>
+      <button class="bg-btn" data-bg="checker">Alpha Check</button>
+    </div>
+    <div class="ctrl-group">
+      <span class="ctrl-label">Live Lights</span>
+      <button id="btnBrake" class="active-red">Brake + CHMSL</button>
+      <button id="btnSig" class="active-amber">Turn Signals</button>
+      <button id="btnStrobe" class="active">Emergency Strobes</button>
+      <button id="btnReticle">Calibration Guides</button>
+    </div>
+  </div>
+
+  <main class="grid" id="grid"></main>
+
+  <script>
+    const FALLBACK_MANIFEST = {
+      vehicles: [
+        { id: "hk_taxi", name: "HK Red Urban Taxi · 紅的", kind: "taxi", w: 300, h: 267, L: 4.69, W: 1.72, H: 1.52, spdMult: 0.98, prefLanes: [0, 1, 2], bytes: 12550, lightSpec: { uBrk: 0.285, vBrk: -0.460, uSig: 0.420, vSig: -0.460, chV: -0.628, isEmergency: false, strobeY: null } },
+        { id: "hk_bus", name: "HK Double-Decker Bus · 九巴雙層巴", kind: "bus", w: 240, h: 398, L: 12.0, W: 2.55, H: 4.38, spdMult: 0.72, prefLanes: [2, 3], bytes: 14660, lightSpec: { uBrk: 0.445, vBrk: -0.245, uSig: 0.445, vSig: -0.285, chV: -0.655, isEmergency: false, strobeY: null } },
+        { id: "hk_minibus", name: "HK Green Minibus · 專線小巴", kind: "minibus", w: 300, h: 344, L: 6.99, W: 2.08, H: 2.63, spdMult: 0.9, prefLanes: [1, 2, 3], bytes: 13844, lightSpec: { uBrk: 0.405, vBrk: -0.275, uSig: 0.438, vSig: -0.280, chV: -0.925, isEmergency: false, strobeY: null } },
+        { id: "mpv_alphard", name: "Executive MPV · Alphard", kind: "mpv", w: 300, h: 306, L: 4.99, W: 1.85, H: 1.94, spdMult: 0.96, prefLanes: [0, 1, 2], bytes: 13038, lightSpec: { uBrk: 0.340, vBrk: -0.585, uSig: 0.430, vSig: -0.595, chV: -0.922, isEmergency: false, strobeY: null } },
+        { id: "luxury_suv", name: "Performance SUV · Cayenne", kind: "suv", w: 300, h: 245, L: 4.93, W: 1.98, H: 1.69, spdMult: 1.02, prefLanes: [0, 1], bytes: 10306, lightSpec: { uBrk: 0.355, vBrk: -0.600, uSig: 0.415, vSig: -0.600, chV: -0.900, isEmergency: false, strobeY: null } },
+        { id: "supercar_gt", name: "Sports GT Supercar · 911 GT", kind: "supercar", w: 300, h: 191, L: 4.52, W: 1.9, H: 1.3, spdMult: 1.12, prefLanes: [0, 1], bytes: 10228, lightSpec: { uBrk: 0.345, vBrk: -0.585, uSig: 0.395, vSig: -0.578, chV: -0.735, isEmergency: false, strobeY: null } },
+        { id: "box_truck", name: "Commercial Box Truck · 貨車", kind: "truck", w: 240, h: 342, L: 6.4, W: 2.2, H: 2.95, spdMult: 0.76, prefLanes: [2, 3], bytes: 9318, lightSpec: { uBrk: 0.365, vBrk: -0.195, uSig: 0.425, vSig: -0.195, chV: null, isEmergency: false, strobeY: null } },
+        { id: "hk_police", name: "HK Traffic Police SUV · 交通警", kind: "police", w: 300, h: 272, L: 4.92, W: 2.0, H: 1.82, spdMult: 1.18, prefLanes: [0, 1], bytes: 15452, lightSpec: { uBrk: 0.360, vBrk: -0.555, uSig: 0.420, vSig: -0.555, chV: -0.892, isEmergency: true, strobeY: -0.968, strobeU: 0.165 } },
+        { id: "hk_ambulance", name: "HK FSD Ambulance · 救護車", kind: "ambulance", w: 300, h: 333, L: 5.93, W: 2.12, H: 2.72, spdMult: 1.14, prefLanes: [0, 1, 2], bytes: 19174, lightSpec: { uBrk: 0.448, vBrk: -0.350, uSig: 0.448, vSig: -0.405, chV: null, isEmergency: true, strobeY: -0.968, strobeU: 0.145 } }
+      ]
+    };
+
+    const ui = { bg: 'dark', brake: true, sig: true, strobe: true, reticle: false };
+    const cards = [];
+
+    function makeGlowSprite(r, g, b) {
+      const c = document.createElement('canvas');
+      c.width = c.height = 128;
+      const ctx = c.getContext('2d');
+      const grad = ctx.createRadialGradient(64, 64, 2, 64, 64, 62);
+      grad.addColorStop(0, `rgba(255,255,255,0.95)`);
+      grad.addColorStop(0.22, `rgba(${r},${g},${b},0.85)`);
+      grad.addColorStop(0.6, `rgba(${r},${g},${b},0.28)`);
+      grad.addColorStop(1, `rgba(${r},${g},${b},0)`);
+      ctx.fillStyle = grad;
+      ctx.fillRect(0, 0, 128, 128);
+      return c;
+    }
+
+    const Glow = {
+      red: makeGlowSprite(255, 36, 52),
+      amber: makeGlowSprite(255, 178, 24),
+      blue: makeGlowSprite(36, 148, 255)
+    };
+
+    function drawBackground(ctx, w, h) {
+      if (ui.bg === 'checker') {
+        const sz = 16;
+        for (let y = 0; y < h; y += sz) {
+          for (let x = 0; x < w; x += sz) {
+            ctx.fillStyle = ((x / sz + y / sz) & 1) ? '#2b3547' : '#3a465c';
+            ctx.fillRect(x, y, sz, sz);
+          }
+        }
+        return;
+      }
+      if (ui.bg === 'light') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#dde5ef');
+        g.addColorStop(0.78, '#c5d1e0');
+        g.addColorStop(1, '#98a7bc');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else if (ui.bg === 'night') {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#070b14');
+        g.addColorStop(0.78, '#0c1322');
+        g.addColorStop(1, '#121c30');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      } else {
+        const g = ctx.createLinearGradient(0, 0, 0, h);
+        g.addColorStop(0, '#18202e');
+        g.addColorStop(0.78, '#1c2432');
+        g.addColorStop(1, '#253145');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+      }
+      // Subtle highway lane horizon line
+      const groundY = h - 32;
+      ctx.strokeStyle = ui.bg === 'light' ? 'rgba(30,41,59,0.28)' : 'rgba(148,176,214,0.22)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.moveTo(16, groundY);
+      ctx.lineTo(w - 16, groundY);
+      ctx.stroke();
+    }
+
+    function renderAll(now) {
+      const t = now * 0.001;
+      const sigPulse = Math.sin(t * 7.5) > -0.15 ? 1 : 0;
+      const strobePhase = Math.floor(t * 10) % 2;
+
+      for (const item of cards) {
+        const { canvas, img, spec } = item;
+        const ctx = canvas.getContext('2d');
+        const w = canvas.width, h = canvas.height;
+        ctx.clearRect(0, 0, w, h);
+        drawBackground(ctx, w, h);
+        if (!img.complete || !img.naturalWidth) continue;
+
+        const maxW = w - 64;
+        const maxH = h - 60;
+        const scale = Math.min(maxW / img.naturalWidth, maxH / img.naturalHeight);
+        const drawW = img.naturalWidth * scale;
+        const drawH = img.naturalHeight * scale;
+        const cx = w * 0.5;
+        const botY = h - 32;
+        const ls = spec.lightSpec;
+
+        // Ground contact shadow
+        ctx.fillStyle = ui.bg === 'light' ? 'rgba(15,23,42,0.28)' : 'rgba(0,0,0,0.62)';
+        ctx.beginPath();
+        ctx.ellipse(cx, botY + 1, drawW * 0.48, Math.max(6, drawH * 0.055), 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Brake asphalt reflection
+        if (ui.brake && ui.bg !== 'checker') {
+          ctx.save();
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = ui.bg === 'night' ? 0.58 : 0.28;
+          ctx.drawImage(Glow.red, cx - drawW * 0.6, botY - 12, drawW * 1.2, 34);
+          ctx.restore();
+        }
+
+        // Draw sprite anchored at bottom-center (cx, botY) matching drawPhotoTesla()
+        ctx.save();
+        ctx.translate(cx, botY);
+        ctx.drawImage(img, -drawW * 0.5, -drawH, drawW, drawH);
+
+        // Brake light flare + CHMSL
+        if (ui.brake) {
+          const br = drawW * 0.16;
+          const by = drawH * ls.vBrk;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.88;
+          ctx.drawImage(Glow.red, -drawW * ls.uBrk - br, by - br * 0.72, br * 2, br * 1.44);
+          ctx.drawImage(Glow.red,  drawW * ls.uBrk - br, by - br * 0.72, br * 2, br * 1.44);
+          if (ls.chV != null) {
+            const chy = drawH * ls.chV;
+            ctx.strokeStyle = '#ff384c';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-drawW * 0.11, chy);
+            ctx.lineTo(drawW * 0.11, chy);
+            ctx.stroke();
+            ctx.drawImage(Glow.red, -drawW * 0.20, chy - 10, drawW * 0.40, 20);
+          }
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+        }
+
+        // Amber turn signals
+        if (ui.sig && sigPulse) {
+          const sr = drawW * 0.13;
+          const sy = drawH * ls.vSig;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = 0.92;
+          ctx.drawImage(Glow.amber, -drawW * ls.uSig - sr, sy - sr * 0.75, sr * 2, sr * 1.5);
+          ctx.drawImage(Glow.amber,  drawW * ls.uSig - sr, sy - sr * 0.75, sr * 2, sr * 1.5);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+        }
+
+        // Emergency roof strobe bar
+        if (ui.strobe && ls.isEmergency && ls.strobeY != null) {
+          const sty = drawH * ls.strobeY;
+          const su = ls.strobeU || 0.16;
+          const lr = drawW * 0.22;
+          ctx.globalCompositeOperation = 'lighter';
+          ctx.globalAlpha = strobePhase === 0 ? 0.96 : 0.35;
+          ctx.drawImage(Glow.red, -drawW * su - lr, sty - lr * 0.7, lr * 2, lr * 1.4);
+          ctx.globalAlpha = strobePhase === 1 ? 0.96 : 0.35;
+          ctx.drawImage(Glow.blue, drawW * su - lr, sty - lr * 0.7, lr * 2, lr * 1.4);
+          ctx.globalCompositeOperation = 'source-over';
+          ctx.globalAlpha = 1;
+        }
+
+        // Calibration coordinate guides
+        if (ui.reticle) {
+          ctx.strokeStyle = 'rgba(56,189,248,0.65)';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(-drawW * 0.5, -drawH, drawW, drawH);
+          // Brake markers
+          ctx.strokeStyle = '#ff3b4e';
+          for (const side of [-1, 1]) {
+            ctx.beginPath();
+            ctx.arc(side * drawW * ls.uBrk, drawH * ls.vBrk, 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+          // Signal markers
+          ctx.strokeStyle = '#fbbf24';
+          for (const side of [-1, 1]) {
+            ctx.strokeRect(side * drawW * ls.uSig - 4, drawH * ls.vSig - 4, 8, 8);
+          }
+        }
+        ctx.restore();
+      }
+      requestAnimationFrame(renderAll);
+    }
+
+    async function init() {
+      let manifest = FALLBACK_MANIFEST;
+      let b64Map = null;
+      try {
+        const res = await fetch('./manifest.json');
+        if (res.ok) manifest = await res.json();
+      } catch (_) {}
+      try {
+        const res = await fetch('./ai-vehicles-b64.json');
+        if (res.ok) b64Map = await res.json();
+      } catch (_) {}
+
+      const totalWebp = manifest.totalWebpBytes || manifest.vehicles.reduce((s, v) => s + v.bytes, 0);
+      const totalB64 = manifest.totalBase64Bytes || Math.ceil(totalWebp * 4 / 3);
+      document.getElementById('statWebp').textContent = `WebP: ${(totalWebp / 1024).toFixed(1)} KB`;
+      document.getElementById('statB64').textContent = `Base64: ${(totalB64 / 1024).toFixed(1)} KB`;
+
+      const grid = document.getElementById('grid');
+      for (const v of manifest.vehicles) {
+        const card = document.createElement('section');
+        card.className = 'card';
+        const isEm = !!v.lightSpec.isEmergency;
+        card.innerHTML = `
+          <div class="card-head">
+            <div>
+              <div class="card-title">${v.name}</div>
+              <div class="card-id">${v.id} · ${v.w}×${v.h}px</div>
+            </div>
+            <span class="badge ${isEm ? 'emergency' : ''}">${isEm ? 'EMERGENCY · ' : ''}${v.kind}</span>
+          </div>
+          <div class="stage-wrap"><canvas class="stage" width="420" height="290"></canvas></div>
+          <div class="meta">
+            <div class="kv"><div class="k">WebP Size</div><div class="v">${(v.bytes / 1024).toFixed(1)} KB</div></div>
+            <div class="kv"><div class="k">Dimensions</div><div class="v">${v.L}×${v.W}×${v.H}m</div></div>
+            <div class="kv"><div class="k">Speed / Lanes</div><div class="v">${v.spdMult}x · [${v.prefLanes.join(',')}]</div></div>
+          </div>
+          <div class="light-bar">lightSpec: ${JSON.stringify(v.lightSpec)}</div>
+        `;
+        grid.appendChild(card);
+
+        const img = new Image();
+        img.src = b64Map && b64Map[v.id]
+          ? 'data:image/webp;base64,' + b64Map[v.id]
+          : `./webp/${v.id}.webp`;
+        cards.push({ canvas: card.querySelector('canvas'), img, spec: v });
+      }
+      requestAnimationFrame(renderAll);
+    }
+
+    document.querySelectorAll('.bg-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.bg-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        ui.bg = btn.dataset.bg;
+      });
+    });
+    document.getElementById('btnBrake').addEventListener('click', e => {
+      ui.brake = !ui.brake;
+      e.target.classList.toggle('active-red', ui.brake);
+    });
+    document.getElementById('btnSig').addEventListener('click', e => {
+      ui.sig = !ui.sig;
+      e.target.classList.toggle('active-amber', ui.sig);
+    });
+    document.getElementById('btnStrobe').addEventListener('click', e => {
+      ui.strobe = !ui.strobe;
+      e.target.classList.toggle('active', ui.strobe);
+    });
+    document.getElementById('btnReticle').addEventListener('click', e => {
+      ui.reticle = !ui.reticle;
+      e.target.classList.toggle('active', ui.reticle);
+    });
+
+    init();
+  </script>
+</body>
+</html>
