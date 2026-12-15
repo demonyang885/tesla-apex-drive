@@ -38,6 +38,7 @@ check('v2.1 ALPR boom gate, speed bumps, roving AI cars, B1/B2 switch & S-grade 
 check('v2.2 physical multi-level ramps (Highway<->B1 normal bays<->B2 exclusive VVA superchargers) present', html.includes('northRampMaxZ') && html.includes('transitionGarageFloor') && html.includes('ugSlopePitch') && html.includes('下坡进 B1 车库'));
 check('v2.3 curved zero-stutter ramps, pre-allocated floor pools & smooth optical veil present', html.includes('ugRampCenterX') && html.includes('UG_FLOORS') && html.includes('ugTransAlpha') && html.includes('_hwAiOpts'));
 check('v2.4 9 studio-photo HK AI traffic vehicles embedded & wired (matching Tesla sprite architecture)', html.includes('drawPhotoAIVehicle') && html.includes('AI_PHOTO_B64') && ['hk_taxi', 'hk_bus', 'hk_minibus', 'mpv_alphard', 'luxury_suv', 'supercar_gt', 'box_truck', 'hk_police', 'hk_ambulance'].every(id => html.includes(`"${id}": "`)));
+check('v2.5 3D volumetric dual-plane side-profile sprites & perspective strip mapper present', html.includes('drawPhotoStripWall') && html.includes('AI_SIDE_PHOTO_B64') && html.includes('AI_SIDE_PHOTO_SPRITES') && html.indexOf('AI_SIDE_PHOTO_B64 = {') !== -1 && (html.match(/"hk_bus": "/g) || []).length >= 2);
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
