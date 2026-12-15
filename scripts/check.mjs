@@ -34,6 +34,7 @@ check('HK speed camera flash & Traffic Police pursuit present', html.includes('s
 check('Per-lane HK speed limits & gantry signs present', html.includes('getLaneSpeedLimit') && html.includes('slLane'));
 check('v1.9 responsive HUD stack, sticky launch & idle paint baking present', html.includes('leftHudStack') && html.includes('arcade-foot') && html.includes('ensureTeslaPaint') && html.includes('scheduleIdleBake'));
 check('B2 Underground Parking Garage 3D renderer & multi-bay free-roam present', html.includes('initUndergroundGarage') && html.includes('enterUndergroundGarage') && html.includes('updateUndergroundPhysics') && html.includes('renderUnderground3D'));
+check('v2.1 ALPR boom gate, speed bumps, roving AI cars, B1/B2 switch & S-grade parking present', html.includes('drawUgBoomGate3D') && html.includes('switchUndergroundFloor') && html.includes('speedBumps') && html.includes('roamers') && html.includes('parkS'));
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
