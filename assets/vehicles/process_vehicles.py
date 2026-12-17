@@ -45,10 +45,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 0.98,
         "prefLanes": [0, 1, 2],
         "roofCol": "#cfd8e3",
+        "frontCol": "#b81828",
         "roofZ0": -0.24,
         "roofZ1": 0.16,
         "roofWFrac": 0.72,
         "roofHFrac": 0.90,
+        "sideTrim": 0.95,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.285,
             "vBrk": -0.460,
@@ -75,10 +79,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 0.72,
         "prefLanes": [2, 3],
         "roofCol": "#b91c1c",
+        "frontCol": "#991b1b",
         "roofZ0": -0.48,
         "roofZ1": 0.48,
         "roofWFrac": 0.90,
         "roofHFrac": 0.98,
+        "sideTrim": 0.95,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.445,
             "vBrk": -0.245,
@@ -105,10 +113,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 0.90,
         "prefLanes": [1, 2, 3],
         "roofCol": "#15803d",
+        "frontCol": "#e5e7eb",
         "roofZ0": -0.45,
         "roofZ1": 0.40,
         "roofWFrac": 0.84,
         "roofHFrac": 0.97,
+        "sideTrim": 0.93,
+        "sideHScale": 1.03,
+        "sideYOff": 0.025,
         "lightSpec": {
             "uBrk": 0.405,
             "vBrk": -0.275,
@@ -135,10 +147,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 0.96,
         "prefLanes": [0, 1, 2],
         "roofCol": "#1e2430",
+        "frontCol": "#141923",
         "roofZ0": -0.42,
         "roofZ1": 0.28,
         "roofWFrac": 0.80,
         "roofHFrac": 0.96,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.340,
             "vBrk": -0.585,
@@ -164,10 +180,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 1.02,
         "prefLanes": [0, 1],
         "roofCol": "#243c60",
+        "frontCol": "#1e3a5f",
         "roofZ0": -0.34,
         "roofZ1": 0.18,
         "roofWFrac": 0.72,
         "roofHFrac": 0.95,
+        "sideTrim": 0.92,
+        "sideHScale": 0.98,
+        "sideYOff": 0.015,
         "lightSpec": {
             "uBrk": 0.355,
             "vBrk": -0.600,
@@ -193,10 +213,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 1.12,
         "prefLanes": [0, 1],
         "roofCol": "#d9a416",
+        "frontCol": "#ca9a12",
         "roofZ0": -0.22,
         "roofZ1": 0.14,
         "roofWFrac": 0.62,
         "roofHFrac": 0.95,
+        "sideTrim": 0.93,
+        "sideHScale": 0.99,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.345,
             "vBrk": -0.585,
@@ -222,10 +246,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 0.76,
         "prefLanes": [2, 3],
         "roofCol": "#e2e8f0",
+        "frontCol": "#f1f5f9",
         "roofZ0": -0.48,
         "roofZ1": 0.24,
         "roofWFrac": 0.92,
         "roofHFrac": 0.98,
+        "sideTrim": 0.94,
+        "sideHScale": 0.96,
+        "sideYOff": 0.045,
         "lightSpec": {
             "uBrk": 0.365,
             "vBrk": -0.195,
@@ -251,10 +279,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 1.18,
         "prefLanes": [0, 1],
         "roofCol": "#e5ebf2",
+        "frontCol": "#f1f5f9",
         "roofZ0": -0.34,
         "roofZ1": 0.18,
         "roofWFrac": 0.72,
         "roofHFrac": 0.89,
+        "sideTrim": 0.93,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.360,
             "vBrk": -0.555,
@@ -282,10 +314,14 @@ VEHICLES: list[dict[str, Any]] = [
         "spdMult": 1.14,
         "prefLanes": [0, 1, 2],
         "roofCol": "#f1f5f9",
+        "frontCol": "#f8fafc",
         "roofZ0": -0.47,
         "roofZ1": 0.26,
         "roofWFrac": 0.88,
         "roofHFrac": 0.93,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
         "lightSpec": {
             "uBrk": 0.448,
             "vBrk": -0.350,
@@ -297,6 +333,218 @@ VEHICLES: list[dict[str, Any]] = [
             "strobeU": 0.145,
         },
         "window_box": (0.24, 0.14, 0.76, 0.42),
+    },
+    # --- v3 Expansion: +6 Iconic HK Vehicles (IDs 10-15) ---
+    {
+        "id": "hk_green_taxi",
+        "name": "HK Green NT Taxi · 新界綠的",
+        "kind": "taxi",
+        "key": "magenta",
+        "side_key": "magenta",
+        "target_w": 300,
+        "side_target_w": 360,
+        "L": 4.69,
+        "W": 1.78,
+        "H": 1.52,
+        "spdMult": 0.99,
+        "prefLanes": [0, 1, 2],
+        "roofCol": "#cfd8e3",
+        "frontCol": "#167c42",
+        "roofZ0": -0.24,
+        "roofZ1": 0.16,
+        "roofWFrac": 0.72,
+        "roofHFrac": 0.90,
+        "sideTrim": 0.95,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.285,
+            "vBrk": -0.460,
+            "uSig": 0.420,
+            "vSig": -0.460,
+            "chV": -0.628,
+            "isEmergency": False,
+            "strobeY": None,
+        },
+        "window_box": (0.20, 0.14, 0.80, 0.37),
+        "side_window_box": (0.26, 0.14, 0.76, 0.44),
+    },
+    {
+        "id": "citybus_yellow",
+        "name": "HK Citybus Double-Decker · 城巴 969",
+        "kind": "bus",
+        "key": "green",
+        "side_key": "green",
+        "target_w": 240,
+        "side_target_w": 420,
+        "L": 10.60,
+        "W": 2.50,
+        "H": 4.25,
+        "spdMult": 0.74,
+        "prefLanes": [2, 3],
+        "roofCol": "#d99f0b",
+        "frontCol": "#ca8a04",
+        "roofZ0": -0.48,
+        "roofZ1": 0.48,
+        "roofWFrac": 0.90,
+        "roofHFrac": 0.98,
+        "sideTrim": 0.95,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.445,
+            "vBrk": -0.245,
+            "uSig": 0.445,
+            "vSig": -0.285,
+            "chV": -0.655,
+            "isEmergency": False,
+            "strobeY": None,
+        },
+        "window_box": (0.15, 0.10, 0.85, 0.32),
+        "side_window_box": (0.04, 0.08, 0.95, 0.74),
+    },
+    {
+        "id": "hk_van",
+        "name": "HK Commercial Cargo Van · 香港貨Van",
+        "kind": "van",
+        "key": "green",
+        "side_key": "green",
+        "target_w": 280,
+        "side_target_w": 360,
+        "L": 5.26,
+        "W": 1.95,
+        "H": 2.28,
+        "spdMult": 0.92,
+        "prefLanes": [1, 2, 3],
+        "roofCol": "#cbd5e1",
+        "frontCol": "#cbd5e1",
+        "roofZ0": -0.44,
+        "roofZ1": 0.34,
+        "roofWFrac": 0.84,
+        "roofHFrac": 0.96,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.445,
+            "vBrk": -0.440,
+            "uSig": 0.445,
+            "vSig": -0.365,
+            "chV": -0.868,
+            "isEmergency": False,
+            "strobeY": None,
+        },
+        "window_box": (0.12, 0.17, 0.88, 0.48),
+        "side_window_box": (0.08, 0.18, 0.64, 0.52),
+        "seed_enclosed_green": True,
+        "side_seed_enclosed_green": True,
+    },
+    {
+        "id": "ev_hatch",
+        "name": "Modern Urban EV Hatchback · 電動掀背車",
+        "kind": "hatchback",
+        "key": "magenta",
+        "side_key": "magenta",
+        "target_w": 300,
+        "side_target_w": 360,
+        "L": 4.35,
+        "W": 1.84,
+        "H": 1.54,
+        "spdMult": 1.01,
+        "prefLanes": [0, 1, 2],
+        "roofCol": "#1e293b",
+        "frontCol": "#38bdf8",
+        "roofZ0": -0.32,
+        "roofZ1": 0.20,
+        "roofWFrac": 0.74,
+        "roofHFrac": 0.94,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.365,
+            "vBrk": -0.635,
+            "uSig": 0.420,
+            "vSig": -0.635,
+            "chV": -0.922,
+            "isEmergency": False,
+            "strobeY": None,
+        },
+        "window_box": (0.16, 0.10, 0.84, 0.34),
+        "side_window_box": (0.26, 0.08, 0.86, 0.40),
+    },
+    {
+        "id": "jdm_coupe",
+        "name": "HK Midnight JDM Sports Coupe · JDM 跑車",
+        "kind": "coupe",
+        "key": "green",
+        "side_key": "green",
+        "target_w": 300,
+        "side_target_w": 360,
+        "L": 4.60,
+        "W": 1.86,
+        "H": 1.36,
+        "spdMult": 1.15,
+        "prefLanes": [0, 1],
+        "roofCol": "#1e40af",
+        "frontCol": "#1d4ed8",
+        "roofZ0": -0.24,
+        "roofZ1": 0.14,
+        "roofWFrac": 0.66,
+        "roofHFrac": 0.94,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.395,
+            "vBrk": -0.585,
+            "uSig": 0.275,
+            "vSig": -0.578,
+            "chV": -0.690,
+            "isEmergency": False,
+            "strobeY": None,
+        },
+        "window_box": (0.22, 0.05, 0.78, 0.36),
+        "side_window_box": (0.36, 0.08, 0.72, 0.42),
+        "seed_enclosed_green": True,
+        "side_seed_enclosed_green": True,
+    },
+    {
+        "id": "hk_fire_truck",
+        "name": "HK FSD Fire Engine · 香港消防車",
+        "kind": "firetruck",
+        "key": "green",
+        "side_key": "green",
+        "target_w": 240,
+        "side_target_w": 360,
+        "L": 7.80,
+        "W": 2.40,
+        "H": 3.35,
+        "spdMult": 1.10,
+        "prefLanes": [0, 1, 2],
+        "roofCol": "#b91c1c",
+        "frontCol": "#dc2626",
+        "roofZ0": -0.47,
+        "roofZ1": 0.42,
+        "roofWFrac": 0.90,
+        "roofHFrac": 0.94,
+        "sideTrim": 0.94,
+        "sideHScale": 1.00,
+        "sideYOff": 0.00,
+        "lightSpec": {
+            "uBrk": 0.452,
+            "vBrk": -0.315,
+            "uSig": 0.452,
+            "vSig": -0.382,
+            "chV": None,
+            "isEmergency": True,
+            "strobeY": -0.905,
+            "strobeU": 0.365,
+        },
+        "window_box": None,
+        "side_window_box": (0.02, 0.22, 0.43, 0.56),
+        "seed_enclosed_green": True,
+        "side_seed_enclosed_green": True,
     },
 ]
 
@@ -547,8 +795,9 @@ def build_contact_sheet(
     out_path: Path,
     draw_light_markers: bool = False,
 ) -> None:
-    """Render a 3x3 dark-asphalt (#1c2432) rear-view studio inspection sheet."""
-    cols, rows = 3, 3
+    """Render a 5x3 dark-asphalt (#1c2432) rear-view studio inspection sheet."""
+    cols = 5
+    rows = (len(processed) + cols - 1) // cols
     cell_w, cell_h = 380, 360
     pad = 20
     header_h = 54
@@ -558,7 +807,7 @@ def build_contact_sheet(
     sheet = Image.new("RGB", (sheet_w, sheet_h), (18, 24, 34))
     draw = ImageDraw.Draw(sheet)
 
-    title = "TESLA APEX DRIVE - 9 HK Vehicle Sprites (Dark Asphalt Cutout QA)"
+    title = f"TESLA APEX DRIVE - {len(processed)} HK Vehicle Sprites (Dark Asphalt Cutout QA)"
     if draw_light_markers:
         title += " + Calibrated lightSpec Overlay"
     draw.text((pad, 16), title, fill=(226, 238, 252))
@@ -627,8 +876,9 @@ def build_side_contact_sheet(
     processed_side: list[tuple[dict[str, Any], Image.Image, int, str]],
     out_path: Path,
 ) -> None:
-    """Render a 3x3 dark-asphalt (#1b2230) side-profile inspection sheet (all facing LEFT)."""
-    cols, rows = 3, 3
+    """Render a 3x5 dark-asphalt (#1b2230) side-profile inspection sheet (all facing LEFT)."""
+    cols = 3
+    rows = (len(processed_side) + cols - 1) // cols
     cell_w, cell_h = 460, 265
     pad = 18
     header_h = 54
@@ -639,7 +889,7 @@ def build_side_contact_sheet(
     draw = ImageDraw.Draw(sheet)
     draw.text(
         (pad, 16),
-        "TESLA APEX DRIVE - 9 HK Vehicle LEFT-SIDE Profiles (Facing LEFT, Dark Asphalt #1b2230 QA)",
+        f"TESLA APEX DRIVE - {len(processed_side)} HK Vehicle LEFT-SIDE Profiles (Facing LEFT, Dark Asphalt #1b2230 QA)",
         fill=(226, 238, 252),
     )
 
@@ -679,7 +929,7 @@ def build_side_contact_sheet(
         # Facing LEFT arrow & metadata
         label = f"<- {spec['id']}_side  ({sw}x{sh}px | {nbytes / 1024:.1f} KB) [{src_tag}]"
         draw.text((x0 + 14, y0 + 10), label, fill=(235, 243, 255))
-        sub = f"roofCol={spec['roofCol']} | roofZ=[{spec['roofZ0']}, {spec['roofZ1']}] | roofW={spec['roofWFrac']}"
+        sub = f"roofCol={spec['roofCol']} | frontCol={spec['frontCol']} | roofZ=[{spec['roofZ0']}, {spec['roofZ1']}]"
         draw.text((x0 + 14, ground_y + 13), sub, fill=(148, 170, 202))
 
     sheet.save(out_path, format="PNG", optimize=True)
@@ -736,7 +986,7 @@ def main() -> None:
             Image.open(raw_side_path),
             key=side_key,
             window_box=spec.get("side_window_box") if side_key != "alpha" else None,
-            seed_enclosed_green=False,
+            seed_enclosed_green=bool(spec.get("side_seed_enclosed_green", False)),
             pad_lr_top=0,
         )
         side_sprite, side_bytes = resize_and_encode_webp(
@@ -766,15 +1016,19 @@ def main() -> None:
                 "sideWebpPath": f"assets/vehicles/webp_side/{vid}_side.webp",
                 "sideSource": src_tag,
                 "roofCol": spec["roofCol"],
+                "frontCol": spec["frontCol"],
                 "roofZ0": spec["roofZ0"],
                 "roofZ1": spec["roofZ1"],
                 "roofWFrac": spec["roofWFrac"],
                 "roofHFrac": spec["roofHFrac"],
+                "sideTrim": spec["sideTrim"],
+                "sideHScale": spec["sideHScale"],
+                "sideYOff": spec["sideYOff"],
                 "lightSpec": spec["lightSpec"],
             }
         )
         print(
-            f"[OK] {vid:13s} | REAR {rear_sprite.width:3d}x{rear_sprite.height:3d} ({len(rear_bytes)/1024:4.1f} KB) "
+            f"[OK] {vid:15s} | REAR {rear_sprite.width:3d}x{rear_sprite.height:3d} ({len(rear_bytes)/1024:4.1f} KB) "
             f"| SIDE {side_sprite.width:3d}x{side_sprite.height:3d} ({len(side_bytes)/1024:4.1f} KB) [{src_tag}]"
         )
 
@@ -785,10 +1039,10 @@ def main() -> None:
     side_b64_out = ROOT / "ai-vehicles-side-b64.json"
     side_b64_out.write_text(json.dumps(side_b64_map, indent=2) + "\n", encoding="utf-8")
 
-    # Write unified Manifest JSON
+    # Write unified Manifest JSON (v3: 15 HK vehicles)
     manifest_out = ROOT / "manifest.json"
     manifest_payload = {
-        "version": 2,
+        "version": 3,
         "coordinateSystem": {
             "origin": "bottom-center (cx, botY) matching drawPhotoTesla in index.html",
             "x": "±drawW * u (u in [0, 0.5])",

@@ -6,20 +6,20 @@ Self-contained transparent-background studio **Rear View** + **Pure 90° Left-Si
 
 | Path | Description |
 | --- | --- |
-| `raw/<id>.jpg` | Studio rear-view chroma-key source renders (`#00FF00` green; `#FF00FF` magenta for `hk_minibus`) |
+| `raw/<id>.jpg` | Studio rear-view chroma-key source renders (`#00FF00` green; `#FF00FF` magenta for `hk_minibus`, `hk_green_taxi`, `ev_hatch`) |
 | `raw_side/<id>_side.(jpg\|png)` | Pure 90° LEFT-SIDE profile source renders facing LEFT (`.jpg` AI-photo takes precedence over `.png` 4× supersampled studio render) |
 | `webp/<id>.webp` | Transparent Rear View WebP sprites (`quality=80`, `method=6`), tires flush at `y = h - 1` |
 | `webp_side/<id>_side.webp` | Transparent Left-Side Profile WebP sprites (`quality=82`, `method=6`), front bumper flush left (`x = 0`), rear bumper flush right (`x = W`), tires flush bottom (`y = H`), zero baked shadow |
-| `ai-vehicles-b64.json` | Inline Base64 map (`id -> rear webp b64`) |
-| `ai-vehicles-side-b64.json` | Inline Base64 map (`id -> side webp b64`, same 9 keys) |
-| `manifest.json` | Unified vehicle catalog with Rear & Side dimensions, byte sizes, physical `L/W/H`, `spdMult`, `prefLanes`, 3D roof geometry (`roofCol`, `roofZ0`, `roofZ1`, `roofWFrac`, `roofHFrac`), and calibrated `lightSpec` |
-| `contact_sheet.png` | 3×3 dark-asphalt (`#1c2432`) Rear cutout QA sheet |
-| `contact_sheet_lights.png` | 3×3 Rear cutout sheet overlaid with calibrated `lightSpec` reticles |
-| `contact_sheet_side.png` | 3×3 dark-asphalt (`#1b2230`) Left-Side Profile cutout QA sheet |
-| `preview.html` | Standalone interactive visual manager displaying Rear + Side views side-by-side with live LED/strobe overlays |
+| `ai-vehicles-b64.json` | Inline Base64 map (`id -> rear webp b64`, 15 vehicles) |
+| `ai-vehicles-side-b64.json` | Inline Base64 map (`id -> side webp b64`, same 15 keys) |
+| `manifest.json` | Unified v3 vehicle catalog (15 HK models) with Rear & Side dimensions, byte sizes, physical `L/W/H`, `spdMult`, `prefLanes`, 3D roof/front geometry (`roofCol`, `frontCol`, `roofZ0`, `roofZ1`, `roofWFrac`, `roofHFrac`), side calibration (`sideTrim`, `sideHScale`, `sideYOff`), and calibrated `lightSpec` |
+| `contact_sheet.png` | 5×3 dark-asphalt (`#1c2432`) Rear cutout QA sheet (15 vehicles) |
+| `contact_sheet_lights.png` | 5×3 Rear cutout sheet overlaid with calibrated `lightSpec` reticles |
+| `contact_sheet_side.png` | 3×5 dark-asphalt (`#1b2230`) Left-Side Profile cutout QA sheet (15 vehicles) |
+| `preview.html` | Standalone interactive visual manager displaying all 15 Rear + Side views side-by-side with live LED/strobe overlays |
 | `render_side_studio.py` | 4× supersampled Chromium Canvas 2D studio side-profile renderer for procedural `.png` sources |
 | `process_vehicles.py` | Reusable Python (Pillow + NumPy) extraction, spill suppression, tight-crop, WebP encoding & manifest builder |
-| `process_vehicles.mjs` | Node.js CLI wrapper to rebuild & verify WebP headers, Base64 parity, `lightSpec` + roof schema, and byte budgets |
+| `process_vehicles.mjs` | Node.js CLI wrapper to rebuild & verify WebP headers, Base64 parity, `lightSpec` + v3 roof/side schema, and byte budgets |
 
 ## Orientation & Coordinate Conventions
 

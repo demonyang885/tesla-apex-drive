@@ -165,10 +165,10 @@
   <header>
     <div>
       <h1>TESLA APEX DRIVE — Dual-Plane HK Vehicle Sprite Library (Rear + Left-Side)</h1>
-      <div class="subtitle">9 Rear Views + 9 Pure 90° Left-Side Profiles (Facing LEFT) · Perspective-ready transparent WebP sprites</div>
+      <div class="subtitle" id="subLine">15 Rear Views + 15 Pure 90° Left-Side Profiles (Facing LEFT) · Perspective-ready transparent WebP sprites</div>
     </div>
     <div class="stats">
-      <span class="pill">9 Rear + 9 Side Sprites</span>
+      <span class="pill" id="statCount">15 Rear + 15 Side Sprites</span>
       <span class="pill" id="statRear">Rear WebP: -- KB</span>
       <span class="pill" id="statSide">Side WebP: -- KB</span>
       <span class="pill" id="statTotal">Combined Base64: -- KB</span>
@@ -352,6 +352,9 @@
       ]);
       if (!manifest) return;
 
+      const n = manifest.totalCount || manifest.vehicles.length;
+      document.getElementById('subLine').textContent = `${n} Rear Views + ${n} Pure 90° Left-Side Profiles (Facing LEFT) · Perspective-ready transparent WebP sprites (v${manifest.version || 3})`;
+      document.getElementById('statCount').textContent = `${n} Rear + ${n} Side Sprites`;
       document.getElementById('statRear').textContent = `Rear WebP: ${(manifest.totalWebpBytes / 1024).toFixed(1)} KB`;
       document.getElementById('statSide').textContent = `Side WebP: ${(manifest.totalSideWebpBytes / 1024).toFixed(1)} KB`;
       const combB64 = (manifest.totalBase64Bytes + manifest.totalSideBase64Bytes) / 1024;
@@ -369,7 +372,8 @@
               <div class="card-id">${v.id} · Rear ${v.w}×${v.h}px · Side ${v.sideW}×${v.sideH}px (${v.sideSource || 'webp'})</div>
             </div>
             <div class="badges">
-              <span class="badge"><span class="swatch" style="background:${v.roofCol}"></span>${v.roofCol}</span>
+              <span class="badge"><span class="swatch" style="background:${v.roofCol}"></span>roof ${v.roofCol}</span>
+              ${v.frontCol ? `<span class="badge"><span class="swatch" style="background:${v.frontCol}"></span>front ${v.frontCol}</span>` : ''}
               <span class="badge ${isEm ? 'emergency' : ''}">${isEm ? 'EMERGENCY · ' : ''}${v.kind}</span>
             </div>
           </div>

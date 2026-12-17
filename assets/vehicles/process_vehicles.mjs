@@ -37,9 +37,10 @@ function check(label, cond, detail = '') {
   if (!cond) ok = false;
 }
 
-check('Manifest contains 9 vehicles', Array.isArray(manifest.vehicles) && manifest.vehicles.length === 9, `${manifest.vehicles?.length}`);
-check('Rear Base64 JSON has 9 entries', Object.keys(rearB64Map).length === 9, `${Object.keys(rearB64Map).length}`);
-check('Side Base64 JSON has 9 entries', Object.keys(sideB64Map).length === 9, `${Object.keys(sideB64Map).length}`);
+check('Manifest version is 3', manifest.version === 3, `v${manifest.version}`);
+check('Manifest contains 15 vehicles', Array.isArray(manifest.vehicles) && manifest.vehicles.length === 15, `${manifest.vehicles?.length}`);
+check('Rear Base64 JSON has 15 entries', Object.keys(rearB64Map).length === 15, `${Object.keys(rearB64Map).length}`);
+check('Side Base64 JSON has 15 entries', Object.keys(sideB64Map).length === 15, `${Object.keys(sideB64Map).length}`);
 
 let sumRearWebp = 0, sumRearB64 = 0;
 let sumSideWebp = 0, sumSideB64 = 0;
@@ -65,14 +66,16 @@ for (const v of manifest.vehicles) {
     sideBuf.equals(Buffer.from(sideB64, 'base64')) &&
     sideBuf.length === v.sideBytes;
 
-  // Roof & lightSpec metadata check
+  // Roof, frontCol, side calibration & lightSpec metadata check
   const ls = v.lightSpec || {};
   const metaValid =
     typeof ls.uBrk === 'number' && typeof ls.vBrk === 'number' && ls.vBrk < 0 && ls.vBrk >= -1 &&
     typeof ls.uSig === 'number' && typeof ls.vSig === 'number' && typeof ls.isEmergency === 'boolean' &&
     typeof v.roofCol === 'string' && v.roofCol.startsWith('#') &&
+    typeof v.frontCol === 'string' && v.frontCol.startsWith('#') &&
     typeof v.roofZ0 === 'number' && typeof v.roofZ1 === 'number' && v.roofZ0 < v.roofZ1 &&
-    typeof v.roofWFrac === 'number' && v.roofWFrac > 0 && v.roofWFrac <= 1;
+    typeof v.roofWFrac === 'number' && v.roofWFrac > 0 && v.roofWFrac <= 1 &&
+    typeof v.sideTrim === 'number' && typeof v.sideHScale === 'number' && typeof v.sideYOff === 'number';
 
   sumRearWebp += rearBuf.length; sumRearB64 += rearB64.length;
   sumSideWebp += sideBuf.length; sumSideB64 += sideB64.length;
@@ -80,12 +83,12 @@ for (const v of manifest.vehicles) {
   check(
     `${v.id} | REAR ${v.w}x${v.h} (${(rearBuf.length / 1024).toFixed(1)} KB) | SIDE ${v.sideW}x${v.sideH} (${(sideBuf.length / 1024).toFixed(1)} KB)`,
     rearValid && sideValid && metaValid,
-    `roof=${v.roofCol}, src=${v.sideSource}`
+    `roof=${v.roofCol}, front=${v.frontCol}, src=${v.sideSource}`
   );
 }
 
-check('Rear WebP payload within budget (<= 160 KB)', sumRearWebp <= 160 * 1024, `${(sumRearWebp / 1024).toFixed(1)} KB`);
-check('Side WebP payload within budget (<= 145 KB)', sumSideWebp <= 145 * 1024, `${(sumSideWebp / 1024).toFixed(1)} KB`);
+check('Rear WebP payload within budget (<= 260 KB)', sumRearWebp <= 260 * 1024, `${(sumRearWebp / 1024).toFixed(1)} KB`);
+check('Side WebP payload within budget (<= 220 KB)', sumSideWebp <= 220 * 1024, `${(sumSideWebp / 1024).toFixed(1)} KB`);
 check('Rear contact_sheet.png exists', fs.existsSync(path.join(__dirname, 'contact_sheet.png')));
 check('Side contact_sheet_side.png exists', fs.existsSync(path.join(__dirname, 'contact_sheet_side.png')));
 check('Visual preview.html exists', fs.existsSync(path.join(__dirname, 'preview.html')));

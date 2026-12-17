@@ -40,6 +40,10 @@ check('v2.3 curved zero-stutter ramps, pre-allocated floor pools & smooth optica
 check('v2.4 9 studio-photo HK AI traffic vehicles embedded & wired (matching Tesla sprite architecture)', html.includes('drawPhotoAIVehicle') && html.includes('AI_PHOTO_B64') && ['hk_taxi', 'hk_bus', 'hk_minibus', 'mpv_alphard', 'luxury_suv', 'supercar_gt', 'box_truck', 'hk_police', 'hk_ambulance'].every(id => html.includes(`"${id}": "`)));
 check('v2.5 3D volumetric dual-plane side-profile sprites & perspective strip mapper present', html.includes('drawPhotoStripWall') && html.includes('AI_SIDE_PHOTO_B64') && html.includes('AI_SIDE_PHOTO_SPRITES') && html.indexOf('AI_SIDE_PHOTO_B64 = {') !== -1 && (html.match(/"hk_bus": "/g) || []).length >= 2);
 check('v2.6 sharper ~42° curved ramp & anti-3D-dizziness damped look-at camera present', html.includes('ugCamYaw') && html.includes('ugCamPitch') && html.includes('curveAmp: 12.8'));
+check('v2.7 15 HK vehicles (rear + side) & simplified Tesla minimalist UI accordions present',
+  ['hk_green_taxi', 'citybus_yellow', 'hk_van', 'ev_hatch', 'jdm_coupe', 'hk_fire_truck'].every(id => (html.match(new RegExp(`"${id}": "`, 'g')) || []).length >= 2) &&
+  html.includes('btnToggleRouteMap') && html.includes('btnToggleMoreCfg') && html.includes('collapseStartDrawers') && html.includes('routeSummaryLbl')
+);
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);
