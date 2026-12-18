@@ -61,36 +61,5 @@ scripts.forEach((m, i) => {
   }
 });
 
-const rootDir = path.resolve(__dirname, '..');
-const pluginJsonPath = path.join(rootDir, 'plugin.json');
-const mcpConfigPath = path.join(rootDir, 'mcp_config.json');
-const skillPath = path.join(rootDir, 'skills', 'tesla-apex-drive', 'SKILL.md');
-let pluginOk = false;
-try {
-  const pj = JSON.parse(fs.readFileSync(pluginJsonPath, 'utf8'));
-  const mc = JSON.parse(fs.readFileSync(mcpConfigPath, 'utf8'));
-  const sk = fs.readFileSync(skillPath, 'utf8');
-  const logoExists = typeof pj.logo === 'string' && fs.existsSync(path.join(rootDir, pj.logo));
-  const allowedKeys = new Set(['$schema', 'name', 'displayName', 'version', 'description', 'disabled', 'logo', 'suggestedPrompts', 'skills', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions']);
-  const keysValid = Object.keys(pj).every(k => allowedKeys.has(k));
-  pluginOk =
-    /^[a-z0-9]+(-[a-z0-9]+)*$/.test(pj.name) &&
-    keysValid &&
-    logoExists &&
-    Array.isArray(pj.suggestedPrompts) && pj.suggestedPrompts.length <= 3 &&
-    mc.mcpServers?.app?.command === 'node' &&
-    sk.includes('name: tesla-apex-drive');
-} catch (_) {
-  pluginOk = false;
-}
-check('Google Antigravity Plugin manifest, mcp_config.json, logo & skill valid', pluginOk);
-
-try {
-  execFileSync(process.execPath, [path.join(__dirname, 'test-mcp-server.mjs')], { stdio: 'pipe' });
-  check('Google Antigravity MCP App server (global + aux_pane + ui://) verified', true);
-} catch (err) {
-  check('Google Antigravity MCP App server (global + aux_pane + ui://) verified', false, err.stderr?.toString().trim() || err.message);
-}
-
 if (failed) process.exit(1);
 console.log('\n🎉 All TESLA APEX DRIVE checks passed!');

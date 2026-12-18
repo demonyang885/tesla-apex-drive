@@ -6,20 +6,13 @@
 
 ```text
 tesla-apex-drive/
-├── plugin.json                        # Google Antigravity Plugin / MCP App 清单
-├── mcp_config.json                    # 零依赖 Node.js MCP Apps 服务器配置（global + aux_pane）
-├── index.html                         # 完整游戏主文件（单文件零依赖，可直接浏览器或 MCP App 运行）
+├── index.html                         # 完整游戏主文件（单文件零依赖，可直接浏览器打开）
 ├── package.json                       # 本地开发与自检命令（无需 npm install）
-├── skills/
-│   └── tesla-apex-drive/SKILL.md      # 斜杠命令 /tesla-apex-drive 技能说明
 ├── scripts/
-│   ├── mcp-server.mjs                 # Google Antigravity MCP Apps stdio 服务端（ui:// 资源与存档）
-│   ├── test-mcp-server.mjs            # MCP Apps 协议端到端自检脚本
 │   ├── dev.mjs                        # 零依赖跨平台本地开发服务器
-│   ├── check.mjs                      # 语法 + 插件清单 + 防回归红线自动校验脚本
+│   ├── check.mjs                      # 语法 + 防回归红线自动校验脚本
 │   └── sync-vehicle-assets.mjs        # 一键将 assets/vehicles/ 透明 WebP 同步嵌入 index.html
 ├── assets/
-│   ├── logo.svg                       # Antigravity Apps / Plugins 图标（明暗主题自适应）
 │   └── vehicles/                      # 15 款香港实景 3D 社会车棚拍素材库（WebP/清单/可视化预览）
 ├── .agents/
 │   └── rules/tesla-apex-drive.md      # Antigravity 项目级开发规则（打开项目自动加载）
@@ -27,36 +20,16 @@ tesla-apex-drive/
 └── README.md
 ```
 
-## 安装到 Google Antigravity 左侧 `Apps`（原生全屏应用 + 侧栏）
-
-本项目已打包为标准 **Google Antigravity Plugin + MCP App**（声明 `com.google.antigravity/ui` 的 `global` 全屏入口与 `aux_pane` 侧栏入口，使用 Antigravity 内置 Node.js，零外部依赖）：
-
-```bash
-# 1. 拉取仓库到本地
-git clone https://github.com/demonyang885/tesla-apex-drive.git
-
-# 2. 校验并安装到本机 Google Antigravity
-agy plugin validate --strict ./tesla-apex-drive
-agy plugin install ./tesla-apex-drive
-```
-
-安装完成后：
-- 在左侧栏点击 **Apps** 即可看到 **Tesla Apex Drive** 并全屏运行（`global` 入口）。
-- 在任意对话中输入 **`/tesla-apex-drive`**（或让 Agent 启动游戏），即可在右侧栏（`aux_pane`）边聊边玩，并支持指定车型、路线、天气或直入 B1/B2 地下车库。
-
 ## 本地启动与自检（无需安装任何 npm 依赖）
 
 ```bash
 # 1. 启动本地开发服务器（打开终端输出的本地地址即可试玩与热刷新调试）
 npm run dev
 
-# 2. 每次改完代码后一键跑语法 + 插件 + MCP Apps + 红线自检
+# 2. 每次改完代码后一键跑语法 + 红线自检
 npm run check
 
-# 3. 单独测试 Google Antigravity MCP App 服务端
-npm run test:mcp
-
-# 4. 更新车型素材库后一键重新内嵌到单文件 index.html
+# 3. 更新车型素材库后一键重新内嵌到单文件 index.html
 npm run sync:vehicles
 ```
 
