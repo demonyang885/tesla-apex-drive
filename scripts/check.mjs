@@ -44,6 +44,14 @@ check('v2.7 15 HK vehicles (rear + side) & simplified Tesla minimalist UI accord
   ['hk_green_taxi', 'citybus_yellow', 'hk_van', 'ev_hatch', 'jdm_coupe', 'hk_fire_truck'].every(id => (html.match(new RegExp(`"${id}": "`, 'g')) || []).length >= 2) &&
   html.includes('btnToggleRouteMap') && html.includes('btnToggleMoreCfg') && html.includes('collapseStartDrawers') && html.includes('routeSummaryLbl')
 );
+check('v2.7.1 anti-zoom touch lock, pointer recovery & Safari-safe canvas transform guards present',
+  html.includes('button, #hudLayer, #hudLayer *') &&
+  html.includes('gesturestart') &&
+  html.includes('resetAllInputs') &&
+  html.includes('releaseGlobalPtr') &&
+  html.includes('Math.min(imgW - sx') &&
+  html.includes('finally {\n      g.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0);')
+);
 
 const scripts = [...html.matchAll(/<script[^>]*>([\s\S]*?)<\/script>/g)];
 check('Inline script block found', scripts.length > 0, `${scripts.length} block(s)`);

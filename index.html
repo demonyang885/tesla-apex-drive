@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
-<title>TESLA APEX DRIVE v2.7 · 15款3D港车 · 极简操控与大弯双层地库</title>
+<title>TESLA APEX DRIVE v2.7.1 · 15款3D港车 · 极简操控与大弯双层地库</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' shape-rendering='crispEdges'%3E%3Crect width='16' height='16' fill='%230b0d18'/%3E%3Crect x='2' y='3' width='12' height='2' fill='%23ff2a3c'/%3E%3Crect x='7' y='5' width='2' height='8' fill='%23ff2a3c'/%3E%3C/svg%3E">
 <style>
   :root {
@@ -13,15 +13,20 @@
     --px-cyan: #38d9ff; --px-red: #e82127; --px-amber: #ffb82e; --px-green: #22e584;
     --px-text: #f4f7fb; --px-dim: #8b9ab5;
   }
-  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; user-select: none; -webkit-user-select: none; }
   html, body {
-    width: 100%; height: 100%; overflow: hidden; background: var(--ts-bg); color: var(--px-text);
+    position: fixed; inset: 0; width: 100%; height: 100%; overflow: hidden;
+    overscroll-behavior: none; -webkit-text-size-adjust: 100%; text-size-adjust: 100%;
+    background: var(--ts-bg); color: var(--px-text);
     font-family: system-ui, -apple-system, BlinkMacSystemFont, "SF Pro Display", "PingFang SC", "Microsoft YaHei", sans-serif;
     touch-action: none;
   }
+  button, #hudLayer, #hudLayer *, #pauseOverlay, #gameOverOverlay { touch-action: none; }
+  #garageScroll, #moreMenu { touch-action: pan-y; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+  #kidsSpeedSlider { touch-action: pan-x; }
   /* Aspect-adaptive HD 3D framebuffer (default smooth HD; optional pixel mode toggle, zero GC, 60 FPS!) */
   #gameCanvas {
-    position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 1;
+    position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 1;
     background: var(--ts-bg); touch-action: none; cursor: grab;
   }
   #gameCanvas.dragging { cursor: grabbing; }
@@ -761,7 +766,7 @@
           <div class="t-main"><b>TESLA</b> APEX DRIVE</div>
           <div class="t-sub">香港干线 3D 驾驶 · 双层大弯地库</div>
         </div>
-        <div class="badge-8bit">HK · v2.7</div>
+        <div class="badge-8bit">HK · v2.7.1</div>
       </div>
 
       <!-- Core 1: Vehicle & 5 Paint Swatches -->
@@ -3197,7 +3202,9 @@
   const canvas = document.getElementById('gameCanvas'), ctx = canvas.getContext('2d', { alpha: false });
   let _ctxSx = 1, _ctxSy = 1;
   function applyResMode() {
-    const vw = Math.max(320, window.innerWidth || 800), vh = Math.max(240, window.innerHeight || 450);
+    if (window.scrollX || window.scrollY) { try { window.scrollTo(0, 0); } catch (_) {} }
+    const vw = Math.max(320, document.documentElement.clientWidth || window.innerWidth || 800);
+    const vh = Math.max(240, document.documentElement.clientHeight || window.innerHeight || 450);
     const asp = Math.max(0.42, Math.min(2.35, vw / vh));
     const targetArea = 360000; // ~800x450 pixel budget -> rock-solid 60 FPS on desktop & mobile with ZERO distortion!
     PW = Math.max(380, Math.min(1040, Math.round(Math.sqrt(targetArea * asp))));
@@ -3218,10 +3225,18 @@
   }
   applyResMode();
   let _resTimer = 0;
-  window.addEventListener('resize', () => {
+  function scheduleResSync() {
     clearTimeout(_resTimer);
     _resTimer = setTimeout(() => { applyResMode(); render3D8Bit(); }, 60);
-  });
+  }
+  window.addEventListener('resize', scheduleResSync);
+  window.addEventListener('orientationchange', () => { resetAllInputs(); scheduleResSync(); });
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener('resize', scheduleResSync);
+    window.visualViewport.addEventListener('scroll', () => {
+      if (window.scrollX || window.scrollY) { try { window.scrollTo(0, 0); } catch (_) {} }
+    });
+  }
 
   const SLICES = 68;
   const spine = new Array(SLICES);
@@ -4080,56 +4095,66 @@
   // Zero-GC scratch buffers for true 3D volumetric dual-plane photo vehicles
   const _pv0 = [0, 0, 0], _pv1 = [0, 0, 0], _pv2 = [0, 0, 0], _pv3 = [0, 0, 0];
 
-  // Near-plane-clipped perspective-correct vertical strip mapper (1 drawImage when front-parallel, 2..maxStrips in 3D perspective, ZERO save/restore!)
+  // Near-plane-clipped perspective-correct vertical strip mapper (1 drawImage when front-parallel, 2..maxStrips in 3D perspective, Safari-safe bounds + guaranteed transform reset!)
   function drawPhotoStripWall(g, img, x0, z0, x1, z1, yBot, yTop, u0, u1, maxStrips) {
+    if (!img) return false;
+    const imgW = img.naturalWidth || img.width || 0;
+    const imgH = img.naturalHeight || img.height || 0;
+    if (imgW < 2 || imgH < 2) return false;
     const NEAR = 0.85;
     const cz0 = (x0 - Cam.x) * Cam.syaw + (z0 - Cam.z) * Cam.cyaw;
     const cz1 = (x1 - Cam.x) * Cam.syaw + (z1 - Cam.z) * Cam.cyaw;
     if (cz0 < NEAR && cz1 < NEAR) return false;
     if (cz0 < NEAR) {
-      const t = (NEAR - cz0) / (cz1 - cz0);
+      const t = Math.max(0, Math.min(1, (NEAR - cz0) / (cz1 - cz0)));
       x0 += (x1 - x0) * t; z0 += (z1 - z0) * t; u0 += (u1 - u0) * t;
     } else if (cz1 < NEAR) {
-      const t = (NEAR - cz1) / (cz0 - cz1);
+      const t = Math.max(0, Math.min(1, (NEAR - cz1) / (cz0 - cz1)));
       x1 += (x0 - x1) * t; z1 += (z0 - z1) * t; u1 += (u0 - u1) * t;
     }
+    u0 = Math.max(0, Math.min(1, u0));
+    u1 = Math.max(0, Math.min(1, u1));
+    if (Math.abs(u1 - u0) < 0.002) return false;
     if (!proj3D(x0, yBot, z0, _pv0) || !proj3D(x1, yBot, z1, _pv1)) return false;
     const spanPx = Math.abs(_pv1[0] - _pv0[0]);
-    if (spanPx < 1.2) return false;
+    if (!Number.isFinite(spanPx) || spanPx < 1.2) return false;
     const minCz = Math.min(_pv0[2], _pv1[2]);
     const depthRatio = Math.abs(_pv0[2] - _pv1[2]) / Math.max(NEAR, minCz);
     const closeCap = (minCz < 14 && spanPx > 60) ? Math.max(maxStrips, 22) : maxStrips;
     const pxPerStrip = minCz < 14 ? 6 : 10;
     const strips = depthRatio < 0.03 ? 1 : Math.max(2, Math.min(closeCap, Math.ceil(spanPx / pxPerStrip)));
-    const imgW = img.naturalWidth || img.width || 300;
-    const imgH = img.naturalHeight || img.height || 200;
 
     if (!proj3D(x0, yTop, z0, _pv2)) return false;
     let ax = _pv0[0], ayB = _pv0[1], ayT = _pv2[1];
     const invN = 1 / strips;
-    for (let k = 0; k < strips; k++) {
-      const t1 = (k + 1) * invN;
-      const nx = x0 + (x1 - x0) * t1, nz = z0 + (z1 - z0) * t1;
-      if (!proj3D(nx, yBot, nz, _pv1) || !proj3D(nx, yTop, nz, _pv3)) break;
-      const bx = _pv1[0], byB = _pv1[1], byT = _pv3[1];
-      const dx = bx - ax;
-      if (Math.abs(dx) > 0.15) {
-        const ua = u0 + (u1 - u0) * (k * invN), ub = u0 + (u1 - u0) * t1;
-        const sx = Math.min(ua, ub) * imgW;
-        const sw = Math.max(0.5, Math.abs(ub - ua) * imgW);
-        const hA = ayB - ayT, hB = byB - byT, hMid = (hA + hB) * 0.5;
-        if (hMid > 1.2) {
-          const topA = ayT + (hA - hMid) * 0.5, topB = byT + (hB - hMid) * 0.5;
-          const ov = k < strips - 1 ? (dx >= 0 ? 0.65 : -0.65) : 0;
-          const a = dx + ov;
-          const b = (topB - topA) * (a / dx);
-          g.setTransform(a * _ctxSx, b * _ctxSy, 0, hMid * _ctxSy, ax * _ctxSx, topA * _ctxSy);
-          g.drawImage(img, sx, 0, sw, imgH, 0, 0, 1, 1);
+    try {
+      for (let k = 0; k < strips; k++) {
+        const t1 = (k + 1) * invN;
+        const nx = x0 + (x1 - x0) * t1, nz = z0 + (z1 - z0) * t1;
+        if (!proj3D(nx, yBot, nz, _pv1) || !proj3D(nx, yTop, nz, _pv3)) break;
+        const bx = _pv1[0], byB = _pv1[1], byT = _pv3[1];
+        const dx = bx - ax;
+        if (Math.abs(dx) > 0.15 && Math.abs(dx) < 4000) {
+          const ua = u0 + (u1 - u0) * (k * invN), ub = u0 + (u1 - u0) * t1;
+          const sx = Math.max(0, Math.min(imgW - 1, Math.min(ua, ub) * imgW));
+          const sw = Math.min(imgW - sx, Math.max(0.5, Math.abs(ub - ua) * imgW));
+          const hA = ayB - ayT, hB = byB - byT, hMid = (hA + hB) * 0.5;
+          if (sw >= 0.25 && hMid > 1.2 && hMid < 4000) {
+            const topA = ayT + (hA - hMid) * 0.5, topB = byT + (hB - hMid) * 0.5;
+            const ov = k < strips - 1 ? (dx >= 0 ? 0.65 : -0.65) : 0;
+            const a = dx + ov;
+            const b = (topB - topA) * (a / dx);
+            if (Number.isFinite(a) && Number.isFinite(b) && Number.isFinite(topA)) {
+              g.setTransform(a * _ctxSx, b * _ctxSy, 0, hMid * _ctxSy, ax * _ctxSx, topA * _ctxSy);
+              g.drawImage(img, sx, 0, sw, imgH, 0, 0, 1, 1);
+            }
+          }
         }
+        ax = bx; ayB = byB; ayT = byT;
       }
-      ax = bx; ayB = byB; ayT = byT;
+    } finally {
+      g.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0);
     }
-    g.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0);
     return true;
   }
 
@@ -5108,6 +5133,9 @@
   }
 
   function renderUnderground3D(g, pCar, pPal, wCfg) {
+    g.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
     const isCockpit = State.camMode === 2, isHood = State.camMode === 1;
     const isB1 = State.ugFloor === 1;
     // Softened enclosed-tunnel camera shake & bump (anti-3D-dizziness stabilization!)
@@ -5554,6 +5582,9 @@
   const _hwPolOpts = { isPlayer: false, lod: 0, brk: false, emerg: true,  isPolice: true,  sigL: false, sigR: false, seq: 0, rain: false, night: false };
   function render3D8Bit() {
     const g = ctx, wCfg = WEATHERS[State.weatherId], seg = Road.getSegment(State.s);
+    g.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0);
+    g.globalAlpha = 1;
+    g.globalCompositeOperation = 'source-over';
     if (State.started && State.inGarage) {
       renderUnderground3D(g, CARS[State.carId], PAINTS[State.paintId], wCfg);
       return;
@@ -7345,11 +7376,19 @@
     _setBtnDisp('rightControls', State.padsVisible ? 'flex' : 'none');
     syncAutoGasBtns();
   }
+  const _holdResetters = [];
+  const _holdReleasePtr = [];
   function clearSwipe() {
-    State.dragActive = false; State.dragPtrId = null; State.dragSteer = 0;
+    State.dragActive = false; State.dragPtrId = null; State.dragSteer = 0; State.dragLastTs = 0;
     State.wheelActive = false; State.wheelPtrId = null; State.wheelSteer = 0;
     canvas.classList.remove('dragging');
     const kw = $('kidsWheel'); if (kw) kw.classList.remove('active');
+  }
+  function resetAllInputs() {
+    State.inpL = State.inpR = State.inpG = State.inpB = State.inpN = State.inpH = false;
+    for (let i = 0; i < _holdResetters.length; i++) _holdResetters[i]();
+    clearSwipe();
+    Audio8.setHorn(false);
   }
   function toggleKidsMode() {
     Audio8.unlock();
@@ -7385,7 +7424,7 @@
     if (!State.started || State.gameOver) return;
     State.paused = !State.paused;
     $('pauseOverlay').style.display = State.paused ? 'flex' : 'none';
-    if (State.paused) { State.inpL = State.inpR = State.inpG = State.inpB = State.inpN = State.inpH = false; clearSwipe(); Audio8.setHorn(false); }
+    if (State.paused) resetAllInputs();
     syncBtns();
   }
   function collapseStartDrawers() {
@@ -7399,7 +7438,7 @@
     if (ac) ac.textContent = '▾';
   }
   function goGarage() {
-    State.started = false; State.paused = false; State.gameOver = false; State.inGarage = false; State.inPlaza = false; State.ugAlignedBay = null; State.ugParkedBay = null; clearSwipe();
+    State.started = false; State.paused = false; State.gameOver = false; State.inGarage = false; State.inPlaza = false; State.ugAlignedBay = null; State.ugParkedBay = null; resetAllInputs();
     document.body.classList.add('in-garage');
     $('moreMenu').classList.remove('open'); $('btnMore').classList.remove('on');
     collapseStartDrawers();
@@ -7544,7 +7583,7 @@
     }
   }
   function showGameOver(title) {
-    clearSwipe();
+    resetAllInputs();
     $('goTitle').textContent = title; $('goScore').textContent = State.score.toLocaleString();
     $('goDist').textContent = `${(State.dist / 1000).toFixed(2)}km`; $('goTopSpd').textContent = `${Math.round(State.topKmh)} km/h`;
     $('goCombo').textContent = `x${State.maxCombo} / ${State.apexCount}`; $('goMissions').textContent = `${State.missionDoneCnt} 项`; $('goTraffic').textContent = `${State.redCourtesyCnt} / ${State.redViolationCnt}`;
@@ -7555,13 +7594,17 @@
   $('btnGoRetry').addEventListener('click', startGame);
   $('btnGoGarage').addEventListener('click', goGarage);
 
-  // ===== FULL-SCREEN FINGER / MOUSE SWIPE-TO-STEER (MULTI-TOUCH SAFE!) =====
+  // ===== FULL-SCREEN FINGER / MOUSE SWIPE-TO-STEER (MULTI-TOUCH SAFE + STALE-POINTER RECOVERY!) =====
   canvas.addEventListener('pointerdown', e => {
     if (!State.started || State.paused || State.gameOver) return;
     if (e.pointerType === 'mouse' && e.button !== 0) return;
-    if (State.dragPtrId !== null) return;
+    const now = performance.now();
+    if (State.dragPtrId !== null) {
+      if (now - (State.dragLastTs || 0) > 1200) clearSwipe();
+      else return;
+    }
     e.preventDefault(); Audio8.unlock();
-    State.dragPtrId = e.pointerId; State.dragActive = true;
+    State.dragPtrId = e.pointerId; State.dragActive = true; State.dragLastTs = now;
     State.dragStartX = e.clientX; State.dragCurrX = e.clientX; State.dragY = e.clientY; State.dragSteer = 0;
     canvas.classList.add('dragging');
     try { canvas.setPointerCapture(e.pointerId); } catch (_) {}
@@ -7569,7 +7612,8 @@
   canvas.addEventListener('pointermove', e => {
     if (!State.dragActive || e.pointerId !== State.dragPtrId) return;
     e.preventDefault();
-    const maxRange = Math.max(46, Math.min(80, window.innerWidth * 0.092));
+    State.dragLastTs = performance.now();
+    const maxRange = Math.max(46, Math.min(80, (document.documentElement.clientWidth || window.innerWidth || 800) * 0.092));
     let dx = e.clientX - State.dragStartX;
     // Smart floating anchor: clamp overslide so S-curve counter-steering responds instantly!
     if (dx > maxRange * 1.10) { State.dragStartX = e.clientX - maxRange * 1.10; dx = maxRange * 1.10; }
@@ -7587,9 +7631,37 @@
   function bindHold(id, fn) {
     const el = $(id), ptrs = new Set();
     const dn = e => { e.preventDefault(); Audio8.unlock(); ptrs.add(e.pointerId); try { el.setPointerCapture(e.pointerId); } catch (_) {} fn(true); };
-    const up = e => { ptrs.delete(e.pointerId); if (ptrs.size === 0) fn(false); };
+    const releaseId = pid => { if (ptrs.delete(pid) && ptrs.size === 0) fn(false); };
+    const up = e => releaseId(e.pointerId);
     el.addEventListener('pointerdown', dn); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up); el.addEventListener('lostpointercapture', up);
+    _holdReleasePtr.push(releaseId);
+    _holdResetters.push(() => { if (ptrs.size > 0) { ptrs.clear(); fn(false); } });
   }
+  const releaseGlobalPtr = e => {
+    if (State.dragPtrId === e.pointerId) clearSwipe();
+    if (State.wheelPtrId === e.pointerId) { State.wheelActive = false; State.wheelPtrId = null; State.wheelSteer = 0; if (kidsWheelEl) kidsWheelEl.classList.remove('active'); }
+    for (let i = 0; i < _holdReleasePtr.length; i++) _holdReleasePtr[i](e.pointerId);
+  };
+  window.addEventListener('pointerup', releaseGlobalPtr);
+  window.addEventListener('pointercancel', releaseGlobalPtr);
+  window.addEventListener('blur', resetAllInputs);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) resetAllInputs(); });
+
+  // Prevent iOS Safari / Mobile Chrome / Desktop Trackpad accidental pinch-zoom & double-tap zoom while preserving menu scrolling and multi-touch buttons!
+  ['gesturestart', 'gesturechange', 'gestureend'].forEach(ev => {
+    document.addEventListener(ev, e => e.preventDefault(), { passive: false });
+  });
+  document.addEventListener('dblclick', e => e.preventDefault(), { passive: false });
+  document.addEventListener('contextmenu', e => e.preventDefault());
+  document.addEventListener('touchmove', e => {
+    if (e.touches && e.touches.length > 1) { e.preventDefault(); return; }
+    const t = e.target;
+    if (!t || !t.closest || !t.closest('#garageScroll, #moreMenu, #kidsSpeedSlider')) e.preventDefault();
+  }, { passive: false });
+  window.addEventListener('wheel', e => {
+    if (e.ctrlKey || e.metaKey) e.preventDefault();
+  }, { passive: false });
+
   bindHold('padLeft', v => State.inpL = v); bindHold('padRight', v => State.inpR = v);
   bindHold('pedalGas', v => State.inpG = v); bindHold('pedalBrake', v => State.inpB = v);
   bindHold('btnNitro', v => State.inpN = v); bindHold('btnHorn', v => { State.inpH = v; Audio8.setHorn(v); if (v) yieldAheadTraffic(); });
@@ -7875,7 +7947,8 @@
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) * 0.001));
     lastTs = now; fpsF++; fpsA += dt;
     if (fpsA >= 0.5) { State.fps = fpsF / fpsA; fpsF = 0; fpsA = 0; }
-    updatePhysics(dt); Audio8.update(State, dt); render3D8Bit();
+    updatePhysics(dt); Audio8.update(State, dt);
+    try { render3D8Bit(); } catch (_) { ctx.setTransform(_ctxSx, 0, 0, _ctxSy, 0, 0); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     if (State.mode === 'kids' && kidsWheelSvg) kidsWheelSvg.style.transform = `rotate(${(State.steer * 115).toFixed(1)}deg)`;
     hudAcc += dt; if (hudAcc >= 0.066) { hudAcc = 0; updateHUD15Hz(); }
   }
