@@ -1,0 +1,28 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "tesla-apex-drive",
+  "displayName": "Tesla Apex Drive",
+  "version": "2.7.0",
+  "description": "Zero-dependency 3D Hong Kong Tesla driving simulator with 15 volumetric HK vehicles, minimalist HUD, and B1/B2 curved-ramp underground garage.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Launch Tesla Apex Drive in the side panel",
+    "Start a sunset cruise on Hong Kong Route 4 in Model 3",
+    "Open Tesla Apex Drive directly in the B1/B2 underground parking garage"
+  ],
+  "author": {
+    "name": "demonyang885",
+    "url": "https://github.com/demonyang885"
+  },
+  "homepage": "https://demonyang885.github.io/tesla-apex-drive/",
+  "repository": "https://github.com/demonyang885/tesla-apex-drive",
+  "license": "MIT",
+  "keywords": [
+    "tesla",
+    "driving",
+    "3d",
+    "hong-kong",
+    "game",
+    "mcp-app"
+  ]
+}
